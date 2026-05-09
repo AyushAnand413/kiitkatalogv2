@@ -33,4 +33,42 @@ This version has breaking changes — APIs, conventions, and file structure may 
 ## 6. Version Control
 * Never make changes whilst on the main branch. First remind the user that they should be making changes in a feature branch. If they insist, only then go ahead and make changes to the code on main branch
 
+## 7. UI/UX & Theming Directives (The "Crisp & Snappy" Standard)
+
+**Design Philosophy:** The UI must feel instantly responsive, data-dense, and highly professional. We are building an academic tool, not a consumer social app. Prioritize legibility and speed over decorative flair.
+
+**CRITICAL ANTI-PATTERNS (DO NOT USE):**
+*   **NO "AI Slop":** Absolutely no purple/blue/pink gradients, animated mesh backgrounds, or glowing borders.
+*   **NO Heavy Glassmorphism:** Avoid excessive `backdrop-blur` and highly translucent panels.
+*   **NO Floaty Animations:** Do not use slow transitions (e.g., `duration-500` or `duration-700`).
+*   **NO Pill Shapes:** Avoid `rounded-full` on large elements (cards, standard buttons). Stick to tighter radii.
+
+**1. The GFG Color System (Tailwind)**
+The platform uses high-contrast monochrome paired with the GeeksForGeeks brand green. 
+Configure the Tailwind/shadcn CSS variables as follows:
+*   **Primary Green:** `#2f8d46` (GFG Green). Use this for primary actions (Submit, Upvote active, primary links).
+*   **Primary Hover:** `#236b34` (Darker GFG Green).
+*   **Surface Green:** `#eaf4ed` (Very light green). Use for active states, selected table rows, or subtle badge backgrounds.
+*   **Backgrounds:** Use pure white (`bg-white`) for light mode or stark dark gray/black (`bg-zinc-950`) for dark mode. Do NOT use colored or tinted background grays (e.g., avoid `slate` or `blue-gray`).
+*   **Text/Borders:** Rely heavily on high-contrast neutral scales (`zinc` or `neutral`). 
+
+**2. Component Geometry & Borders**
+*   **Corners:** Use `rounded-md` or `rounded-sm` for almost everything (buttons, inputs, cards) to create a sharp, structured feel.
+*   **Dividers & Outlines:** Prefer 1px solid borders (`border border-zinc-200` or `border-zinc-800`) to separate content areas rather than heavy drop shadows.
+*   **Shadows:** If shadows are used, use `shadow-sm` for buttons and `shadow-md` for dropdowns/modals. They should have very low opacity and zero spread (crisp shadows, not fuzzy ones).
+
+**3. Typography**
+*   **Font:** Use standard, highly legible sans-serif fonts (e.g., `Inter`, `Geist`, or system fonts).
+*   **Headings:** Make headings crisp using `tracking-tight` and `font-semibold` or `font-bold`.
+*   **Data Density:** For the PYQ Browser and tables, use `text-sm` as the baseline. Academic data requires density. Do not use overly large padding (`p-6` or `p-8`) where `p-4` or `p-3` will suffice.
+
+**4. Interactions & Animations (Snappy Feel)**
+*   **Transitions:** All hover/focus states must be instantaneous. Use `transition-colors duration-75` or `duration-100`.
+*   **Click Targets:** Ensure interactive elements (table rows, buttons) have obvious hover states (e.g., `hover:bg-zinc-100` in light mode or `hover:bg-zinc-900` in dark mode).
+*   **Focus Rings:** Always implement clear accessibility focus states using `focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-2`.
+
+**5. Implementing shadcn/ui**
+*   When generating `shadcn/ui` components, manually strip out any default styles that violate the rules above (e.g., remove excessive rounding or default blue primary colors).
+*   Use the `zinc` color baseline when initializing `shadcn/ui`.
+
 <!-- END:nextjs-agent-rules -->
