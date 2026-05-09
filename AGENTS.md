@@ -24,12 +24,13 @@ This version has breaking changes — APIs, conventions, and file structure may 
 ## 4. AI & RAG Pipeline Rules
 *   **Asynchronous Processing**: Heavy AI tasks (OCR extraction, generating markdown, batch embeddings) must NEVER block an API response. They must be offloaded to a background queue or handled asynchronously.
 *   **Vector Search Restrictions**: When querying the MongoDB Vector Database for the chatbot, you MUST apply metadata filtering (e.g., matching the `subjectId`). Never allow the AI to search the entire database unconstrained.
-*   **Model Tier**: Default to `gemini-1.5-flash` for all generation, summarization, and extraction tasks.
 
 ## 5. Security & Authentication
 *   **Auth System**: Use Auth.js (NextAuth v5).
 *   **Admin Protection**: All routes under `app/api/admin/*` and `app/(admin)/*` must verify the user's session and check that `user.role === 'ADMIN'` before proceeding.
 *   **Role Logic**: Role assignment (Admin vs Student) must happen strictly during the NextAuth `signIn` callback via email validation or environment variable whitelist.
 
+## 6. Version Control
+* Never make changes whilst on the main branch. First remind the user that they should be making changes in a feature branch. If they insist, only then go ahead and make changes to the code on main branch
 
 <!-- END:nextjs-agent-rules -->

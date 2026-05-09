@@ -9,7 +9,7 @@ A scalable academic resource platform built to manage and share study materials,
 - **Database**: MongoDB (via Mongoose) with vector search capabilities
 - **Storage**: Cloudflare R2 (Object Storage via AWS SDK v3)
 - **Authentication**: Auth.js / NextAuth v5 (Google Provider)
-- **AI Integration**: Google Gen AI SDK (Gemini 1.5 Flash)
+- **AI Integration**: Google ADK
 
 ## Project Structure
 
