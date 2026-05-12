@@ -1,8 +1,19 @@
 // ============================================================
 // USER COLLECTION
 // ============================================================
-// Authentication via KIIT email OAuth (Google OAuth restricted
-// to @kiit.ac.in domain). Roles control access to admin features.
+// Authentication via KIIT email OAuth.
+//
+// IMPORTANT:
+// This collection STRICTLY represents KIIT-authenticated
+// student accounts.
+//
+// Admins are intentionally stored in a separate Admin collection.
+//
+// WHY?
+// - Users must use @kiit.ac.in emails
+// - Cleaner RBAC separation
+// - Prevents permission confusion
+// - Infrastructure/admin accounts may use personal emails
 // ============================================================
 
 import mongoose, { Schema, model, Types, Document } from 'mongoose';
@@ -20,9 +31,7 @@ export interface IUser extends Document {
 
   role:
     | 'student'
-    | 'contributor'
-    | 'admin'
-    | 'superadmin';
+    | 'contributor';
 
   upvoted_note_ids: Types.ObjectId[];
 
@@ -44,8 +53,14 @@ const UserSchema = new Schema<IUser>(
   {
     _id: { type: Types.ObjectId, auto: true },
 
-    // KIIT email — must end in @kiit.ac.in
-    // Enforced at OAuth level AND at schema level
+    // ========================================================
+    // KIIT EMAIL ONLY
+    // ========================================================
+    // Enforced at:
+    // 1. OAuth layer
+    // 2. Schema validation layer
+    // ========================================================
+
     email: {
       type: String,
       required: true,
@@ -66,25 +81,38 @@ const UserSchema = new Schema<IUser>(
       default: '',
     },
 
-    // "student" | "contributor" | "admin" | "superadmin"
-    // contributor: can upload, gets credited
-    // admin: can approve contributions, edit parsed data
-    // superadmin: full access including user management
+    // ========================================================
+    // USER ROLE
+    // ========================================================
+    //
+    // student:
+    //   normal platform user
+    //
+    // contributor:
+    //   can upload notes/PYQs and gets credited
+    //
+    // Administrative users are intentionally stored
+    // in a separate Admin collection.
+    // ========================================================
+
     role: {
       type: String,
 
       enum: [
         'student',
         'contributor',
-        'admin',
-        'superadmin',
       ],
 
       default: 'student',
     },
 
-    // Upvote tracking — array of Note ObjectIds this user has upvoted
-    // Prevents duplicate upvotes without a separate collection
+    // ========================================================
+    // NOTE UPVOTES
+    // ========================================================
+    // Prevents duplicate upvotes without requiring
+    // a separate vote collection.
+    // ========================================================
+
     upvoted_note_ids: [
       {
         type: Types.ObjectId,
@@ -92,7 +120,14 @@ const UserSchema = new Schema<IUser>(
       },
     ],
 
-    // Practice session stats (lightweight — detailed history in separate collection)
+    // ========================================================
+    // PRACTICE STATS
+    // ========================================================
+    // Lightweight counters only.
+    // Detailed practice history can later move into
+    // a separate analytics collection.
+    // ========================================================
+
     questions_practiced: {
       type: Number,
       default: 0,
@@ -121,8 +156,11 @@ const UserSchema = new Schema<IUser>(
 // already unique, but explicit
 UserSchema.index({ email: 1 });
 
-// admin: list all admins
-UserSchema.index({ role: 1, is_active: 1 });
+// contributor lookup
+UserSchema.index({
+  role: 1,
+  is_active: 1,
+});
 
 // ============================================================
 // MODEL EXPORT

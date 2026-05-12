@@ -6,3 +6,4 @@ export { Solution } from './solution.model';
 export { User } from './user.model';
 export { Note } from './notes.model';
 export { Contribution } from './contribution.model';
+export * from './admin.model';

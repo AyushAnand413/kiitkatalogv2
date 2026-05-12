@@ -17,11 +17,15 @@ export interface INote extends Document {
 
   subject_id: Types.ObjectId;
 
-  note_type:
-    | 'ppt'
+  content_type:
+    | 'teacher-material'
+    | 'student-handwritten'
+    | 'student-typed';
+
+  file_type:
     | 'pdf'
-    | 'handwritten'
-    | 'typed';
+    | 'ppt'
+    | 'pptx';
 
   title: string;
 
@@ -31,7 +35,9 @@ export interface INote extends Document {
 
   drive_view_url: string;
 
+  
   file_url: string;
+  r2StorageKey: string;
 
   upvote_count: number;
 
@@ -62,11 +68,22 @@ const NoteSchema = new Schema<INote>(
       required: true,
     },
 
-    // "ppt" | "pdf" | "handwritten" | "typed"
-    note_type: {
+    content_type: {
       type: String,
 
-      enum: ['ppt', 'pdf', 'handwritten', 'typed'],
+      enum: [
+        'teacher-material',
+        'student-handwritten',
+        'student-typed',
+      ],
+
+      required: true,
+    },
+
+    file_type: {
+      type: String,
+
+      enum: ['pdf', 'ppt', 'pptx'],
 
       required: true,
     },
@@ -96,8 +113,16 @@ const NoteSchema = new Schema<INote>(
       default: '',
     },
 
-    // For R2/S3 hosted files
+    // Public CDN URL used by frontend
     file_url: {
+      type: String,
+      default: '',
+    },
+
+    // Internal R2/S3 object key
+    // Required for storage management operations
+    // like delete, replace, migration, signed URLs etc.
+    r2StorageKey: {
       type: String,
       default: '',
     },
@@ -116,13 +141,15 @@ const NoteSchema = new Schema<INote>(
       required: true,
     },
 
-    // "pending" → admin reviews → "approved" | "rejected"
+    // Default state is always "pending".
+    // Admin uploads can explicitly set status = "approved"
+    // at creation time from backend logic.
     status: {
       type: String,
 
       enum: ['pending', 'approved', 'rejected'],
 
-      default: 'approved', // admin-uploaded notes skip review
+      default: 'pending', 
     },
 
     is_active: {
@@ -152,6 +179,13 @@ NoteSchema.index({
   subject_id: 1,
   chapter: 1,
 });
+
+// Filter by note categories
+NoteSchema.index({
+  content_type: 1,
+  file_type: 1,
+});
+
 
 // ============================================================
 // MODEL EXPORT

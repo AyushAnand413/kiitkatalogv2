@@ -15,7 +15,7 @@
 //    pending → processing → done | failed
 //    Never delete failed papers — they're queued for retry.
 //
-// 4. exam_type: "midsem" | "endsem" | "supplementary" | "quiz"
+// 4. exam_type: "midsem" | "makeup-midsem" | "endsem" | "supplementary" | "quiz"
 //    Critical for analytics (midsem papers have different patterns).
 // ============================================================
 
@@ -38,6 +38,7 @@ export interface IPaper extends Document {
 
   exam_type:
     | 'midsem'
+    | 'makeup-midsem'
     | 'endsem'
     | 'supplementary'
     | 'quiz'
@@ -56,7 +57,11 @@ export interface IPaper extends Document {
 
   original_file_url: string;
 
+  original_file_r2_key: string;
+
   thumbnail_url: string;
+
+  thumbnail_r2_key: string;
 
   uploaded_by?: Types.ObjectId;
 
@@ -98,7 +103,7 @@ const PaperSchema = new Schema<IPaper>(
     exam_type: {
       type: String,
       required: true,
-      enum: ['midsem', 'endsem', 'supplementary', 'quiz', 'other'],
+      enum: ['midsem', 'makeup-midsem','endsem', 'supplementary', 'quiz', 'other'],
     },
 
     // Parser pipeline state
@@ -112,11 +117,38 @@ const PaperSchema = new Schema<IPaper>(
     parse_error: { type: String, default: '' },
     parse_attempts: { type: Number, default: 0 },
 
-    // Storage: original uploaded PDF
-    original_file_url: { type: String, required: true },
+    // ========================================================
+    // STORAGE
+    // ========================================================
+    // file_url:
+    //   public CDN-served URL used by frontend
+    //
+    // r2_key:
+    //   internal R2/S3 object key used for backend
+    //   storage management operations
+    // ========================================================
 
-    // Storage: thumbnail image for preview cards (generated at upload)
-    thumbnail_url: { type: String, default: '' },
+    // Original uploaded paper PDF
+    original_file_url: {
+      type: String,
+      required: true,
+    },
+
+    original_file_r2_key: {
+      type: String,
+      required: true,
+    },
+
+    // Generated thumbnail preview image
+    thumbnail_url: {
+      type: String,
+      default: '',
+    },
+
+    thumbnail_r2_key: {
+      type: String,
+      default: '',
+    },
 
     // Who uploaded it: admin ObjectId or "system"
     uploaded_by: { type: Types.ObjectId, ref: 'User' },
