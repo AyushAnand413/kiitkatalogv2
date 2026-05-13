@@ -55,9 +55,9 @@ export interface IPaper extends Document {
 
   parse_attempts: number;
 
-  original_file_url: string;
+  original_file_url?: string;
 
-  original_file_r2_key: string;
+  r2StorageKey: string;
 
   thumbnail_url: string;
 
@@ -123,18 +123,18 @@ const PaperSchema = new Schema<IPaper>(
     // file_url:
     //   public CDN-served URL used by frontend
     //
-    // r2_key:
+    // r2StorageKey:
     //   internal R2/S3 object key used for backend
     //   storage management operations
     // ========================================================
 
-    // Original uploaded paper PDF
+    // Original uploaded paper PDF metadata
     original_file_url: {
       type: String,
-      required: true,
+      default: '',
     },
 
-    original_file_r2_key: {
+    r2StorageKey: {
       type: String,
       required: true,
     },
@@ -206,7 +206,8 @@ export const Paper =
   "parse_status": "done",
   "parse_error": "",
   "parse_attempts": 1,
-  "original_file_url": "https://r2.kiitkatalog.in/papers/cs3h001-endsem-2023.pdf",
+  "original_file_url": "",
+  "r2StorageKey": "papers/cs3h001-endsem-2023.pdf",
   "thumbnail_url": "https://r2.kiitkatalog.in/thumbs/cs3h001-endsem-2023.webp",
   "uploaded_by": ObjectId("665a1b2c3d4e5f6a7b8c9dFF"),
   "contribution_id": null,

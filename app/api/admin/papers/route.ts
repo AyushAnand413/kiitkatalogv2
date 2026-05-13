@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
-import Paper from '@/models/Paper';
-import Subject from '@/models/Subject';
+import { Paper } from '@/models';
+import { Subject } from '@/models';
 
 export async function GET() {
   return NextResponse.json({ message: 'List papers (Admin)' });
@@ -20,13 +20,13 @@ export async function POST(request: NextRequest) {
     await dbConnect();
 
     const body = await request.json();
-    const { subjectId, year, type, r2StorageKey } = body;
+    const { subjectId, year, paperType, r2StorageKey } = body;
 
     // Validate required fields
-    if (!subjectId || !year || !type || !r2StorageKey) {
+    if (!subjectId || !year || !paperType || !r2StorageKey) {
       return NextResponse.json(
         {
-          error: 'Missing required fields: subjectId, year, type, r2StorageKey',
+          error: 'Missing required fields: subjectId, year, paperType, r2StorageKey',
         },
         { status: 400 }
       );
@@ -41,14 +41,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create new paper record
+    // Create new paper record with only the storage key
     const paper = new Paper({
-      subjectId,
+      subject_id: subjectId,
       year,
-      type,
+      exam_type: paperType,
       r2StorageKey,
-      aiProcessingStatus: 'PENDING', // Will be processed asynchronously
-      questions: [],
+      original_file_url: '',
+      parse_status: 'pending',
+      parse_error: '',
+      parse_attempts: 0,
     });
 
     await paper.save();
@@ -63,18 +65,30 @@ export async function POST(request: NextRequest) {
         message: 'Paper uploaded successfully',
         paper: {
           _id: paper._id,
-          subjectId: paper.subjectId,
+          subjectId: paper.subject_id,
           year: paper.year,
-          type: paper.type,
+          exam_type: paper.exam_type,
           r2StorageKey: paper.r2StorageKey,
-          aiProcessingStatus: paper.aiProcessingStatus,
+          parse_status: paper.parse_status,
           createdAt: paper.createdAt,
         },
       },
       { status: 201 }
     );
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error creating paper:', error);
+
+    // Duplicate paper error
+    if (error.code === 11000) {
+      return NextResponse.json(
+        {
+          error:
+            'Paper already exists for this subject, year, and exam type',
+        },
+        { status: 409 }
+      );
+    }
+
     return NextResponse.json(
       { error: 'Failed to create paper record' },
       { status: 500 }

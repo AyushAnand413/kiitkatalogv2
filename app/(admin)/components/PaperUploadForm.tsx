@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 interface UploadFormData {
   subjectId: string;
   year: number;
-  type: string; // 'MIDTERM', 'ENDSEM', 'QUIZ', etc.
+  paperType: string; // 'midsem', 'endsem', 'quiz', etc.
 }
 
 export default function PaperUploadForm() {
@@ -14,7 +14,7 @@ export default function PaperUploadForm() {
   const [formData, setFormData] = useState<UploadFormData>({
     subjectId: '',
     year: new Date().getFullYear(),
-    type: 'ENDSEM',
+    paperType: 'endsem',
   });
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
@@ -95,7 +95,7 @@ export default function PaperUploadForm() {
         body: JSON.stringify({
           subjectId: formData.subjectId,
           year: formData.year,
-          type: formData.type,
+          paperType: formData.paperType,
           r2StorageKey: s3Key,
         }),
       });
@@ -108,7 +108,7 @@ export default function PaperUploadForm() {
       setProgress(100);
 
       // Reset form and redirect or show success
-      setFormData({ subjectId: '', year: new Date().getFullYear(), type: 'ENDSEM' });
+      setFormData({ subjectId: '', year: new Date().getFullYear(), paperType: 'endsem' });
       setFile(null);
       
       // Show success message
@@ -164,22 +164,22 @@ export default function PaperUploadForm() {
 
         {/* Paper Type Selection */}
         <div>
-          <label htmlFor="type" className="block text-sm font-medium mb-2">
+          <label htmlFor="paperType" className="block text-sm font-medium mb-2">
             Paper Type *
           </label>
           <select
-            id="type"
-            name="type"
-            value={formData.type}
+            id="paperType"
+            name="paperType"
+            value={formData.paperType}
             onChange={handleInputChange}
             className="w-full px-3 py-2 border border-zinc-200 rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600"
             required
             disabled={loading}
           >
-            <option value="ENDSEM">End Semester</option>
-            <option value="MIDTERM">Midterm</option>
-            <option value="QUIZ">Quiz</option>
-            <option value="ASSIGNMENT">Assignment</option>
+            <option value="endsem">End Semester</option>
+            <option value="midsem">Midterm</option>
+            <option value="quiz">Quiz</option>
+            <option value="other">Assignment</option>
           </select>
         </div>
 
