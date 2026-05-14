@@ -1,20 +1,18 @@
 'use client'
 
 import { use, useState, useCallback, useEffect } from 'react'
-import Link from 'next/link'
-import { ChevronRight, ArrowLeft, Filter, FileText, BookOpen, Sparkles, ThumbsUp } from 'lucide-react'
+import { Filter, BookOpen, Sparkles, ThumbsUp } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 import { ExamBadge } from '@/components/shared/exam-badge'
 import { SolutionPanel } from '@/components/subject/solution-panel'
 import { cn } from '@/lib/utils'
-import { MOCK_SUBJECT_META } from '@/lib/mock/subjects'
 import { MOCK_QUESTIONS, MOCK_SOLUTIONS, getMockSolution } from '@/lib/mock/questions'
 import type { ExamType } from '@/lib/mock/subjects'
 import type { IQuestion } from '@/lib/mock/questions'
 
-// ── SubjectPage ───────────────────────────────────────────────────────────────
-// Renders a filterable PYQ table for one subject, with a side solution panel.
-// params.id maps to a subject record (e.g. "s3-1" = OOP Sem 3).
+// ── PYQsPage ──────────────────────────────────────────────────────────────────
+// Filterable PYQ table + side solution panel for a single subject.
+// Header and tabs are provided by the parent SubjectLayout.
 // Data is mocked until GET /api/subjects/:id/papers is wired to MongoDB.
 
 // ── Sub-components ────────────────────────────────────────────────────────────
@@ -29,22 +27,13 @@ function TopicTag({ label }: { label: string }) {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
-export default function SubjectPage({ params }: { params: Promise<{ id: string }> }) {
+export default function PYQsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
-
-  const meta = MOCK_SUBJECT_META[id] ?? {
-    code: id.toUpperCase(),
-    name: 'Subject',
-    semester: 1,
-    totalPapers: 0,
-    totalQuestions: 0,
-    years: '—',
-  }
 
   const allQuestions = MOCK_QUESTIONS[id] ?? []
   const allYears     = [...new Set(allQuestions.map((q) => q.year))].sort((a, b) => b - a)
 
-  // ── Filter state ────────────────────────────────────────────────────────────
+  // ── Filter state ─────────────────────────────────────────────────────────────
   const [activeYears, setActiveYears] = useState<number[]>([])
   const [activeTypes, setActiveTypes] = useState<ExamType[]>([])
 
@@ -62,7 +51,7 @@ export default function SubjectPage({ params }: { params: Promise<{ id: string }
     return yearOk && typeOk
   })
 
-  // ── Solution panel state ─────────────────────────────────────────────────────
+  // ── Solution panel state ──────────────────────────────────────────────────────
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [upvoted, setUpvoted]       = useState<Set<string>>(new Set())
 
@@ -89,55 +78,26 @@ export default function SubjectPage({ params }: { params: Promise<{ id: string }
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const panelOpen        = selectedQuestion !== null
+  const panelOpen         = selectedQuestion !== null
   const activeFilterCount = activeYears.length + activeTypes.length
 
+  // ── Exam type chip colours ────────────────────────────────────────────────────
+  const typeColorActive: Record<ExamType, string> = {
+    MID:    'bg-blue-600 text-white',
+    END:    'bg-primary text-primary-foreground',
+    SUPPLE: 'bg-amber-500 text-white',
+  }
+  const typeColorDefault: Record<ExamType, string> = {
+    MID:    'bg-blue-50 text-blue-600 border border-blue-100 hover:bg-blue-100',
+    END:    'bg-accent text-accent-foreground border border-[#c3dfc9] hover:bg-accent/80',
+    SUPPLE: 'bg-amber-50 text-amber-700 border border-amber-100 hover:bg-amber-100',
+  }
+
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex flex-1 flex-col">
 
-      {/* ── Subject header ───────────────────────────────────────────────── */}
-      <div className="border-b border-border bg-background">
-        <div className="mx-auto max-w-7xl px-4 py-5 sm:px-8">
-
-          <nav className="mb-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Link href="/dashboard" className="flex items-center gap-1 transition-colors duration-75 hover:text-foreground">
-              <ArrowLeft className="size-3" />
-              Dashboard
-            </Link>
-            <ChevronRight className="size-3" />
-            <span className="font-medium text-foreground">{meta.name}</span>
-          </nav>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <div className="mb-1 flex items-center gap-2">
-                <span className="font-mono text-xs font-medium text-muted-foreground">{meta.code}</span>
-                <span className="rounded border border-border bg-muted px-1.5 py-px text-[10px] font-medium text-muted-foreground">
-                  Sem {meta.semester}
-                </span>
-              </div>
-              <h1 className="text-xl font-bold tracking-tight text-foreground">{meta.name}</h1>
-            </div>
-
-            <div className="flex flex-wrap gap-x-6 gap-y-1">
-              {[
-                { icon: FileText,  value: meta.totalPapers,    label: 'papers'    },
-                { icon: BookOpen,  value: meta.totalQuestions, label: 'questions' },
-                { icon: Sparkles,  value: Object.keys(MOCK_SOLUTIONS).length, label: 'solutions' },
-              ].map(({ icon: Icon, value, label }) => (
-                <div key={label} className="flex items-center gap-1.5 text-muted-foreground">
-                  <Icon className="size-3.5 text-primary" />
-                  <span className="text-sm font-semibold text-foreground">{value}</span>
-                  <span className="text-xs">{label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Filter bar ───────────────────────────────────────────────────── */}
-      <div className="sticky top-14 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
+      {/* ── Filter bar — sticky below nav + tabs ─────────────────────────── */}
+      <div className="sticky top-[104px] z-30 border-b border-border bg-background/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3 sm:px-8">
           <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             <Filter className="size-3" />
@@ -145,56 +105,37 @@ export default function SubjectPage({ params }: { params: Promise<{ id: string }
           </div>
           <Separator orientation="vertical" className="h-4" />
 
-          {/* Exam type chips */}
-          <div className="flex items-center gap-1.5">
-            {(['MID', 'END', 'SUPPLE'] as ExamType[]).map((t) => {
-              const active = activeTypes.includes(t)
-              const colorActive: Record<ExamType, string> = {
-                MID:    'bg-blue-600 text-white',
-                END:    'bg-primary text-primary-foreground',
-                SUPPLE: 'bg-amber-500 text-white',
-              }
-              const colorDefault: Record<ExamType, string> = {
-                MID:    'bg-blue-50 text-blue-600 border border-blue-100 hover:bg-blue-100',
-                END:    'bg-accent text-accent-foreground border border-[#c3dfc9] hover:bg-accent/80',
-                SUPPLE: 'bg-amber-50 text-amber-700 border border-amber-100 hover:bg-amber-100',
-              }
-              return (
-                <button
-                  key={t}
-                  onClick={() => toggleType(t)}
-                  className={cn(
-                    'rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-75',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    active ? colorActive[t] : colorDefault[t]
-                  )}
-                >
-                  {t}
-                </button>
-              )
-            })}
-          </div>
+          {(['MID', 'END', 'SUPPLE'] as ExamType[]).map((t) => (
+            <button
+              key={t}
+              onClick={() => toggleType(t)}
+              className={cn(
+                'rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-75',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                activeTypes.includes(t) ? typeColorActive[t] : typeColorDefault[t]
+              )}
+            >
+              {t}
+            </button>
+          ))}
 
           <Separator orientation="vertical" className="h-4" />
 
-          {/* Year chips */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {allYears.map((y) => (
-              <button
-                key={y}
-                onClick={() => toggleYear(y)}
-                className={cn(
-                  'rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-75',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  activeYears.includes(y)
-                    ? 'bg-foreground text-background'
-                    : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
-                )}
-              >
-                {y}
-              </button>
-            ))}
-          </div>
+          {allYears.map((y) => (
+            <button
+              key={y}
+              onClick={() => toggleYear(y)}
+              className={cn(
+                'rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-75',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                activeYears.includes(y)
+                  ? 'bg-foreground text-background'
+                  : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
+              )}
+            >
+              {y}
+            </button>
+          ))}
 
           {activeFilterCount > 0 && (
             <>
@@ -225,22 +166,13 @@ export default function SubjectPage({ params }: { params: Promise<{ id: string }
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/40">
-                {['Q', 'Question', 'Topics', 'Year', 'Type', 'Marks', '↑'].map((h, i) => (
-                  <th
-                    key={h}
-                    className={cn(
-                      'px-4 py-2.5 text-left font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground',
-                      i === 2 && 'hidden w-40 md:table-cell',
-                      i === 3 && 'w-14 text-center px-3',
-                      i === 4 && 'w-16 text-center px-3',
-                      i === 5 && 'w-12 text-center px-3',
-                      i === 6 && 'w-16 text-center px-3',
-                      i === 0 && 'w-10',
-                    )}
-                  >
-                    {h}
-                  </th>
-                ))}
+                <th className="w-10 px-4 py-2.5 text-left font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Q</th>
+                <th className="px-4 py-2.5 text-left font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Question</th>
+                <th className="hidden w-40 px-4 py-2.5 text-left font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground md:table-cell">Topics</th>
+                <th className="w-14 px-3 py-2.5 text-center font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Year</th>
+                <th className="w-16 px-3 py-2.5 text-center font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Type</th>
+                <th className="w-12 px-3 py-2.5 text-center font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Marks</th>
+                <th className="w-16 px-3 py-2.5 text-center font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">↑</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -313,7 +245,7 @@ export default function SubjectPage({ params }: { params: Promise<{ id: string }
         {/* Solution panel */}
         {panelOpen && selectedQuestion && solution && (
           <div className="w-full lg:w-[42%] lg:flex-none">
-            <div className="sticky top-[105px] h-[calc(100vh-105px)] overflow-hidden">
+            <div className="sticky top-[152px] h-[calc(100vh-152px)] overflow-hidden">
               <SolutionPanel
                 question={selectedQuestion}
                 solution={solution}
