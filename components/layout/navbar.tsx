@@ -1,12 +1,13 @@
 import Link from "next/link"
-import { BookOpen, Search, GraduationCap, Bell } from "lucide-react"
+import { Search, GraduationCap, Bell } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
+// Notes and Practice are subject-scoped features accessed via subject tabs —
+// they don't have standalone top-level routes.
 const NAV_LINKS = [
   { href: "/dashboard", label: "Browse PYQs" },
-  { href: "/notes", label: "Notes" },
-  { href: "/practice", label: "Practice" },
+  { href: "/signin",    label: "Sign in"      },
 ]
 
 function NavLink({
@@ -86,19 +87,11 @@ export function Navbar({ activePath }: { activePath?: string }) {
           </Button>
 
           {/* Notifications */}
-          <Button variant="ghost" size="icon" className="relative">
+          <Button variant="ghost" size="icon" className="relative hidden sm:flex">
             <Bell className="size-4" />
             <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-primary" />
             <span className="sr-only">Notifications</span>
           </Button>
-
-          {/* Avatar / sign-in */}
-          <Link
-            href="/signin"
-            className="flex size-8 items-center justify-center rounded-full border-2 border-primary/20 bg-primary/10 text-xs font-semibold text-primary transition-colors duration-75 hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            S
-          </Link>
         </div>
       </div>
     </header>

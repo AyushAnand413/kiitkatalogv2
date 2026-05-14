@@ -1,8 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
-import { ChevronRight, BookOpen } from 'lucide-react'
+import { BookOpen } from 'lucide-react'
 import { StatsBar } from '@/components/dashboard/stats-bar'
 import { SemesterTabs } from '@/components/dashboard/semester-tabs'
 import { SubjectCard } from '@/components/dashboard/subject-card'
@@ -44,25 +43,16 @@ export default function DashboardPage() {
         </div>
 
         {/* Active semester summary */}
-        <div className="mb-5 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <h2 className="text-base font-semibold text-foreground">
-              Semester {activeSemester}
-            </h2>
-            <span className="rounded border border-border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-              {semester.subjects} subjects
-            </span>
-            <span className="rounded border border-border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-              {semester.papers} papers
-            </span>
-          </div>
-          <Link
-            href={`/semester/${activeSemester}`}
-            className="flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-          >
-            View all
-            <ChevronRight className="size-3" />
-          </Link>
+        <div className="mb-5 flex items-center gap-3">
+          <h2 className="text-base font-semibold text-foreground">
+            Semester {activeSemester}
+          </h2>
+          <span className="rounded border border-border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+            {semester.subjects} subjects
+          </span>
+          <span className="rounded border border-border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+            {semester.papers} papers
+          </span>
         </div>
 
         {/* Subject grid */}
