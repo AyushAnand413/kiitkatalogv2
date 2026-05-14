@@ -92,10 +92,13 @@ export function Navbar({ activePath }: { activePath?: string }) {
             <span className="sr-only">Notifications</span>
           </Button>
 
-          {/* Avatar */}
-          <button className="flex size-8 items-center justify-center rounded-full border-2 border-primary/20 bg-primary/10 text-xs font-semibold text-primary transition-colors duration-75 hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+          {/* Avatar / sign-in */}
+          <Link
+            href="/signin"
+            className="flex size-8 items-center justify-center rounded-full border-2 border-primary/20 bg-primary/10 text-xs font-semibold text-primary transition-colors duration-75 hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
             S
-          </button>
+          </Link>
         </div>
       </div>
     </header>

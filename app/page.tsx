@@ -96,7 +96,7 @@ export default function HomePage() {
             <Link href="/dashboard" className={buttonVariants({ variant: "ghost", size: "sm" })}>
               Browse PYQs
             </Link>
-            <Link href="/dashboard" className={buttonVariants({ size: "sm" })}>
+            <Link href="/signin" className={buttonVariants({ size: "sm" })}>
               Sign in with KIIT
               <ArrowRight className="ml-1.5 size-3.5" />
             </Link>
@@ -235,7 +235,7 @@ export default function HomePage() {
                 Sign in with your KIIT Google account to access all PYQs, solutions,
                 and notes. No payment, no waitlist.
               </p>
-              <Link href="/dashboard" className={buttonVariants({ size: "lg" })}>
+              <Link href="/signin" className={buttonVariants({ size: "lg" })}>
                 Open with KIIT account
                 <ArrowRight className="ml-2 size-4" />
               </Link>
