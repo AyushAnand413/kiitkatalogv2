@@ -81,7 +81,10 @@ export function NoteCard({ note }: NoteCardProps) {
               : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
           )}
         >
-          <ThumbsUp className={cn('size-3', upvoted && 'fill-current')} />
+          <ThumbsUp
+            key={String(upvoted)}
+            className={cn('size-3', upvoted && 'fill-current animate-upvote-pop')}
+          />
           <span>{note.upvotes + (upvoted ? 1 : 0)}</span>
         </button>
       </div>

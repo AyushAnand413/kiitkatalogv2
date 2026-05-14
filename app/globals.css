@@ -162,3 +162,15 @@
     @apply font-sans;
   }
 }
+
+/* ── Upvote micro-animation ───────────────────────────────────────────────── */
+@keyframes upvote-pop {
+  0%   { transform: scale(1);    }
+  40%  { transform: scale(1.35); }
+  70%  { transform: scale(0.9);  }
+  100% { transform: scale(1);    }
+}
+
+.animate-upvote-pop {
+  animation: upvote-pop 250ms ease-out forwards;
+}

@@ -132,7 +132,7 @@ export function SolutionPanel({ question, solution, upvoted, onUpvote, onClose }
                 : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
             )}
           >
-            <ThumbsUp className={cn('size-3', upvoted && 'fill-current text-primary')} />
+            <ThumbsUp key={String(upvoted)} className={cn('size-3', upvoted && 'fill-current text-primary animate-upvote-pop')} />
             <span>{question.upvotes + (upvoted ? 1 : 0)}</span>
           </button>
         </div>
