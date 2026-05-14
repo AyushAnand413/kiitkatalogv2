@@ -1,3 +1,5 @@
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import { X, ThumbsUp, Sparkles } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ExamBadge } from '@/components/shared/exam-badge'
@@ -5,46 +7,79 @@ import { Separator } from '@/components/ui/separator'
 import type { IQuestion, ISolution } from '@/lib/mock/questions'
 
 // ── SolutionPanel ─────────────────────────────────────────────────────────────
-// Side panel that slides in when a PYQ row is selected.
-// Renders the AI/manual solution as formatted markdown-lite prose.
-// On desktop: 42% width alongside the table. On mobile: full-screen.
+// Side panel rendered alongside the PYQ table when a row is selected.
+// Uses react-markdown + remark-gfm for robust rendering of AI-generated
+// solutions — handles tables, code blocks, nested lists, and inline formatting.
+
+// ── Markdown overrides — design system tokens ─────────────────────────────────
+
+const MD: React.ComponentProps<typeof ReactMarkdown>['components'] = {
+  h1: ({ children }) => (
+    <h1 className="mb-2 mt-5 text-base font-bold tracking-tight text-foreground">{children}</h1>
+  ),
+  h2: ({ children }) => (
+    <h2 className="mb-2 mt-4 text-sm font-bold tracking-tight text-foreground">{children}</h2>
+  ),
+  h3: ({ children }) => (
+    <h3 className="mb-1 mt-3 text-sm font-semibold text-foreground">{children}</h3>
+  ),
+  p: ({ children }) => (
+    <p className="mb-2 text-sm leading-relaxed text-foreground">{children}</p>
+  ),
+  ul: ({ children }) => <ul className="mb-2 space-y-1 pl-4">{children}</ul>,
+  ol: ({ children }) => <ol className="mb-2 list-decimal space-y-1 pl-4">{children}</ol>,
+  li: ({ children }) => <li className="text-sm leading-relaxed text-foreground">{children}</li>,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  code: ({ className, children, ref, ...props }) => {
+    const isBlock = !!className?.includes('language-')
+    return isBlock ? (
+      <code className="block overflow-x-auto rounded-md bg-muted px-3 py-2 font-mono text-xs text-foreground" {...props}>
+        {children}
+      </code>
+    ) : (
+      <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs text-foreground" {...props}>
+        {children}
+      </code>
+    )
+  },
+  pre: ({ children }) => (
+    <pre className="mb-3 mt-1 overflow-x-auto rounded-md bg-muted p-3">{children}</pre>
+  ),
+  blockquote: ({ children }) => (
+    <blockquote className="mb-2 border-l-2 border-primary pl-3 text-sm italic text-muted-foreground">
+      {children}
+    </blockquote>
+  ),
+  table: ({ children }) => (
+    <div className="mb-3 overflow-x-auto rounded-md border border-border">
+      <table className="w-full text-sm">{children}</table>
+    </div>
+  ),
+  thead: ({ children }) => (
+    <thead className="bg-muted/50 text-xs font-semibold text-muted-foreground">{children}</thead>
+  ),
+  tbody: ({ children }) => <tbody className="divide-y divide-border">{children}</tbody>,
+  tr:   ({ children }) => <tr>{children}</tr>,
+  th:   ({ children }) => (
+    <th className="px-3 py-2 text-left font-mono text-[10px] uppercase tracking-widest">{children}</th>
+  ),
+  td:   ({ children }) => <td className="px-3 py-2 text-sm text-foreground">{children}</td>,
+  hr:   () => <Separator className="my-3" />,
+  strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
+  em:     ({ children }) => <em className="italic text-foreground">{children}</em>,
+}
+
+// ── Component ─────────────────────────────────────────────────────────────────
 
 interface SolutionPanelProps {
   question: IQuestion
   solution: ISolution
-  upvoted: boolean
+  upvoted:  boolean
   onUpvote: () => void
-  onClose: () => void
-}
-
-// ── Minimal markdown-lite renderer ───────────────────────────────────────────
-// Not a full Markdown parser — handles the subset used in our solution strings.
-
-function MarkdownLine({ line, index }: { line: string; index: number }) {
-  if (line.startsWith('### '))
-    return <h3 key={index} className="mb-1 mt-4 text-sm font-semibold text-foreground">{line.slice(4)}</h3>
-  if (line.startsWith('## '))
-    return <h2 key={index} className="mb-2 mt-5 text-base font-bold tracking-tight text-foreground">{line.slice(3)}</h2>
-  if (line.startsWith('---'))
-    return <Separator key={index} className="my-3" />
-  if (line.startsWith('| '))
-    return <div key={index} className="overflow-x-auto"><div className="rounded bg-muted px-3 py-0.5 font-mono text-xs text-muted-foreground">{line}</div></div>
-  if (line.startsWith('- ') || line.startsWith('* '))
-    return <p key={index} className="flex gap-2 text-sm text-foreground"><span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />{line.slice(2)}</p>
-  if (line.startsWith('```') || line === '')
-    return <div key={index} className="h-1" />
-
-  // Bold standalone lines: **text**
-  if (line.startsWith('**') && line.endsWith('**'))
-    return <p key={index} className="text-sm font-semibold text-foreground">{line.slice(2, -2)}</p>
-
-  // Code content (indented or between backtick blocks)
-  return <p key={index} className="whitespace-pre-wrap rounded bg-muted px-3 py-1 font-mono text-xs text-foreground/80">{line}</p>
+  onClose:  () => void
 }
 
 export function SolutionPanel({ question, solution, upvoted, onUpvote, onClose }: SolutionPanelProps) {
-  const lines = solution.markdown.split('\n')
-
   return (
     <div className="flex h-full flex-col border-l border-border bg-background">
 
@@ -91,8 +126,7 @@ export function SolutionPanel({ question, solution, upvoted, onUpvote, onClose }
             aria-label="Upvote this question"
             className={cn(
               'flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium',
-              'transition-colors duration-75',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'transition-colors duration-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               upvoted
                 ? 'bg-accent text-accent-foreground'
                 : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
@@ -104,13 +138,11 @@ export function SolutionPanel({ question, solution, upvoted, onUpvote, onClose }
         </div>
       </div>
 
-      {/* ── Solution body ───────────────────────────────────────────────── */}
-      <div className="flex-1 overflow-y-auto px-5 py-5">
-        <div className="max-w-none space-y-2 text-sm text-foreground">
-          {lines.map((line, i) => (
-            <MarkdownLine key={i} line={line} index={i} />
-          ))}
-        </div>
+      {/* ── Solution body ─────────────────────────────────────────────── */}
+      <div className="flex-1 overflow-y-auto px-5 py-4">
+        <ReactMarkdown remarkPlugins={[remarkGfm]} components={MD}>
+          {solution.markdown}
+        </ReactMarkdown>
       </div>
     </div>
   )
