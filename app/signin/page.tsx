@@ -148,14 +148,21 @@ export default function SignInPage() {
             </p>
           </div>
 
-          {/* Google button */}
-          <button
-            type="button"
-            className="flex w-full items-center justify-center gap-3 rounded-md border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground shadow-sm transition-colors duration-75 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            <GoogleIcon className="size-4 shrink-0" />
-            Continue with Google
-          </button>
+          {/* Google button — disabled until NextAuth is wired */}
+          <div className="group relative">
+            <button
+              type="button"
+              disabled
+              aria-disabled="true"
+              className="flex w-full cursor-not-allowed items-center justify-center gap-3 rounded-md border border-border bg-background px-4 py-2.5 text-sm font-medium text-muted-foreground shadow-sm opacity-60"
+            >
+              <GoogleIcon className="size-4 shrink-0" />
+              Continue with Google
+            </button>
+            <span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2.5 py-1 text-xs text-muted-foreground opacity-0 shadow-md transition-opacity duration-75 group-hover:opacity-100">
+              Authentication coming soon
+            </span>
+          </div>
 
           {/* Domain restriction notice */}
           <div className="mt-5 flex items-start gap-2.5 rounded-md border border-border bg-muted/40 px-4 py-3">
