@@ -398,10 +398,7 @@ export default function HomePage() {
                 </Link>
                 <Link
                   href="/signin"
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "lg" }),
-                    "w-full border-zinc-700 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-50 sm:w-auto"
-                  )}
+                  className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-zinc-700 px-2.5 text-sm font-medium text-zinc-300 transition-colors duration-75 hover:border-zinc-600 hover:bg-zinc-800 hover:text-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 sm:w-auto"
                 >
                   Sign in with KIIT
                 </Link>
