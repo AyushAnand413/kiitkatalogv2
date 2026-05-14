@@ -151,6 +151,19 @@ export default async function AnalyticsPage({
           {/* Year-wise breakdown */}
           <div>
             <SectionLabel>Questions per year</SectionLabel>
+            {/* Legend */}
+            <div className="mb-3 flex items-center gap-4">
+              {[
+                { color: 'bg-blue-500',  label: 'MID'    },
+                { color: 'bg-primary',   label: 'END'    },
+                { color: 'bg-amber-500', label: 'SUPPLE' },
+              ].map(({ color, label }) => (
+                <div key={label} className="flex items-center gap-1.5">
+                  <span className={`size-2 rounded-sm ${color}`} />
+                  <span className="text-[11px] text-muted-foreground">{label}</span>
+                </div>
+              ))}
+            </div>
             <div className="space-y-2.5">
               {stats.yearStats.map((y) => (
                 <div key={y.year}>

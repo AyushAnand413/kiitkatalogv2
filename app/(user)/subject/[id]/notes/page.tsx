@@ -14,6 +14,7 @@ import type { NoteFileType } from '@/lib/mock/notes'
 // Data is mocked until GET /api/subjects/:id/materials is wired to MongoDB.
 
 type FilterType = NoteFileType | 'ALL'
+type SortOrder  = 'upvotes' | 'newest'
 
 const FILTER_OPTIONS: { label: string; value: FilterType }[] = [
   { label: 'All',          value: 'ALL'         },
@@ -27,10 +28,11 @@ export default function NotesPage({ params }: { params: Promise<{ id: string }> 
   const allNotes  = getMockNotes(id)
 
   const [activeFilter, setActiveFilter] = useState<FilterType>('ALL')
+  const [sortOrder,    setSortOrder]    = useState<SortOrder>('upvotes')
 
-  const filtered = activeFilter === 'ALL'
-    ? allNotes
-    : allNotes.filter((n) => n.fileType === activeFilter)
+  const filtered = (activeFilter === 'ALL' ? allNotes : allNotes.filter((n) => n.fileType === activeFilter))
+    .slice()
+    .sort((a, b) => sortOrder === 'upvotes' ? b.upvotes - a.upvotes : 0)
 
   const counts: Record<FilterType, number> = {
     ALL:         allNotes.length,
@@ -49,6 +51,25 @@ export default function NotesPage({ params }: { params: Promise<{ id: string }> 
           <p className="mt-0.5 text-xs text-muted-foreground">
             Community-uploaded notes sorted by upvotes.
           </p>
+        </div>
+
+        {/* Sort control */}
+        <div className="flex items-center gap-1 rounded-md border border-border bg-muted/50 p-0.5">
+          {(['upvotes', 'newest'] as SortOrder[]).map((s) => (
+            <button
+              key={s}
+              onClick={() => setSortOrder(s)}
+              className={cn(
+                'rounded px-2.5 py-1 text-xs font-medium transition-colors duration-75',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                sortOrder === s
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {s === 'upvotes' ? 'Most upvoted' : 'Newest'}
+            </button>
+          ))}
         </div>
 
         {/* Filter chips */}
