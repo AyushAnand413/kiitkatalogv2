@@ -19,8 +19,8 @@ function buildTabs(id: string): ITab[] {
     { label: 'PYQs',      href: `/subject/${id}`           },
     { label: 'Notes',     href: `/subject/${id}/notes`     },
     { label: 'Chat',      href: `/subject/${id}/chat`      },
+    { label: 'Practice',  href: `/subject/${id}/practice`             },
     { label: 'Analytics', href: `/subject/${id}/analytics`, soon: true },
-    { label: 'Practice',  href: `/subject/${id}/practice`,  soon: true },
   ]
 }
 
