@@ -1,7 +1,7 @@
 'use client'
 
 import { use, useState, useCallback, useEffect } from 'react'
-import { Filter, BookOpen, Sparkles, ThumbsUp } from 'lucide-react'
+import { Filter, BookOpen, Sparkles, ThumbsUp, ChevronDown } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 import { ExamBadge } from '@/components/shared/exam-badge'
 import { SolutionPanel } from '@/components/subject/solution-panel'
@@ -22,6 +22,91 @@ function TopicTag({ label }: { label: string }) {
     <span className="rounded bg-muted px-1.5 py-px text-[10px] font-medium text-muted-foreground">
       {label}
     </span>
+  )
+}
+
+// ── MobileQuestionRow — accordion item for small screens ─────────────────────
+
+function MobileQuestionRow({
+  question: q,
+  upvoted,
+  onOpen,
+  onUpvote,
+}: {
+  question: IQuestion
+  upvoted: boolean
+  onOpen: () => void
+  onUpvote: () => void
+}) {
+  const [expanded, setExpanded] = useState(false)
+
+  return (
+    <div className="bg-background">
+      {/* Collapsed header — always visible */}
+      <button
+        onClick={() => setExpanded((v) => !v)}
+        className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors duration-75 hover:bg-muted/30"
+      >
+        <span className="mt-0.5 shrink-0 font-mono text-xs text-muted-foreground">{q.number}</span>
+        <div className="min-w-0 flex-1">
+          <p className="mb-1.5 text-sm leading-snug text-foreground line-clamp-2">{q.body}</p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <ExamBadge type={q.examType} />
+            <span className="rounded border border-border bg-muted px-1.5 py-px text-[10px] font-medium text-muted-foreground">
+              {q.year}
+            </span>
+            <span className="rounded border border-border bg-muted px-1.5 py-px text-[10px] font-medium text-muted-foreground">
+              {q.marks}m
+            </span>
+            {q.hasSolution && (
+              <span className="flex items-center gap-1 text-[10px] font-medium text-primary">
+                <Sparkles className="size-2.5" /> Solution
+              </span>
+            )}
+          </div>
+        </div>
+        <ChevronDown className={cn(
+          'mt-1 size-4 shrink-0 text-muted-foreground transition-transform duration-100',
+          expanded && 'rotate-180'
+        )} />
+      </button>
+
+      {/* Expanded detail */}
+      {expanded && (
+        <div className="border-t border-border bg-muted/20 px-4 py-3">
+          {/* Topics */}
+          {q.topics.length > 0 && (
+            <div className="mb-3 flex flex-wrap gap-1">
+              {q.topics.map((t) => <TopicTag key={t} label={t} />)}
+            </div>
+          )}
+          {/* Full question text */}
+          <p className="mb-3 text-sm leading-relaxed text-foreground">{q.body}</p>
+          {/* Actions */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={(e) => { e.stopPropagation(); onOpen() }}
+              className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-colors duration-75 hover:bg-[oklch(0.422_0.11_143)]"
+            >
+              <Sparkles className="size-3" />
+              View solution
+            </button>
+            <button
+              onClick={(e) => { e.stopPropagation(); onUpvote() }}
+              className={cn(
+                'flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors duration-75',
+                upvoted
+                  ? 'border-[#c3dfc9] bg-accent text-primary'
+                  : 'border-border bg-background text-muted-foreground hover:text-foreground'
+              )}
+            >
+              <ThumbsUp className={cn('size-3', upvoted && 'fill-current')} />
+              {q.upvotes + (upvoted ? 1 : 0)}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -158,10 +243,37 @@ export default function PYQsPage({ params }: { params: Promise<{ id: string }> }
       {/* ── Main content ─────────────────────────────────────────────────── */}
       <div className="flex flex-1">
 
-        {/* PYQ table */}
+        {/* ── Mobile accordion (hidden sm+) ──────────────────────────────── */}
+        {!panelOpen && (
+          <div className="flex-1 divide-y divide-border sm:hidden">
+            {filtered.map((q) => (
+              <MobileQuestionRow
+                key={q.id}
+                question={q}
+                upvoted={upvoted.has(q.id)}
+                onOpen={() => handleRowClick(q)}
+                onUpvote={() => handleUpvote(q.id)}
+              />
+            ))}
+            {filtered.length === 0 && (
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <BookOpen className="mb-3 size-7 text-muted-foreground/40" />
+                <p className="text-sm font-medium text-muted-foreground">No questions match your filters</p>
+                <button
+                  onClick={() => { setActiveYears([]); setActiveTypes([]) }}
+                  className="mt-2 text-xs font-medium text-primary hover:underline"
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── Desktop table (hidden on mobile) ───────────────────────────── */}
         <div className={cn(
           'flex-1 overflow-x-auto transition-all duration-100',
-          panelOpen ? 'hidden lg:block lg:w-[58%] lg:flex-none' : 'w-full'
+          panelOpen ? 'hidden lg:block lg:w-[58%] lg:flex-none' : 'hidden sm:block w-full'
         )}>
           <table className="w-full border-collapse text-sm">
             <thead>
