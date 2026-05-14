@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Search, GraduationCap, Bell, LogOut } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button'
+import { ThemeToggle } from '@/components/shared/theme-toggle'
 import { cn } from '@/lib/utils'
 
 // ── Navbar ────────────────────────────────────────────────────────────────────
@@ -159,6 +160,9 @@ export function Navbar({ activePath, user }: NavbarProps) {
             ⌘K
           </kbd>
         </button>
+
+        {/* Theme toggle — always visible */}
+        <ThemeToggle />
 
         {/* Right-side actions — split by auth state */}
         {isAuthenticated && user ? (
