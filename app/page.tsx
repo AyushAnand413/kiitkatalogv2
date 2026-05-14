@@ -2,94 +2,88 @@ import Link from "next/link"
 import {
   GraduationCap, FileText, Sparkles, BookOpen,
   ArrowRight, TrendingUp, Users, Target, MessageSquare,
+  CheckCircle2, Brain, FlaskConical,
 } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 
-// ── Static data ───────────────────────────────────────────────────────────────
+// ── Data ──────────────────────────────────────────────────────────────────────
 
 const STATS = [
-  { value: "1,289", label: "PYQ Papers"   },
-  { value: "58",    label: "Subjects"     },
-  { value: "4.2k+", label: "AI Solutions" },
-  { value: "8",     label: "Semesters"    },
+  { value: "1,289+", label: "PYQs"         },
+  { value: "58",     label: "Subjects"     },
+  { value: "4.2k+",  label: "AI Solutions" },
+  { value: "8",      label: "Semesters"    },
 ]
 
-// Four core tools — each links to a real subject page tab
 const TOOLS = [
   {
     icon: FileText,
-    label: "PYQs",
-    href: "/subject/s3-1",
     title: "PYQ Browser",
-    description: "Filter by year, exam type, and topic. Click any question to read the AI solution alongside.",
-    badge: "Live",
+    description: "Search and filter every past paper by year, exam type, and topic. AI solutions load alongside each question.",
+    href: "/subject/s3-1",
   },
   {
     icon: BookOpen,
-    label: "Notes",
+    title: "Community Notes",
+    description: "PDFs, PPTs, and handwritten notes from seniors — ranked by student upvotes, not upload date.",
     href: "/subject/s3-1/notes",
-    title: "Community Notes",
-    description: "PDF, PPT, and handwritten notes uploaded by students — ranked by upvotes.",
-    badge: "Live",
-  },
-  {
-    icon: MessageSquare,
-    label: "Chat",
-    href: "/subject/s3-1/chat",
-    title: "AI Chatbot",
-    description: "Ask anything about a subject. Subject-scoped RAG search — no hallucinations from other courses.",
-    badge: "Live",
-  },
-  {
-    icon: Target,
-    label: "Practice",
-    href: "/subject/s3-1/practice",
-    title: "Practice Mode",
-    description: "Topic-filtered questions, per-question timer, reveal-then-judge flow. Retry only the ones you missed.",
-    badge: "Live",
-  },
-]
-
-const FEATURES = [
-  {
-    icon: FileText,
-    title: "Previous Year Questions",
-    description: "Every MID, END, and supplementary paper from 2019–2024 — searchable and filterable.",
-  },
-  {
-    icon: Sparkles,
-    title: "AI-Generated Solutions",
-    description: "Structured, verified solutions from Gemini Flash, cited back to the exact PYQ that prompted them.",
-  },
-  {
-    icon: BookOpen,
-    title: "Community Notes",
-    description: "PPTs, PDFs, and handwritten notes uploaded by seniors — sorted by upvotes so the best floats up.",
   },
   {
     icon: MessageSquare,
     title: "Subject AI Chat",
-    description: "RAG chatbot scoped strictly to one subject. Asks your question, cites which PYQs it pulled from.",
+    description: "Ask anything about a subject. Answers are pulled from real PYQs — not the open internet.",
+    href: "/subject/s3-1/chat",
   },
   {
     icon: Target,
     title: "Practice Mode",
-    description: "Quiz yourself on real PYQs with a countdown timer. Session ends with a full breakdown and retry queue.",
-  },
-  {
-    icon: TrendingUp,
-    title: "Topic Analytics",
-    description: "See exactly which topics repeat across years — coming soon.",
+    description: "Real questions with a countdown timer. Get a full session breakdown and retry only what you missed.",
+    href: "/subject/s3-1/practice",
   },
 ]
 
 const POPULAR_SUBJECTS = [
-  { name: "Object Oriented Programming",      code: "CS21001", papers: 32, id: "s3-1" },
-  { name: "Data Structures",                   code: "CS10002", papers: 34, id: "s2-2" },
-  { name: "Design & Analysis of Algorithms",   code: "CS21007", papers: 33, id: "s4-1" },
-  { name: "Database Management Systems",       code: "CS21004", papers: 35, id: "s3-5" },
+  { name: "Object Oriented Programming",    code: "CS21001", papers: 32, id: "s3-1" },
+  { name: "Data Structures",                code: "CS10002", papers: 34, id: "s2-2" },
+  { name: "Design & Analysis of Algorithms",code: "CS21007", papers: 33, id: "s4-1" },
+  { name: "Database Management Systems",    code: "CS21004", papers: 35, id: "s3-5" },
+]
+
+const BENEFITS = [
+  {
+    icon: CheckCircle2,
+    title: "Real PYQs",
+    description: "Every MID, END, and supplementary paper from 2019–2024. Searchable by topic, year, and exam type.",
+  },
+  {
+    icon: Sparkles,
+    title: "AI Solutions",
+    description: "Structured, cited solutions from Gemini — not random internet answers. Each one linked back to the exact PYQ it answered.",
+  },
+  {
+    icon: Brain,
+    title: "Smart Revision",
+    description: "Practice mode filters questions by topic, times each one, and queues up only what you got wrong.",
+  },
+  {
+    icon: Users,
+    title: "Student Contributions",
+    description: "Upload papers and notes. The community votes up what's actually useful — junk sinks, good content rises.",
+  },
+  {
+    icon: FlaskConical,
+    title: "Scoped AI",
+    description: "The chatbot is locked to one subject at a time. It can't hallucinate from another course's content.",
+  },
+]
+
+const COMING_SOON = [
+  { title: "Topic frequency analytics",    description: "Which topics appear most across years — visualised." },
+  { title: "Personalised revision sets",   description: "Auto-generated question sets based on your weak areas." },
+  { title: "Leaderboards & streaks",       description: "Competitive revision with your batch and branch." },
+  { title: "Semester-wise prep tracking",  description: "See your coverage across all subjects in one place."  },
 ]
 
 // ── Components ────────────────────────────────────────────────────────────────
@@ -99,7 +93,6 @@ function ToolCard({
   title,
   description,
   href,
-  badge,
 }: (typeof TOOLS)[number]) {
   return (
     <Link
@@ -110,36 +103,56 @@ function ToolCard({
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       )}
     >
-      <div className="flex items-center justify-between">
-        <div className="flex size-8 items-center justify-center rounded-md bg-muted">
-          <Icon className="size-4 text-primary" />
-        </div>
-        <span className="rounded border border-[#c3dfc9] bg-accent px-1.5 py-px text-[10px] font-semibold text-primary">
-          {badge}
-        </span>
+      <div className="flex size-8 items-center justify-center rounded-md bg-muted">
+        <Icon className="size-4 text-primary" />
       </div>
       <div>
         <h3 className="mb-1 text-sm font-semibold text-foreground">{title}</h3>
         <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
       </div>
-      <div className="mt-auto flex items-center gap-1 text-xs font-medium text-primary opacity-0 transition-opacity duration-75 group-hover:opacity-100">
-        Try it <ArrowRight className="size-3" />
+    </Link>
+  )
+}
+
+function SubjectCard({
+  name,
+  code,
+  papers,
+  id,
+}: (typeof POPULAR_SUBJECTS)[number]) {
+  return (
+    <Link
+      href={`/subject/${id}`}
+      className={cn(
+        "group flex flex-col gap-3 rounded-lg border border-zinc-800 bg-zinc-900 p-4",
+        "transition-colors duration-75 hover:border-primary/40 hover:bg-zinc-800",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
+      )}
+    >
+      <p className="font-mono text-[11px] font-medium text-zinc-500">{code}</p>
+      <h3 className="text-sm font-semibold leading-snug text-zinc-100">{name}</h3>
+      <div className="mt-auto flex items-center justify-between">
+        <span className="flex items-center gap-1 text-xs text-zinc-500">
+          <FileText className="size-3" />
+          {papers} papers
+        </span>
+        <ArrowRight className="size-3.5 text-zinc-600 transition-transform duration-75 group-hover:translate-x-0.5 group-hover:text-primary" />
       </div>
     </Link>
   )
 }
 
-function FeatureCard({
+function BenefitItem({
   icon: Icon,
   title,
   description,
-}: (typeof FEATURES)[number]) {
+}: (typeof BENEFITS)[number]) {
   return (
-    <div className="rounded-lg border border-border bg-card p-5">
-      <div className="mb-3 flex size-8 items-center justify-center rounded-md bg-accent">
+    <div className="flex flex-col gap-2.5">
+      <div className="flex size-8 items-center justify-center rounded-md bg-muted">
         <Icon className="size-4 text-primary" />
       </div>
-      <h3 className="mb-1.5 text-sm font-semibold text-foreground">{title}</h3>
+      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
       <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
     </div>
   )
@@ -164,7 +177,7 @@ export default function HomePage() {
           </div>
           <div className="flex items-center gap-2">
             <Link href="/dashboard" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-              Browse PYQs
+              Browse
             </Link>
             <Link href="/signin" className={buttonVariants({ size: "sm" })}>
               Sign in with KIIT
@@ -176,63 +189,81 @@ export default function HomePage() {
 
       <main className="flex-1">
 
-        {/* ── Hero ─────────────────────────────────────────────────────── */}
+        {/* ── 1. HERO ──────────────────────────────────────────────────────
+             White canvas. Headline + sub + stats row + two CTAs.
+             Stats are inline — no separate dark band needed.          ── */}
         <section className="border-b border-border bg-background">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-24 lg:py-32">
+          <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28 lg:py-36">
             <div className="mx-auto max-w-2xl text-center">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-md border border-[#c3dfc9] bg-accent px-3 py-1.5">
+
+              {/* Eyebrow */}
+              <div className="mb-6 inline-flex items-center gap-2 rounded-md border border-[#c3dfc9] bg-accent px-3 py-1.5">
                 <span className="size-1.5 rounded-full bg-primary" />
                 <span className="text-xs font-medium text-accent-foreground">
-                  Open for all KIIT students
+                  Free for all KIIT students
                 </span>
               </div>
-              <h1 className="mb-5 text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-[52px] lg:leading-[1.15]">
+
+              {/* Headline — display-xxl: 48px / 700 / -0.02em */}
+              <h1 className="mb-5 text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-[48px] lg:leading-[1.15] lg:tracking-[-0.02em]">
                 Every KIIT PYQ.<br />
-                <span className="text-primary">One place.</span>
+                <span className="text-primary">Solved, searchable,</span><br />
+                and practice-ready.
               </h1>
-              <p className="mb-8 text-base leading-relaxed text-muted-foreground sm:text-lg">
-                PYQs, AI solutions, community notes, subject chat, and practice mode —
-                everything a KIIT student needs before exams.
+
+              {/* Sub — body-lg: 16px / 400 */}
+              <p className="mb-10 text-base leading-relaxed text-muted-foreground sm:text-lg">
+                One platform for PYQs, AI solutions, community notes, subject chat,
+                and exam practice — built for KIIT students.
               </p>
+
+              {/* CTAs */}
               <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-                <Link href="/dashboard" className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}>
-                  Browse PYQs
+                <Link
+                  href="/dashboard"
+                  className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}
+                >
+                  Start Browsing
                   <ArrowRight className="ml-2 size-4" />
                 </Link>
-                <Link href="/signin" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full sm:w-auto")}>
-                  Sign in with KIIT
+                <Link
+                  href="/dashboard"
+                  className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full sm:w-auto")}
+                >
+                  Explore Subjects
                 </Link>
+              </div>
+
+              {/* Stats row — inline, no dark band */}
+              <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+                {STATS.map((stat, i) => (
+                  <span key={stat.label} className="flex items-center gap-1.5 text-sm">
+                    <span className="font-semibold text-foreground">{stat.value}</span>
+                    <span className="text-muted-foreground">{stat.label}</span>
+                    {i < STATS.length - 1 && (
+                      <span className="ml-1.5 text-border">·</span>
+                    )}
+                  </span>
+                ))}
               </div>
             </div>
           </div>
         </section>
 
-        {/* ── Stats — zinc-950 polarity flip ──────────────────────────── */}
-        <section className="border-b border-border bg-foreground">
-          <div className="mx-auto max-w-7xl px-4 sm:px-8">
-            <div className="flex flex-wrap items-center justify-center divide-x divide-white/10">
-              {STATS.map((stat) => (
-                <div key={stat.label} className="flex flex-col items-center gap-0.5 px-6 py-5">
-                  <span className="text-2xl font-bold tracking-tight text-background">{stat.value}</span>
-                  <span className="text-xs text-white/50">{stat.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── Four tools — white ───────────────────────────────────────── */}
+        {/* ── 2. FEATURES ──────────────────────────────────────────────────
+             White. "Everything inside each subject."
+             4 tool cards — clean, no badges, no "Try it" buttons.   ── */}
         <section className="border-b border-border bg-background">
-          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
-            <div className="mb-8">
-              <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                Four tools, one subject
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-8 sm:py-20">
+            <div className="mb-10">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                Study tools
               </p>
-              <h2 className="text-xl font-bold tracking-tight text-foreground">
-                Everything lives under each subject
+              <h2 className="mb-2 text-2xl font-bold tracking-tight text-foreground lg:text-3xl lg:tracking-[-0.01em]">
+                Everything inside each subject
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Pick any subject from the dashboard to access all four tools below.
+              <p className="text-sm text-muted-foreground">
+                Open any subject to access all four tools in one place.
               </p>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -243,88 +274,136 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── Popular subjects — green-tinted ─────────────────────────── */}
-        <section className="border-b border-[#c3dfc9] bg-accent/40">
-          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
-            <div className="mb-8 flex items-end justify-between">
+        {/* ── 3. SUBJECT SHOWCASE ──────────────────────────────────────────
+             Zinc-950 dark band — polarity flip.
+             High-contrast subject cards on dark chrome.              ── */}
+        <section className="border-y border-zinc-800 bg-zinc-950">
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-8 sm:py-20">
+            <div className="mb-10 flex items-end justify-between">
               <div>
-                <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-primary/70">
-                  Popular right now
+                <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-500">
+                  Most explored
                 </p>
-                <h2 className="text-xl font-bold tracking-tight text-foreground">
-                  Most browsed subjects
+                <h2 className="text-2xl font-bold tracking-tight text-zinc-50 lg:text-3xl lg:tracking-[-0.01em]">
+                  Popular subjects
                 </h2>
+                <p className="mt-1 text-sm text-zinc-500">
+                  Updated regularly with new PYQs, notes, and solutions.
+                </p>
               </div>
               <Link
                 href="/dashboard"
-                className="flex items-center gap-1 text-sm font-medium text-primary transition-colors duration-75 hover:underline"
+                className="hidden items-center gap-1 text-sm font-medium text-primary transition-colors duration-75 hover:text-primary/80 sm:flex"
               >
                 View all <ArrowRight className="size-3.5" />
               </Link>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {POPULAR_SUBJECTS.map((subject) => (
-                <Link
-                  key={subject.id}
-                  href={`/subject/${subject.id}`}
-                  className={cn(
-                    "group flex flex-col gap-3 rounded-lg border border-border bg-card p-4",
-                    "transition-colors duration-75 hover:border-[#c3dfc9] hover:bg-background",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                  )}
-                >
-                  <p className="font-mono text-[11px] font-medium text-muted-foreground">{subject.code}</p>
-                  <h3 className="text-sm font-semibold leading-snug text-foreground">{subject.name}</h3>
-                  <div className="mt-auto flex items-center justify-between">
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <FileText className="size-3" />
-                      {subject.papers} papers
-                    </span>
-                    <ArrowRight className="size-3.5 text-muted-foreground/50 transition-transform duration-75 group-hover:translate-x-0.5 group-hover:text-primary" />
-                  </div>
-                </Link>
+                <SubjectCard key={subject.id} {...subject} />
               ))}
+            </div>
+            <div className="mt-6 sm:hidden">
+              <Link
+                href="/dashboard"
+                className="flex items-center gap-1 text-sm font-medium text-primary"
+              >
+                View all subjects <ArrowRight className="size-3.5" />
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* ── All features — white ─────────────────────────────────────── */}
+        {/* ── 4. WHY ───────────────────────────────────────────────────────
+             White. Borderless benefit grid — no card chrome.
+             Linear/Vercel style: icon + title + one sentence.        ── */}
         <section className="border-b border-border bg-background">
-          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
-            <div className="mb-8 text-center">
-              <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                What&apos;s inside
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-8 sm:py-20">
+            <div className="mb-12">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                Why it works
               </p>
-              <h2 className="text-xl font-bold tracking-tight text-foreground">
-                Everything you need before exams
+              <h2 className="text-2xl font-bold tracking-tight text-foreground lg:text-3xl lg:tracking-[-0.01em]">
+                Built for exam prep, not clutter
               </h2>
+              <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+                No random Telegram forwards. No expired Google Drive links. No digging through
+                50-person group chats at 2 AM.
+              </p>
             </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map((f) => (
-                <FeatureCard key={f.title} {...f} />
+
+            {/* Borderless grid — 3 cols desktop, 2 tablet, 1 mobile */}
+            <div className="grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+              {BENEFITS.map((b) => (
+                <BenefitItem key={b.title} {...b} />
               ))}
             </div>
           </div>
         </section>
 
-        {/* ── CTA — zinc-950 polarity flip ────────────────────────────── */}
-        <section className="bg-foreground">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-20">
+        {/* ── 5. COMING SOON ───────────────────────────────────────────────
+             Green-tinted band. Lightweight — just a list.            ── */}
+        <section className="border-b border-[#c3dfc9] bg-accent/40">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
+            <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-16">
+
+              {/* Left — heading */}
+              <div className="lg:w-64 lg:shrink-0">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary/70">
+                  Coming soon
+                </p>
+                <h2 className="text-lg font-bold tracking-tight text-foreground">
+                  More on the way
+                </h2>
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                  We&apos;re actively building. Here&apos;s what&apos;s next.
+                </p>
+              </div>
+
+              {/* Right — items grid */}
+              <div className="grid flex-1 grid-cols-1 gap-6 sm:grid-cols-2">
+                {COMING_SOON.map((item) => (
+                  <div key={item.title} className="flex gap-3">
+                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
+                    <div>
+                      <p className="text-sm font-medium text-foreground">{item.title}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">{item.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── 6. FINAL CTA ─────────────────────────────────────────────────
+             Zinc-950 polarity flip.
+             Outcome-focused headline, two CTAs.                      ── */}
+        <section className="bg-zinc-950">
+          <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
             <div className="mx-auto max-w-xl text-center">
-              <h2 className="mb-4 text-2xl font-bold tracking-tight text-background sm:text-3xl">
-                Start browsing. It&apos;s free.
+              <h2 className="mb-3 text-2xl font-bold tracking-tight text-zinc-50 sm:text-3xl sm:tracking-[-0.02em]">
+                Stop searching across random drives and groups.
               </h2>
-              <p className="mb-8 text-sm leading-relaxed text-white/60">
-                Sign in with your KIIT Google account — or browse as a guest.
-                No payment, no waitlist.
+              <p className="mb-10 text-sm leading-relaxed text-zinc-400">
+                Everything you need before exams — in one place.
               </p>
               <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-                <Link href="/signin" className={buttonVariants({ size: "lg" })}>
-                  Sign in with KIIT
+                <Link
+                  href="/dashboard"
+                  className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}
+                >
+                  Browse Subjects
                   <ArrowRight className="ml-2 size-4" />
                 </Link>
-                <Link href="/dashboard" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "border-white/20 text-white hover:bg-white/10 hover:text-white")}>
-                  Browse as guest
+                <Link
+                  href="/signin"
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "lg" }),
+                    "w-full border-zinc-700 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-50 sm:w-auto"
+                  )}
+                >
+                  Sign in with KIIT
                 </Link>
               </div>
             </div>
@@ -345,12 +424,14 @@ export default function HomePage() {
                 KIIT<span className="text-primary">Katalog</span>
               </span>
               <Separator orientation="vertical" className="h-4" />
-              <span className="text-xs text-muted-foreground">Built by KIIT students, for KIIT students.</span>
+              <span className="text-xs text-muted-foreground">
+                Built by KIIT students, for KIIT students.
+              </span>
             </div>
             <div className="flex items-center gap-4 text-xs text-muted-foreground">
               <Link href="/dashboard" className="transition-colors duration-75 hover:text-foreground">Browse</Link>
               <Link href="/signin"    className="transition-colors duration-75 hover:text-foreground">Sign in</Link>
-              <Link href="/health"   className="transition-colors duration-75 hover:text-foreground">Status</Link>
+              <Link href="/health"    className="transition-colors duration-75 hover:text-foreground">Status</Link>
             </div>
           </div>
         </div>
