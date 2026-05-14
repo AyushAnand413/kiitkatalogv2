@@ -202,9 +202,24 @@ function QuestionScreen({ session, onJudge, onAbandon }: QuestionScreenProps) {
     startRef.current = Date.now()
   }, [session.currentIdx])
 
-  // Timer
+  // Timer — pauses automatically when the tab is hidden (e.g. phone notification)
   useEffect(() => {
+    let pausedAt: number | null = null
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        pausedAt = Date.now()
+      } else if (pausedAt !== null) {
+        // Shift startRef forward by however long the tab was hidden
+        startRef.current += Date.now() - pausedAt
+        pausedAt = null
+      }
+    }
+
+    document.addEventListener('visibilitychange', onVisibility)
+
     const id = setInterval(() => {
+      if (document.hidden) return
       const spent = Math.floor((Date.now() - startRef.current) / 1000)
       setElapsed(spent)
       if (timeLimit > 0 && spent >= timeLimit) {
@@ -213,7 +228,11 @@ function QuestionScreen({ session, onJudge, onAbandon }: QuestionScreenProps) {
         clearInterval(id)
       }
     }, 500)
-    return () => clearInterval(id)
+
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
   }, [session.currentIdx, timeLimit])
 
   const handleReveal = () => setRevealed(true)

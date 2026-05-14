@@ -76,7 +76,7 @@ export default function ChatPage({ params }: { params: Promise<{ id: string }> }
   const isEmpty = messages.length === 0 && !isLoading && !isStreaming
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden">
+    <div className="flex flex-1 flex-col overflow-hidden min-h-0" style={{ maxHeight: '100dvh' }}>
 
       {/* ── Messages area ─────────────────────────────────────────────── */}
       <div className="flex-1 overflow-y-auto">
