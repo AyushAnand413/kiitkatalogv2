@@ -6,6 +6,7 @@ import {
 } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
+import { ThemeToggle } from "@/components/shared/theme-toggle"
 import { cn } from "@/lib/utils"
 
 // ── Data ──────────────────────────────────────────────────────────────────────
@@ -176,6 +177,7 @@ export default function HomePage() {
             </span>
           </div>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <Link href="/dashboard" className={buttonVariants({ variant: "ghost", size: "sm" })}>
               Browse
             </Link>
