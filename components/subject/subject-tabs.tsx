@@ -16,11 +16,12 @@ interface ITab {
 
 function buildTabs(id: string): ITab[] {
   return [
-    { label: 'PYQs',      href: `/subject/${id}`           },
-    { label: 'Notes',     href: `/subject/${id}/notes`     },
-    { label: 'Chat',      href: `/subject/${id}/chat`      },
-    { label: 'Practice',  href: `/subject/${id}/practice`             },
-    { label: 'Analytics', href: `/subject/${id}/analytics`             },
+    { label: 'PYQs',      href: `/subject/${id}`              },
+    { label: 'Notes',     href: `/subject/${id}/notes`      },
+    { label: 'Papers',    href: `/subject/${id}/papers`     },
+    { label: 'Chat',      href: `/subject/${id}/chat`       },
+    { label: 'Practice',  href: `/subject/${id}/practice`   },
+    { label: 'Analytics', href: `/subject/${id}/analytics`  },
   ]
 }
 

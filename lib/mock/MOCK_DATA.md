@@ -25,6 +25,12 @@ data, add it to the relevant file below, not inline in a page or component.
 - **Delete when:** The dashboard and subject pages fetch subjects from the real API.
 - **Exported:** `ISubjectCard`, `ISubjectMeta`, `ExamType`, `MOCK_SUBJECTS_BY_SEMESTER`, `MOCK_SUBJECT_META`
 
+### `papers.ts`
+- **Replaces:** `GET /api/subjects/:subjectId/papers` (returns Paper documents, not extracted questions)
+- **Used by:** `app/(user)/subject/[id]/papers/page.tsx` via `components/subject/paper-card.tsx`
+- **Delete when:** The papers page fetches Paper records from the real API.
+- **Exported:** `IPaperRecord`, `ParseStatus`, `MOCK_PAPERS`, `getMockPapers`
+
 ### `questions.ts`
 - **Replaces:** `GET /api/subjects/:subjectId/papers` (which returns embedded questions)
 - **Used by:** `app/(user)/subject/[id]/page.tsx` (PYQ table), `app/(user)/subject/[id]/analytics/page.tsx`, `app/(user)/subject/[id]/practice/page.tsx`
