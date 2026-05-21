@@ -60,3 +60,7 @@ export const MOCK_PAPERS: Record<string, IPaperRecord[]> = {
 export function getMockPapers(subjectId: string): IPaperRecord[] {
   return MOCK_PAPERS[subjectId] ?? []
 }
+
+export function getPaperById(subjectId: string, paperId: string): IPaperRecord | undefined {
+  return MOCK_PAPERS[subjectId]?.find((p) => p.id === paperId)
+}

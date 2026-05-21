@@ -1,5 +1,9 @@
 // ── Subject mock data ─────────────────────────────────────────────────────────
 // Placeholder until GET /api/semesters/:id/subjects is wired to MongoDB.
+//
+// Real flow: user selects a semester → GET /api/semesters/:semesterId/subjects
+// The :semesterId is the MongoDB _id of the Semester document.
+// Replace getSubjectsForSemester() with that fetch when the API is wired.
 
 export type ExamType = 'MID' | 'END' | 'SUPPLE'
 
@@ -107,4 +111,50 @@ export const MOCK_SUBJECTS_BY_SEMESTER: Record<number, ISubjectCard[]> = {
     { id: 's8-3', code: 'CS41008', name: 'Research Methodology',  papers: 14, years: '2022–2024', examTypes: ['MID', 'END'] },
     { id: 's8-4', code: 'CS41009', name: 'Major Project',          papers: 8,  years: '2022–2024', examTypes: ['END'] },
   ],
+}
+
+// ── Foundation subjects (S1 & S2) — shared across all schools and branches ────
+// In the real DB, these are just Subject documents referenced by multiple
+// Semester documents (the M:N relationship via subject_ids[]).
+
+export const FOUNDATION_S1: ISubjectCard[] = [
+  { id: 'f-s1-1', code: 'MA10001', name: 'Mathematics I',                papers: 28, years: '2019–2024', examTypes: ['MID', 'END'] },
+  { id: 'f-s1-2', code: 'PH10001', name: 'Engineering Physics',          papers: 24, years: '2020–2024', examTypes: ['MID', 'END'] },
+  { id: 'f-s1-3', code: 'CH10001', name: 'Engineering Chemistry',        papers: 22, years: '2019–2024', examTypes: ['END']        },
+  { id: 'f-s1-4', code: 'CS10001', name: 'Programming in C',             papers: 31, years: '2019–2024', examTypes: ['MID', 'END'], trending: true },
+  { id: 'f-s1-5', code: 'ME10001', name: 'Engineering Mechanics',        papers: 20, years: '2020–2024', examTypes: ['END']        },
+  { id: 'f-s1-6', code: 'EE10001', name: 'Basic Electrical Engineering', papers: 25, years: '2019–2024', examTypes: ['MID', 'END'] },
+  { id: 'f-s1-7', code: 'CE10001', name: 'Engineering Drawing',          papers: 18, years: '2020–2024', examTypes: ['END']        },
+  { id: 'f-s1-8', code: 'HU10001', name: 'Professional Communication',   papers: 18, years: '2021–2024', examTypes: ['MID', 'END'] },
+]
+
+export const FOUNDATION_S2: ISubjectCard[] = [
+  { id: 'f-s2-1', code: 'MA10002', name: 'Mathematics II',          papers: 26, years: '2019–2024', examTypes: ['MID', 'END'] },
+  { id: 'f-s2-2', code: 'CS10002', name: 'Data Structures',         papers: 34, years: '2019–2024', examTypes: ['MID', 'END'], trending: true },
+  { id: 'f-s2-3', code: 'CS10003', name: 'Digital Electronics',     papers: 22, years: '2020–2024', examTypes: ['END']        },
+  { id: 'f-s2-4', code: 'CS10004', name: 'Discrete Mathematics',    papers: 30, years: '2019–2024', examTypes: ['MID', 'END'] },
+  { id: 'f-s2-5', code: 'EE10002', name: 'Electronic Circuits',     papers: 24, years: '2019–2024', examTypes: ['MID', 'END'] },
+  { id: 'f-s2-6', code: 'ME10002', name: 'Thermodynamics',          papers: 20, years: '2020–2024', examTypes: ['END']        },
+  { id: 'f-s2-7', code: 'HU10002', name: 'Economics for Engineers', papers: 16, years: '2021–2024', examTypes: ['MID', 'END'] },
+]
+
+// ── getSubjectsForSemester ────────────────────────────────────────────────────
+// Mirrors: GET /api/semesters/:semesterId/subjects
+// Receives the lightweight semester descriptor (no full ObjectId needed in mock)
+// and returns the matching subject list.
+//
+// Logic:
+//   S1          → foundation set (all schools share the same S1 subjects)
+//   S2          → foundation set (all schools share the same S2 subjects)
+//   S3–S8 SCSE  → CS-specific curriculum
+//   anything else → no data yet (returns empty — shown as "no papers" state)
+
+export function getSubjectsForSemester(sem: {
+  semester_number: number
+  school:          string
+}): ISubjectCard[] {
+  if (sem.semester_number === 1) return FOUNDATION_S1
+  if (sem.semester_number === 2) return FOUNDATION_S2
+  if (sem.school === 'SCSE')    return MOCK_SUBJECTS_BY_SEMESTER[sem.semester_number] ?? []
+  return []
 }

@@ -1,24 +1,15 @@
-import {
-  Laptop, Cpu, Settings, Building2, Zap, ChevronRight,
-} from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { ISchool } from '@/lib/mock/schools'
+import type { ISchoolMeta } from '@/lib/mock/schools'
 
 // ── SchoolSelector ────────────────────────────────────────────────────────────
-// First step of the dashboard flow — choose a school.
-// Maps the school.icon string to a lucide icon component.
-
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
-  Laptop:    Laptop,
-  Cpu:       Cpu,
-  Settings:  Settings,
-  Building2: Building2,
-  Zap:       Zap,
-}
+// Screen 1 of the dashboard flow — pick a school.
+// The school list is derived from the Semester collection (GET /api/semesters),
+// not hardcoded. This component only renders whatever is passed in.
 
 interface SchoolSelectorProps {
-  schools:  ISchool[]
-  onSelect: (schoolId: string) => void
+  schools:  (ISchoolMeta & { branchCount: number })[]
+  onSelect: (school: string) => void  // passes Semester.school value e.g. 'SCSE'
 }
 
 export function SchoolSelector({ schools, onSelect }: SchoolSelectorProps) {
@@ -35,12 +26,12 @@ export function SchoolSelector({ schools, onSelect }: SchoolSelectorProps) {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {schools.map((school) => {
-          const Icon = ICON_MAP[school.icon] ?? Laptop
+          const Icon = school.icon
 
           return (
             <button
-              key={school.id}
-              onClick={() => onSelect(school.id)}
+              key={school.school}
+              onClick={() => onSelect(school.school)}
               className={cn(
                 'group flex items-start gap-4 rounded-lg border border-border bg-card p-5 text-left',
                 'transition-colors duration-75',
@@ -59,13 +50,13 @@ export function SchoolSelector({ schools, onSelect }: SchoolSelectorProps) {
                   {school.shortName}
                 </p>
                 <h3 className="mt-0.5 text-sm font-semibold leading-snug text-foreground">
-                  {school.name}
+                  {school.displayName}
                 </h3>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {school.description}
                 </p>
                 <p className="mt-2 text-[11px] font-medium text-muted-foreground">
-                  {school.branches.length} branch{school.branches.length > 1 ? 'es' : ''}
+                  {school.branchCount} branch{school.branchCount !== 1 ? 'es' : ''}
                 </p>
               </div>
 

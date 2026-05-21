@@ -1,140 +1,91 @@
-// ── Schools & Branches mock data ──────────────────────────────────────────────
-// Placeholder until GET /api/schools and GET /api/schools/:id/branches are wired.
-// Reflects KIIT's actual school/branch structure.
+// ── School & Branch display metadata ──────────────────────────────────────────
+// This is UI-layer data only — it is NOT in MongoDB.
+// The actual list of schools and branches is derived at runtime from the
+// Semester collection (MOCK_SEMESTERS / GET /api/semesters).
+//
+// This file maps the school/branch string keys stored in Semester documents
+// to human-readable display names, icons, and descriptions for the UI.
 
-import { MOCK_SUBJECTS_BY_SEMESTER } from './subjects'
-import type { ISubjectCard } from './subjects'
+import { Laptop, Cpu, Settings, Building2, Zap } from 'lucide-react'
 
-// ── Types ─────────────────────────────────────────────────────────────────────
+// ── ISchoolMeta — UI display info for a school ────────────────────────────────
+// Keys match Semester.school values exactly (uppercase strings).
 
-export interface IBranch {
-  id:       string
-  schoolId: string
-  name:     string
-  code:     string      // e.g. "CSE", "ECE"
-  duration: string      // e.g. "4 years"
+export interface ISchoolMeta {
+  school:       string   // matches Semester.school — 'SCSE', 'ENTC', …
+  displayName:  string   // full official name
+  shortName:    string   // same as school string, shown as the eyebrow label
+  description:  string   // shown on the school card
+  icon:         React.ComponentType<{ className?: string }>
 }
 
-export interface ISchool {
-  id:          string
-  name:        string
-  shortName:   string
-  description: string
-  icon:        string   // lucide icon name
-  branches:    IBranch[]
+// ── IBranchMeta — UI display info for a branch ───────────────────────────────
+// Keys match Semester.branch values exactly (uppercase strings).
+
+export interface IBranchMeta {
+  branch:      string   // matches Semester.branch — 'CSE', 'ECE', …
+  displayName: string   // full degree name
+  duration:    string   // '4 years', '5 years', …
 }
 
-// ── Schools ───────────────────────────────────────────────────────────────────
+// ── School display metadata ───────────────────────────────────────────────────
 
-export const MOCK_SCHOOLS: ISchool[] = [
-  {
-    id:          'kscs',
-    name:        'School of Computer Science',
-    shortName:   'KSCS',
-    description: 'CSE, AI/ML, Data Science, Cyber Security, IT',
-    icon:        'Laptop',
-    branches: [
-      { id: 'cse',        schoolId: 'kscs', name: 'Computer Science & Engineering',           code: 'CSE',      duration: '4 years' },
-      { id: 'cse-aiml',   schoolId: 'kscs', name: 'CSE (Artificial Intelligence & ML)',        code: 'CSE-AIML', duration: '4 years' },
-      { id: 'cse-ds',     schoolId: 'kscs', name: 'CSE (Data Science)',                        code: 'CSE-DS',   duration: '4 years' },
-      { id: 'cse-cs',     schoolId: 'kscs', name: 'CSE (Cyber Security)',                      code: 'CSE-CS',   duration: '4 years' },
-      { id: 'it',         schoolId: 'kscs', name: 'Information Technology',                    code: 'IT',       duration: '4 years' },
-    ],
-  },
-  {
-    id:          'ksee',
-    name:        'School of Electronics Engineering',
-    shortName:   'KSEE',
-    description: 'ECE, EEE, Electronics & Instrumentation',
-    icon:        'Cpu',
-    branches: [
-      { id: 'ece',  schoolId: 'ksee', name: 'Electronics & Communication Engineering', code: 'ECE',  duration: '4 years' },
-      { id: 'eee',  schoolId: 'ksee', name: 'Electrical & Electronics Engineering',    code: 'EEE',  duration: '4 years' },
-      { id: 'ei',   schoolId: 'ksee', name: 'Electronics & Instrumentation',           code: 'EI',   duration: '4 years' },
-    ],
-  },
-  {
-    id:          'ksme',
-    name:        'School of Mechanical Engineering',
-    shortName:   'KSME',
-    description: 'Mechanical Engineering, Mechanical (Automotive)',
-    icon:        'Settings',
-    branches: [
-      { id: 'me',      schoolId: 'ksme', name: 'Mechanical Engineering',              code: 'ME',    duration: '4 years' },
-      { id: 'me-auto', schoolId: 'ksme', name: 'Mechanical Engineering (Automotive)', code: 'ME-AT', duration: '4 years' },
-    ],
-  },
-  {
-    id:          'ksce',
-    name:        'School of Civil Engineering',
-    shortName:   'KSCE',
-    description: 'Civil Engineering, Civil (Environmental)',
-    icon:        'Building2',
-    branches: [
-      { id: 'ce',     schoolId: 'ksce', name: 'Civil Engineering',              code: 'CE',    duration: '4 years' },
-      { id: 'ce-env', schoolId: 'ksce', name: 'Civil Engineering (Environmental)',code: 'CE-EV',duration: '4 years' },
-    ],
-  },
-  {
-    id:          'ksoee',
-    name:        'School of Electrical Engineering',
-    shortName:   'KSOEE',
-    description: 'Electrical Engineering',
-    icon:        'Zap',
-    branches: [
-      { id: 'ee', schoolId: 'ksoee', name: 'Electrical Engineering', code: 'EE', duration: '4 years' },
-    ],
-  },
-]
+export const SCHOOL_META: Record<string, ISchoolMeta> = {
+  SCSE:  { school: 'SCSE',  displayName: 'School of Computer Science & Engineering', shortName: 'SCSE',  description: 'CSE, AI/ML, Data Science, Cyber Security, IT',           icon: Laptop   },
+  ENTC:  { school: 'ENTC',  displayName: 'School of Electronics Engineering',        shortName: 'ENTC',  description: 'ECE, EEE, Electronics & Instrumentation',               icon: Cpu      },
+  MECH:  { school: 'MECH',  displayName: 'School of Mechanical Engineering',         shortName: 'MECH',  description: 'Mechanical Engineering, Mechanical (Automotive)',        icon: Settings },
+  CIVIL: { school: 'CIVIL', displayName: 'School of Civil Engineering',              shortName: 'CIVIL', description: 'Civil Engineering, Civil (Environmental)',               icon: Building2 },
+  EE:    { school: 'EE',    displayName: 'School of Electrical Engineering',         shortName: 'EE',    description: 'Electrical Engineering',                                  icon: Zap      },
+}
+
+// ── Branch display metadata ───────────────────────────────────────────────────
+
+export const BRANCH_META: Record<string, IBranchMeta> = {
+  'CSE':      { branch: 'CSE',      displayName: 'Computer Science & Engineering',           duration: '4 years' },
+  'CSE-AIML': { branch: 'CSE-AIML', displayName: 'CSE (Artificial Intelligence & ML)',        duration: '4 years' },
+  'CSE-DS':   { branch: 'CSE-DS',   displayName: 'CSE (Data Science)',                        duration: '4 years' },
+  'CSE-CS':   { branch: 'CSE-CS',   displayName: 'CSE (Cyber Security)',                      duration: '4 years' },
+  'IT':       { branch: 'IT',       displayName: 'Information Technology',                    duration: '4 years' },
+  'ECE':      { branch: 'ECE',      displayName: 'Electronics & Communication Engineering',   duration: '4 years' },
+  'EEE':      { branch: 'EEE',      displayName: 'Electrical & Electronics Engineering',      duration: '4 years' },
+  'EI':       { branch: 'EI',       displayName: 'Electronics & Instrumentation',             duration: '4 years' },
+  'ME':       { branch: 'ME',       displayName: 'Mechanical Engineering',                    duration: '4 years' },
+  'ME-AUTO':  { branch: 'ME-AUTO',  displayName: 'Mechanical Engineering (Automotive)',       duration: '4 years' },
+  'CE':       { branch: 'CE',       displayName: 'Civil Engineering',                         duration: '4 years' },
+  'CE-ENV':   { branch: 'CE-ENV',   displayName: 'Civil Engineering (Environmental)',         duration: '4 years' },
+  'EE':       { branch: 'EE',       displayName: 'Electrical Engineering',                    duration: '4 years' },
+}
 
 // ── Lookup helpers ────────────────────────────────────────────────────────────
 
-export function getSchool(schoolId: string): ISchool | undefined {
-  return MOCK_SCHOOLS.find((s) => s.id === schoolId)
+export function getSchoolMeta(school: string): ISchoolMeta | undefined {
+  return SCHOOL_META[school]
 }
 
-export function getBranch(schoolId: string, branchId: string): IBranch | undefined {
-  return getSchool(schoolId)?.branches.find((b) => b.id === branchId)
+export function getBranchMeta(branch: string): IBranchMeta | undefined {
+  return BRANCH_META[branch]
 }
 
-// ── Subjects by school + branch ───────────────────────────────────────────────
-// Semesters 1–2 are foundation subjects common to all branches.
-// Semesters 3–8 are branch-specific — currently only KSCS has data.
+// ── buildSchoolList / buildBranchList ─────────────────────────────────────────
+// Given the unique school/branch strings derived from MOCK_SEMESTERS,
+// attach their display metadata. Unknown keys are filtered out.
+// In production these strings come from GET /api/semesters.
+//
+// branchCountBySchool is a map of { school → branch count } computed by the
+// caller from the semester table so this file stays import-free from semesters.
 
-const FOUNDATION_S1: ISubjectCard[] = [
-  { id: 'f-s1-1', code: 'MA10001', name: 'Mathematics I',                papers: 28, years: '2019–2024', examTypes: ['MID', 'END'] },
-  { id: 'f-s1-2', code: 'PH10001', name: 'Engineering Physics',          papers: 24, years: '2020–2024', examTypes: ['MID', 'END'] },
-  { id: 'f-s1-3', code: 'CH10001', name: 'Engineering Chemistry',        papers: 22, years: '2019–2024', examTypes: ['END']        },
-  { id: 'f-s1-4', code: 'CS10001', name: 'Programming in C',             papers: 31, years: '2019–2024', examTypes: ['MID', 'END'], trending: true },
-  { id: 'f-s1-5', code: 'ME10001', name: 'Engineering Mechanics',        papers: 20, years: '2020–2024', examTypes: ['END']        },
-  { id: 'f-s1-6', code: 'EE10001', name: 'Basic Electrical Engineering', papers: 25, years: '2019–2024', examTypes: ['MID', 'END'] },
-  { id: 'f-s1-7', code: 'CE10001', name: 'Engineering Drawing',          papers: 18, years: '2020–2024', examTypes: ['END']        },
-  { id: 'f-s1-8', code: 'HU10001', name: 'Professional Communication',   papers: 18, years: '2021–2024', examTypes: ['MID', 'END'] },
-]
+export function buildSchoolList(
+  uniqueSchools: string[],
+  branchCountBySchool: Record<string, number>
+): (ISchoolMeta & { branchCount: number })[] {
+  return uniqueSchools
+    .map((s) => SCHOOL_META[s])
+    .filter((s): s is ISchoolMeta => Boolean(s))
+    .map((s) => ({ ...s, branchCount: branchCountBySchool[s.school] ?? 0 }))
+}
 
-const FOUNDATION_S2: ISubjectCard[] = [
-  { id: 'f-s2-1', code: 'MA10002', name: 'Mathematics II',          papers: 26, years: '2019–2024', examTypes: ['MID', 'END'] },
-  { id: 'f-s2-2', code: 'CS10002', name: 'Data Structures',         papers: 34, years: '2019–2024', examTypes: ['MID', 'END'], trending: true },
-  { id: 'f-s2-3', code: 'CS10003', name: 'Digital Electronics',     papers: 22, years: '2020–2024', examTypes: ['END']        },
-  { id: 'f-s2-4', code: 'CS10004', name: 'Discrete Mathematics',    papers: 30, years: '2019–2024', examTypes: ['MID', 'END'] },
-  { id: 'f-s2-5', code: 'EE10002', name: 'Electronic Circuits',     papers: 24, years: '2019–2024', examTypes: ['MID', 'END'] },
-  { id: 'f-s2-6', code: 'ME10002', name: 'Thermodynamics',          papers: 20, years: '2020–2024', examTypes: ['END']        },
-  { id: 'f-s2-7', code: 'HU10002', name: 'Economics for Engineers', papers: 16, years: '2021–2024', examTypes: ['MID', 'END'] },
-]
-
-export function getSubjectsBySemester(
-  schoolId: string,
-  branchId: string,
-  semester: number
-): ISubjectCard[] {
-  // S1 and S2 are foundation — same for all branches
-  if (semester === 1) return FOUNDATION_S1
-  if (semester === 2) return FOUNDATION_S2
-
-  // S3+ — KSCS branches use full CS subject set
-  const isCSBranch = ['kscs'].includes(schoolId)
-  if (isCSBranch) return MOCK_SUBJECTS_BY_SEMESTER[semester] ?? []
-
-  // All other schools: no data beyond S2 yet
-  return []
+export function buildBranchList(uniqueBranches: string[]): IBranchMeta[] {
+  return uniqueBranches
+    .map((b) => BRANCH_META[b])
+    .filter((b): b is IBranchMeta => Boolean(b))
 }

@@ -80,14 +80,14 @@ export function PaperCard({ paper, subjectId }: PaperCardProps) {
 
       {/* ── Actions ──────────────────────────────────────────────────────── */}
       <div className="flex shrink-0 items-center gap-2">
-        {/* Browse questions — only if extracted */}
-        {isDone && paper.questionCount > 0 ? (
+        {/* Browse questions link */}
+        {isDone && paper.questionCount > 0 && (
           <Link
             href={`/subject/${subjectId}`}
             className={cn(
               'flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5',
-              'text-xs font-medium text-foreground',
-              'transition-colors duration-75 hover:bg-muted',
+              'text-xs font-medium text-muted-foreground',
+              'transition-colors duration-75 hover:bg-muted hover:text-foreground',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
             )}
             title="Browse extracted questions for this paper"
@@ -95,17 +95,27 @@ export function PaperCard({ paper, subjectId }: PaperCardProps) {
             Browse questions
             <ArrowRight className="size-3" />
           </Link>
-        ) : (
-          <span className="px-3 py-1.5 text-xs text-muted-foreground/50 select-none">
-            No questions yet
-          </span>
         )}
 
-        {/* Download PDF */}
+        {/* Download PDF — secondary */}
         <a
           href={paper.fileUrl}
           target="_blank"
           rel="noopener noreferrer"
+          className={cn(
+            'flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5',
+            'text-xs font-medium text-muted-foreground',
+            'transition-colors duration-75 hover:bg-muted hover:text-foreground',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+          )}
+        >
+          <Download className="size-3" />
+          Download
+        </a>
+
+        {/* View Paper — primary */}
+        <Link
+          href={`/subject/${subjectId}/papers/${paper.id}`}
           className={cn(
             'flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5',
             'text-xs font-medium text-primary-foreground',
@@ -113,9 +123,9 @@ export function PaperCard({ paper, subjectId }: PaperCardProps) {
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
           )}
         >
-          <Download className="size-3" />
-          Download
-        </a>
+          View paper
+          <ArrowRight className="size-3" />
+        </Link>
       </div>
     </div>
   )
