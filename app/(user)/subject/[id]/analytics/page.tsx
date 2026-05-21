@@ -3,7 +3,7 @@ import { ExamBadge } from '@/components/shared/exam-badge'
 import { cn } from '@/lib/utils'
 import { MOCK_QUESTIONS } from '@/lib/mock/questions'
 import { computeAnalytics } from '@/lib/mock/analytics'
-import type { ExamType } from '@/lib/mock/subjects'
+import { EXAM_TYPE_LABELS, type ExamType } from '@/lib/mock/subjects'
 
 // ── AnalyticsPage ─────────────────────────────────────────────────────────────
 // Overview layout — answers the three questions students actually have:
@@ -16,15 +16,17 @@ import type { ExamType } from '@/lib/mock/subjects'
 // ── Exam type colours ─────────────────────────────────────────────────────────
 
 const EXAM_COLOR: Record<ExamType, string> = {
-  MID:    'bg-blue-500',
-  END:    'bg-primary',
-  SUPPLE: 'bg-amber-500',
+  midsem:        'bg-blue-500',
+  endsem:        'bg-primary',
+  supplementary: 'bg-amber-500',
+  quiz:          'bg-zinc-500',
 }
 
 const EXAM_LABEL_COLOR: Record<ExamType, string> = {
-  MID:    'text-blue-600 dark:text-blue-400',
-  END:    'text-primary',
-  SUPPLE: 'text-amber-600 dark:text-amber-400',
+  midsem:        'text-blue-600 dark:text-blue-400',
+  endsem:        'text-primary',
+  supplementary: 'text-amber-600 dark:text-amber-400',
+  quiz:          'text-zinc-500',
 }
 
 // ── Page ──────────────────────────────────────────────────────────────────────
@@ -160,7 +162,7 @@ export default async function AnalyticsPage({
 
             {/* Proportional bar */}
             <div className="mb-4 flex h-2.5 w-full overflow-hidden rounded-full">
-              {(['MID', 'END', 'SUPPLE'] as ExamType[]).map((type) => {
+              {(['midsem', 'endsem', 'supplementary'] as ExamType[]).map((type) => {
                 const count = stats.examDistribution[type]
                 if (count === 0) return null
                 return (
@@ -175,7 +177,7 @@ export default async function AnalyticsPage({
             </div>
 
             <div className="space-y-2.5">
-              {(['MID', 'END', 'SUPPLE'] as ExamType[]).map((type) => {
+              {(['midsem', 'endsem', 'supplementary'] as ExamType[]).map((type) => {
                 const count = stats.examDistribution[type]
                 if (count === 0) return null
                 const pct = Math.round((count / examTotal) * 100)
@@ -184,7 +186,7 @@ export default async function AnalyticsPage({
                     <div className="flex items-center gap-2">
                       <span className={cn('size-2 shrink-0 rounded-sm', EXAM_COLOR[type])} />
                       <span className={cn('text-xs font-medium', EXAM_LABEL_COLOR[type])}>
-                        {type}
+                        {EXAM_TYPE_LABELS[type]}
                       </span>
                     </div>
                     <div className="flex items-center gap-3">

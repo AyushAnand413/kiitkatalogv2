@@ -28,6 +28,7 @@
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
+  --color-accent-border: var(--accent-border);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -73,6 +74,7 @@
   /* Accent — GFG muted green surface */
   --accent: oklch(0.955 0.022 143);             /* #eaf4ed */
   --accent-foreground: oklch(0.422 0.11 143);   /* #236b34 */
+  --accent-border: oklch(0.835 0.041 143);      /* #c3dfc9 — use instead of raw hex */
 
   /* Destructive */
   --destructive: oklch(0.628 0.258 29.2);       /* red-500 */
@@ -128,6 +130,7 @@
 
   --accent: oklch(0.274 0.004 286);
   --accent-foreground: oklch(0.985 0 0);
+  --accent-border: oklch(0.422 0.11 143 / 30%); /* dark mode green border */
 
   --destructive: oklch(0.704 0.191 22.2);
 

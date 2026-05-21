@@ -2,6 +2,8 @@
 // Simulates the RAG chatbot response until POST /api/chat is wired to MongoDB
 // vector search + Gemini Flash streaming.
 
+import type { ExamType } from './subjects'
+
 export interface IChatMessage {
   id: string
   role: 'user' | 'assistant'
@@ -15,7 +17,7 @@ export interface ICitedSource {
   questionId: string
   body: string
   year: number
-  examType: 'MID' | 'END' | 'SUPPLE'
+  examType: ExamType
 }
 
 export interface ISuggestedQuestion {
@@ -82,8 +84,8 @@ const OOP_RESPONSES: Array<{ keywords: string[]; content: string; sources: ICite
 
 This topic appears in **every MID exam** from 2019 to 2024. Always define each pillar + give a C++ or Java code example + summarise in a table.`,
     sources: [
-      { questionId: 'q1', body: 'Explain the four pillars of Object-Oriented Programming. Give suitable examples for each pillar in C++ or Java.', year: 2024, examType: 'MID' },
-      { questionId: 'q9', body: 'Describe the concept of encapsulation and data hiding. How do access specifiers enforce encapsulation in C++?', year: 2021, examType: 'MID' },
+      { questionId: 'q1', body: 'Explain the four pillars of Object-Oriented Programming. Give suitable examples for each pillar in C++ or Java.', year: 2024, examType: 'midsem' },
+      { questionId: 'q9', body: 'Describe the concept of encapsulation and data hiding. How do access specifiers enforce encapsulation in C++?', year: 2021, examType: 'midsem' },
     ],
   },
   {
@@ -103,8 +105,8 @@ This topic appears in **every MID exam** from 2019 to 2024. Always define each p
 
 This distinction has appeared in **5 of the last 6 END papers**. Make sure you write a code example for both types.`,
     sources: [
-      { questionId: 'q2', body: 'What is polymorphism? Distinguish between compile-time polymorphism and runtime polymorphism with appropriate examples.', year: 2024, examType: 'END' },
-      { questionId: 'q10', body: 'What are virtual functions and pure virtual functions? How do they enable runtime polymorphism?', year: 2021, examType: 'END' },
+      { questionId: 'q2', body: 'What is polymorphism? Distinguish between compile-time polymorphism and runtime polymorphism with appropriate examples.', year: 2024, examType: 'endsem' },
+      { questionId: 'q10', body: 'What are virtual functions and pure virtual functions? How do they enable runtime polymorphism?', year: 2021, examType: 'endsem' },
     ],
   },
   {
@@ -133,7 +135,7 @@ With \`virtual\`, only one shared instance of \`Animal\` exists in the hierarchy
 
 This has appeared in **3 END exams** since 2021 — always draw the inheritance diagram first.`,
     sources: [
-      { questionId: 'q3', body: 'Write a program to demonstrate multiple inheritance in C++. What is the diamond problem and how does virtual inheritance resolve it?', year: 2023, examType: 'END' },
+      { questionId: 'q3', body: 'Write a program to demonstrate multiple inheritance in C++. What is the diamond problem and how does virtual inheritance resolve it?', year: 2023, examType: 'endsem' },
     ],
   },
   {
@@ -156,7 +158,7 @@ This has appeared in **3 END exams** since 2021 — always draw the inheritance 
 
 This exact comparison appeared in **2023 MID** for 6 marks. Answer with the table + one use-case each.`,
     sources: [
-      { questionId: 'q4', body: 'Distinguish between abstract class and interface. When would you prefer one over the other? Justify with real-world scenarios.', year: 2023, examType: 'MID' },
+      { questionId: 'q4', body: 'Distinguish between abstract class and interface. When would you prefer one over the other? Justify with real-world scenarios.', year: 2023, examType: 'midsem' },
     ],
   },
   {
@@ -181,9 +183,9 @@ This exact comparison appeared in **2023 MID** for 6 marks. Answer with the tabl
 
 **My recommendation:** Master the 4 pillars thoroughly — it's worth 10–12 marks in MID and is always the first question. Then focus on virtual functions and polymorphism for END.`,
     sources: [
-      { questionId: 'q1', body: 'Explain the four pillars of Object-Oriented Programming.', year: 2024, examType: 'MID' },
-      { questionId: 'q2', body: 'What is polymorphism? Distinguish between compile-time and runtime polymorphism.', year: 2024, examType: 'END' },
-      { questionId: 'q10', body: 'What are virtual functions and pure virtual functions?', year: 2021, examType: 'END' },
+      { questionId: 'q1', body: 'Explain the four pillars of Object-Oriented Programming.', year: 2024, examType: 'midsem' },
+      { questionId: 'q2', body: 'What is polymorphism? Distinguish between compile-time and runtime polymorphism.', year: 2024, examType: 'endsem' },
+      { questionId: 'q10', body: 'What are virtual functions and pure virtual functions?', year: 2021, examType: 'endsem' },
     ],
   },
 ]

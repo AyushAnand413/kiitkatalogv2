@@ -7,6 +7,7 @@ import { ExamBadge } from '@/components/shared/exam-badge'
 import { SolutionPanel } from '@/components/subject/solution-panel'
 import { cn } from '@/lib/utils'
 import { MOCK_QUESTIONS, MOCK_SOLUTIONS, getMockSolution } from '@/lib/mock/questions'
+import { EXAM_TYPES, EXAM_TYPE_LABELS } from '@/lib/mock/subjects'
 import type { ExamType } from '@/lib/mock/subjects'
 import type { IQuestion } from '@/lib/mock/questions'
 
@@ -86,7 +87,7 @@ function MobileQuestionRow({
           <div className="flex items-center gap-2">
             <button
               onClick={(e) => { e.stopPropagation(); onOpen() }}
-              className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-colors duration-75 hover:bg-[oklch(0.422_0.11_143)]"
+              className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-colors duration-75 hover:bg-[var(--primary-hover)]"
             >
               <Sparkles className="size-3" />
               View solution
@@ -96,7 +97,7 @@ function MobileQuestionRow({
               className={cn(
                 'flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors duration-75',
                 upvoted
-                  ? 'border-[#c3dfc9] bg-accent text-primary'
+                  ? 'border-accent-border bg-accent text-primary'
                   : 'border-border bg-background text-muted-foreground hover:text-foreground'
               )}
             >
@@ -166,17 +167,6 @@ export default function PYQsPage({ params }: { params: Promise<{ id: string }> }
   const panelOpen         = selectedQuestion !== null
   const activeFilterCount = activeYears.length + activeTypes.length
 
-  // ── Exam type chip colours ────────────────────────────────────────────────────
-  const typeColorActive: Record<ExamType, string> = {
-    MID:    'bg-blue-600 text-white',
-    END:    'bg-primary text-primary-foreground',
-    SUPPLE: 'bg-amber-500 text-white',
-  }
-  const typeColorDefault: Record<ExamType, string> = {
-    MID:    'bg-blue-50 text-blue-600 border border-blue-100 hover:bg-blue-100',
-    END:    'bg-accent text-accent-foreground border border-[#c3dfc9] hover:bg-accent/80',
-    SUPPLE: 'bg-amber-50 text-amber-700 border border-amber-100 hover:bg-amber-100',
-  }
 
   return (
     <div className="flex flex-1 flex-col">
@@ -190,17 +180,19 @@ export default function PYQsPage({ params }: { params: Promise<{ id: string }> }
           </div>
           <Separator orientation="vertical" className="h-4" />
 
-          {(['MID', 'END', 'SUPPLE'] as ExamType[]).map((t) => (
+          {EXAM_TYPES.map((t) => (
             <button
               key={t}
               onClick={() => toggleType(t)}
               className={cn(
                 'rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-75',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                activeTypes.includes(t) ? typeColorActive[t] : typeColorDefault[t]
+                activeTypes.includes(t)
+                  ? 'bg-foreground text-background'
+                  : 'bg-muted text-muted-foreground border border-border hover:bg-muted/80 hover:text-foreground'
               )}
             >
-              {t}
+              {EXAM_TYPE_LABELS[t]}
             </button>
           ))}
 
@@ -272,7 +264,7 @@ export default function PYQsPage({ params }: { params: Promise<{ id: string }> }
 
         {/* ── Desktop table (hidden on mobile) ───────────────────────────── */}
         <div className={cn(
-          'flex-1 overflow-x-auto transition-all duration-100',
+          'flex-1 overflow-x-auto transition-colors duration-100',
           panelOpen ? 'hidden lg:block lg:w-[58%] lg:flex-none' : 'hidden sm:block w-full'
         )}>
           <table className="w-full border-collapse text-sm">

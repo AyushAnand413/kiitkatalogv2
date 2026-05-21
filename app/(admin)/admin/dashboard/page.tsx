@@ -5,55 +5,23 @@ import { FileText, BookOpen, Users, CheckCircle, Clock, XCircle, Sparkles } from
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import PaperUploadForm from '../../components/PaperUploadForm'
-
-// ── Types ────────────────────────────────────────────────────────────────────
-
-type ContributionStatus = "PENDING" | "APPROVED" | "REJECTED"
-
-type Contribution = {
-  id: string
-  fileName: string
-  fileType: "PDF" | "PPT" | "HANDWRITTEN"
-  subject: string
-  subjectCode: string
-  semester: number
-  uploader: string
-  uploaderEmail: string
-  uploadedAt: string
-  status: ContributionStatus
-  examType?: "MID" | "END" | "SUPPLE"
-  year?: number
-}
-
-// ── Mock data ────────────────────────────────────────────────────────────────
-
-const STATS = [
-  { label: "Total papers",   value: "1,289", delta: "+24 this week",  icon: FileText, positive: true  },
-  { label: "Subjects",       value: "58",    delta: "+2 this month",  icon: BookOpen, positive: true  },
-  { label: "Pending review", value: "7",     delta: "3 urgent",       icon: Clock,    positive: false },
-  { label: "Contributors",   value: "143",   delta: "+11 this month", icon: Users,    positive: true  },
-]
-
-const CONTRIBUTIONS: Contribution[] = [
-  { id: "c1", fileName: "CS21001_OOP_MID_2024.pdf",          fileType: "PDF",        subject: "Object Oriented Programming",      subjectCode: "CS21001", semester: 3, uploader: "Aryan Sharma", uploaderEmail: "22053001@kiit.ac.in", uploadedAt: "2h ago",  status: "PENDING",  examType: "MID", year: 2024 },
-  { id: "c2", fileName: "CS21004_DBMS_END_2024.pdf",         fileType: "PDF",        subject: "Database Management Systems",      subjectCode: "CS21004", semester: 3, uploader: "Priya Singh",  uploaderEmail: "22053142@kiit.ac.in", uploadedAt: "5h ago",  status: "PENDING",  examType: "END", year: 2024 },
-  { id: "c3", fileName: "CS10002_DS_Notes_Unit3.pptx",       fileType: "PPT",        subject: "Data Structures",                  subjectCode: "CS10002", semester: 2, uploader: "Rahul Patra",  uploaderEmail: "22053098@kiit.ac.in", uploadedAt: "1d ago",  status: "PENDING"                        },
-  { id: "c4", fileName: "MA21001_NM_END_2023.pdf",           fileType: "PDF",        subject: "Numerical Methods",                subjectCode: "MA21001", semester: 3, uploader: "Sneha Das",    uploaderEmail: "21053217@kiit.ac.in", uploadedAt: "1d ago",  status: "APPROVED", examType: "END", year: 2023 },
-  { id: "c5", fileName: "CS21007_DAA_MID_2024.pdf",          fileType: "PDF",        subject: "Design & Analysis of Algorithms",  subjectCode: "CS21007", semester: 4, uploader: "Kunal Verma",  uploaderEmail: "22053306@kiit.ac.in", uploadedAt: "2d ago",  status: "APPROVED", examType: "MID", year: 2024 },
-  { id: "c6", fileName: "random_file_no_relevance.docx",     fileType: "PDF",        subject: "Computer Networks",                subjectCode: "CS21005", semester: 3, uploader: "Unknown User", uploaderEmail: "22099999@kiit.ac.in", uploadedAt: "3d ago",  status: "REJECTED"                       },
-  { id: "c7", fileName: "CS21003_OS_Handwritten_Unit2.jpg",  fileType: "HANDWRITTEN",subject: "Operating Systems",                subjectCode: "CS21003", semester: 3, uploader: "Anisha Roy",   uploaderEmail: "22053411@kiit.ac.in", uploadedAt: "4h ago",  status: "PENDING"                        },
-]
-
-const RECENT_UPLOADS = [
-  { name: "CS21001_OOP_END_2024.pdf",  subject: "OOP",              processedAt: "Just now", questions: 12, status: "COMPLETED"  },
-  { name: "CS21004_DBMS_MID_2024.pdf", subject: "DBMS",             processedAt: "1h ago",   questions: 8,  status: "COMPLETED"  },
-  { name: "CS10002_DS_END_2023.pdf",   subject: "Data Structures",  processedAt: "3h ago",   questions: 14, status: "PROCESSING" },
-  { name: "MA21001_NM_MID_2023.pdf",   subject: "Numerical Methods",processedAt: "6h ago",   questions: 6,  status: "COMPLETED"  },
-]
+import {
+  MOCK_ADMIN_STATS,
+  MOCK_CONTRIBUTIONS,
+  MOCK_PIPELINE,
+  type IContribution,
+  type ContributionStatus,
+  type PipelineStatus,
+} from '@/lib/mock/admin'
 
 // ── Sub-components ───────────────────────────────────────────────────────────
 
-function StatCard({ label, value, delta, icon: Icon, positive }: typeof STATS[number]) {
+const STAT_ICONS = [FileText, BookOpen, Clock, Users]
+
+function StatCard({ label, value, delta, positive, index }: {
+  label: string; value: string; delta: string; positive: boolean; index: number
+}) {
+  const Icon = STAT_ICONS[index] ?? FileText
   return (
     <div className="rounded-lg border border-border bg-card p-4">
       <div className="mb-3 flex items-center justify-between">
@@ -70,16 +38,31 @@ function StatCard({ label, value, delta, icon: Icon, positive }: typeof STATS[nu
   )
 }
 
-const STATUS_CONFIG: Record<ContributionStatus, { label: string; icon: typeof CheckCircle; className: string; stripClass: string }> = {
-  PENDING:  { label: "Pending",  icon: Clock,        className: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900", stripClass: "border-l-amber-400"    },
-  APPROVED: { label: "Approved", icon: CheckCircle,  className: "bg-accent text-accent-foreground border-[#c3dfc9]",                                                            stripClass: "border-l-primary"       },
-  REJECTED: { label: "Rejected", icon: XCircle,      className: "bg-red-50 text-red-600 border-red-200 dark:bg-red-950/40 dark:text-red-400 dark:border-red-900",               stripClass: "border-l-destructive"   },
+// ── Status config — keys match DB ContributionStatus values ──────────────────
+
+const STATUS_CONFIG: Record<ContributionStatus, {
+  label: string
+  icon: typeof CheckCircle
+  className: string
+  stripClass: string
+}> = {
+  pending:  { label: 'Pending',  icon: Clock,       className: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900', stripClass: 'border-l-amber-400'   },
+  approved: { label: 'Approved', icon: CheckCircle, className: 'bg-accent text-accent-foreground border-accent-border',                                                        stripClass: 'border-l-primary'      },
+  rejected: { label: 'Rejected', icon: XCircle,     className: 'bg-red-50 text-red-600 border-red-200 dark:bg-red-950/40 dark:text-red-400 dark:border-red-900',               stripClass: 'border-l-destructive'  },
 }
 
-const FILE_TYPE_STYLE: Record<Contribution["fileType"], string> = {
-  PDF:         "bg-red-50 text-red-600 border-red-100 dark:bg-red-950/30 dark:text-red-400",
-  PPT:         "bg-orange-50 text-orange-600 border-orange-100 dark:bg-orange-950/30 dark:text-orange-400",
-  HANDWRITTEN: "bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-950/30 dark:text-blue-400",
+// ── Content type badge — keys match DB ContentType values ────────────────────
+
+const CONTENT_TYPE_STYLE: Record<IContribution['content_type'], string> = {
+  pyq:  'bg-red-50 text-red-600 border-red-100 dark:bg-red-950/30 dark:text-red-400',
+  note: 'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-950/30 dark:text-blue-400',
+  ppt:  'bg-orange-50 text-orange-600 border-orange-100 dark:bg-orange-950/30 dark:text-orange-400',
+}
+
+const CONTENT_TYPE_LABEL: Record<IContribution['content_type'], string> = {
+  pyq:  'PYQ',
+  note: 'Note',
+  ppt:  'PPT',
 }
 
 function ContributionCard({
@@ -87,7 +70,7 @@ function ContributionCard({
   onApprove,
   onReject,
 }: {
-  contribution: Contribution
+  contribution: IContribution
   onApprove: (id: string) => void
   onReject:  (id: string) => void
 }) {
@@ -99,17 +82,20 @@ function ContributionCard({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span className={cn("rounded border px-1.5 py-px text-[10px] font-medium", FILE_TYPE_STYLE[contribution.fileType])}>
-              {contribution.fileType}
+            <span className={cn("rounded border px-1.5 py-px text-[10px] font-medium", CONTENT_TYPE_STYLE[contribution.content_type])}>
+              {CONTENT_TYPE_LABEL[contribution.content_type]}
             </span>
-            {contribution.examType && (
-              <span className="rounded border border-border bg-muted px-1.5 py-px text-[10px] font-medium text-muted-foreground">
-                {contribution.examType}
+            {contribution.suggested_exam_type && (
+              <span className="rounded border border-border bg-muted px-1.5 py-px text-[10px] font-medium text-muted-foreground uppercase">
+                {contribution.suggested_exam_type === 'midsem' ? 'MID' :
+                 contribution.suggested_exam_type === 'endsem' ? 'END' :
+                 contribution.suggested_exam_type === 'supplementary' ? 'SUPPLE' :
+                 contribution.suggested_exam_type.toUpperCase()}
               </span>
             )}
-            {contribution.year && (
+            {contribution.suggested_year && (
               <span className="rounded border border-border bg-muted px-1.5 py-px text-[10px] font-medium text-muted-foreground">
-                {contribution.year}
+                {contribution.suggested_year}
               </span>
             )}
             <span className={cn("flex items-center gap-1 rounded border px-1.5 py-px text-[10px] font-medium", config.className)}>
@@ -118,27 +104,32 @@ function ContributionCard({
             </span>
           </div>
           <p className="mb-1 truncate font-mono text-xs font-medium text-foreground">
-            {contribution.fileName}
+            {contribution.file_name}
           </p>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-            <span className="font-medium text-foreground">{contribution.subject}</span>
-            <span>{contribution.subjectCode} · Sem {contribution.semester}</span>
-            <span>{contribution.uploader} · {contribution.uploaderEmail}</span>
-            <span>{contribution.uploadedAt}</span>
+            <span className="font-medium text-foreground">{contribution.suggested_subject_name}</span>
+            <span>Sem {contribution.suggested_semester_number} · {contribution.suggested_branch}</span>
+            <span>{contribution.submitted_by.name} · {contribution.submitted_by.email}</span>
+            <span>{contribution.uploaded_at}</span>
           </div>
+          {contribution.rejection_reason && (
+            <p className="mt-1.5 text-[11px] text-destructive">
+              Reason: {contribution.rejection_reason}
+            </p>
+          )}
         </div>
 
-        {contribution.status === "PENDING" && (
+        {contribution.status === 'pending' && (
           <div className="flex shrink-0 items-center gap-2">
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onReject(contribution.id)}
+              onClick={() => onReject(contribution._id)}
               className="border-destructive/30 text-destructive hover:border-destructive hover:bg-destructive/5"
             >
               Reject
             </Button>
-            <Button size="sm" onClick={() => onApprove(contribution.id)}>
+            <Button size="sm" onClick={() => onApprove(contribution._id)}>
               Approve
             </Button>
           </div>
@@ -148,41 +139,56 @@ function ContributionCard({
   )
 }
 
+// ── Pipeline status badge ────────────────────────────────────────────────────
+
+function PipelineBadge({ status }: { status: PipelineStatus }) {
+  const styles: Record<PipelineStatus, string> = {
+    COMPLETED:  'border-accent-border bg-accent text-accent-foreground',
+    PROCESSING: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-400',
+    FAILED:     'border-red-200 bg-red-50 text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400',
+    PENDING:    'border-border bg-muted text-muted-foreground',
+  }
+  const labels: Record<PipelineStatus, string> = {
+    COMPLETED: 'Completed', PROCESSING: 'Processing…', FAILED: 'Failed', PENDING: 'Pending',
+  }
+  return (
+    <span className={cn("rounded border px-1.5 py-px text-[10px] font-medium", styles[status])}>
+      {labels[status]}
+    </span>
+  )
+}
+
 // ── Page ─────────────────────────────────────────────────────────────────────
 
-type FilterTab = "ALL" | "PENDING" | "APPROVED" | "REJECTED"
+type FilterTab = 'ALL' | ContributionStatus
 
 export default function AdminDashboardPage() {
-  const [contributions, setContributions] = useState(CONTRIBUTIONS)
-  const [activeTab,     setActiveTab]     = useState<FilterTab>("PENDING")
+  const [contributions, setContributions] = useState(MOCK_CONTRIBUTIONS)
+  const [activeTab,     setActiveTab]     = useState<FilterTab>('pending')
 
-  const handleApprove = (id: string) => {
-    setContributions((prev) => prev.map((c) => (c.id === id ? { ...c, status: "APPROVED" as const } : c)))
-  }
+  const handleApprove = (id: string) =>
+    setContributions((prev) => prev.map((c) => c._id === id ? { ...c, status: 'approved' as const } : c))
 
-  const handleReject = (id: string) => {
-    setContributions((prev) => prev.map((c) => (c.id === id ? { ...c, status: "REJECTED" as const } : c)))
-  }
+  const handleReject = (id: string) =>
+    setContributions((prev) => prev.map((c) => c._id === id ? { ...c, status: 'rejected' as const } : c))
 
-  const filtered     = activeTab === "ALL" ? contributions : contributions.filter((c) => c.status === activeTab)
-  const pendingCount = contributions.filter((c) => c.status === "PENDING").length
+  const filtered     = activeTab === 'ALL' ? contributions : contributions.filter((c) => c.status === activeTab)
+  const pendingCount = contributions.filter((c) => c.status === 'pending').length
 
   return (
     <div className="min-h-full bg-background">
 
       {/* ── Top bar ─────────────────────────────────────────────────────── */}
       <div className="border-b border-border bg-background px-6 py-4">
-        <div>
-          <h1 className="text-lg font-bold tracking-tight text-foreground">Overview</h1>
-          <p className="text-xs text-muted-foreground">Admin panel</p>
-        </div>
+        <h1 className="text-lg font-bold tracking-tight text-foreground">Overview</h1>
+        <p className="text-xs text-muted-foreground">Admin panel</p>
       </div>
 
       <div className="space-y-8 px-6 py-6">
 
         {/* ── Stats grid ──────────────────────────────────────────────── */}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {STATS.map((s) => <StatCard key={s.label} {...s} />)}
+          {MOCK_ADMIN_STATS.map((s, i) => <StatCard key={s.label} {...s} index={i} />)}
         </div>
 
         {/* ── Upload paper (wired to R2) ───────────────────────────────── */}
@@ -203,20 +209,24 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="mb-4 flex items-center gap-1.5">
-            {(["PENDING", "APPROVED", "REJECTED", "ALL"] as FilterTab[]).map((tab) => {
-              const count = tab === "ALL" ? contributions.length : contributions.filter((c) => c.status === tab).length
+            {(['pending', 'approved', 'rejected', 'ALL'] as FilterTab[]).map((tab) => {
+              const count = tab === 'ALL'
+                ? contributions.length
+                : contributions.filter((c) => c.status === tab).length
+              const label = tab === 'ALL' ? 'All' : tab.charAt(0).toUpperCase() + tab.slice(1)
               return (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-75",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     activeTab === tab
                       ? "bg-foreground text-background"
                       : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                   )}
                 >
-                  {tab === "ALL" ? "All" : tab.charAt(0) + tab.slice(1).toLowerCase()}
+                  {label}
                   <span className={cn(
                     "rounded px-1 py-px text-[10px] font-semibold",
                     activeTab === tab ? "bg-white/20 text-background" : "bg-background text-muted-foreground"
@@ -230,7 +240,7 @@ export default function AdminDashboardPage() {
 
           <div className="space-y-2.5">
             {filtered.map((c) => (
-              <ContributionCard key={c.id} contribution={c} onApprove={handleApprove} onReject={handleReject} />
+              <ContributionCard key={c._id} contribution={c} onApprove={handleApprove} onReject={handleReject} />
             ))}
             {filtered.length === 0 && (
               <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border py-12 text-center">
@@ -248,7 +258,7 @@ export default function AdminDashboardPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/40">
-                  {["File", "Subject", "Questions", "Processed", "Status"].map((h) => (
+                  {['File', 'Subject', 'Questions', 'Processed', 'Status'].map((h) => (
                     <th key={h} className="px-4 py-2.5 text-left font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
                       {h}
                     </th>
@@ -256,27 +266,18 @@ export default function AdminDashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {RECENT_UPLOADS.map((item) => (
-                  <tr key={item.name} className="transition-colors duration-75 hover:bg-muted/20">
-                    <td className="px-4 py-3 font-mono text-xs text-foreground">{item.name}</td>
+                {MOCK_PIPELINE.map((item) => (
+                  <tr key={item.paperId} className="transition-colors duration-75 hover:bg-muted/20">
+                    <td className="px-4 py-3 font-mono text-xs text-foreground">{item.fileName}</td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">{item.subject}</td>
                     <td className="px-4 py-3">
                       <span className="flex items-center gap-1 text-xs text-muted-foreground">
                         <Sparkles className="size-3 text-primary" />
-                        {item.questions} extracted
+                        {item.questions > 0 ? `${item.questions} extracted` : '—'}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">{item.processedAt}</td>
-                    <td className="px-4 py-3">
-                      <span className={cn(
-                        "rounded border px-1.5 py-px text-[10px] font-medium",
-                        item.status === "COMPLETED"
-                          ? "border-[#c3dfc9] bg-accent text-accent-foreground"
-                          : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-400"
-                      )}>
-                        {item.status === "COMPLETED" ? "Completed" : "Processing..."}
-                      </span>
-                    </td>
+                    <td className="px-4 py-3"><PipelineBadge status={item.status} /></td>
                   </tr>
                 ))}
               </tbody>

@@ -46,7 +46,7 @@ export function computeAnalytics(questions: IQuestion[]): IAnalytics {
   const yearMap  = new Map<number, IYearStat>()
   const marksMap = new Map<number, number>()
 
-  const examDist: Record<ExamType, number> = { MID: 0, END: 0, SUPPLE: 0 }
+  const examDist: Record<ExamType, number> = { midsem: 0, endsem: 0, supplementary: 0, quiz: 0 }
 
   for (const q of questions) {
     // ── exam distribution ─────────────────────────────────────────────────────
@@ -58,9 +58,9 @@ export function computeAnalytics(questions: IQuestion[]): IAnalytics {
     }
     const ys = yearMap.get(q.year)!
     ys.total++
-    if (q.examType === 'MID')    ys.mid++
-    if (q.examType === 'END')    ys.end++
-    if (q.examType === 'SUPPLE') ys.supple++
+    if (q.examType === 'midsem')        ys.mid++
+    if (q.examType === 'endsem')        ys.end++
+    if (q.examType === 'supplementary') ys.supple++
 
     // ── marks distribution ────────────────────────────────────────────────────
     marksMap.set(q.marks, (marksMap.get(q.marks) ?? 0) + 1)

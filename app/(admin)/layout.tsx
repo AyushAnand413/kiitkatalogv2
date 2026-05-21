@@ -1,62 +1,21 @@
-'use client'
-
-import { useState } from 'react'
-import { usePathname } from 'next/navigation'
-import { Menu, X } from 'lucide-react'
-import { AdminSidebar } from '@/components/layout/admin-sidebar'
+// import { redirect }         from 'next/navigation'
+// import { getServerSession } from 'next-auth'
+// import { authOptions }      from '@/lib/auth-options'
+import { AdminLayoutShell } from './_components/admin-layout-shell'
 
 // ── AdminLayout ───────────────────────────────────────────────────────────────
-// Desktop: fixed 240px sidebar + fluid content.
-// Mobile: hamburger button → full-screen overlay drawer.
+// Server Component — will enforce role check once NextAuth is configured.
+//
+// TODO: Activate when NextAuth is wired:
+//   1. Create lib/auth-options.ts with authOptions
+//   2. Uncomment all three import lines above
+//   3. Uncomment the session check block below
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const pathname        = usePathname()
-  const [open, setOpen] = useState(false)
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  // const session = await getServerSession(authOptions)
+  // if (!session?.user || session.user.role !== 'admin') {
+  //   redirect('/signin?callbackUrl=/admin/dashboard')
+  // }
 
-  return (
-    <div className="flex h-screen overflow-hidden">
-
-      {/* ── Desktop sidebar — hidden on mobile ─────────────────────────── */}
-      <div className="hidden md:flex">
-        <AdminSidebar activePath={pathname} />
-      </div>
-
-      {/* ── Mobile drawer overlay ───────────────────────────────────────── */}
-      {open && (
-        <div className="fixed inset-0 z-50 md:hidden">
-          {/* Backdrop */}
-          <button
-            className="absolute inset-0 bg-foreground/30 backdrop-blur-sm"
-            onClick={() => setOpen(false)}
-            aria-label="Close sidebar"
-          />
-          {/* Drawer */}
-          <div className="absolute inset-y-0 left-0 flex">
-            <AdminSidebar activePath={pathname} />
-          </div>
-        </div>
-      )}
-
-      {/* ── Main content ─────────────────────────────────────────────────── */}
-      <div className="flex flex-1 flex-col overflow-hidden">
-
-        {/* Mobile top bar with hamburger */}
-        <div className="flex h-14 items-center gap-3 border-b border-border bg-background px-4 md:hidden">
-          <button
-            onClick={() => setOpen(true)}
-            aria-label="Open sidebar"
-            className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-75 hover:bg-muted hover:text-foreground"
-          >
-            <Menu className="size-5" />
-          </button>
-          <span className="text-sm font-semibold tracking-tight text-foreground">
-            KIIT<span className="text-primary">Katalog</span>
-            <span className="ml-1.5 text-[10px] font-medium text-muted-foreground">Admin</span>
-          </span>
-        </div>
-
-        <main className="flex-1 overflow-y-auto">{children}</main>
-      </div>
-    </div>
-  )
+  return <AdminLayoutShell>{children}</AdminLayoutShell>
 }

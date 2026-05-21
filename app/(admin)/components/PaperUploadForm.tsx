@@ -21,15 +21,13 @@ interface IUploadFormData {
   paperType: string
 }
 
-// ── Exam type options — must match paper.model.ts exam_type enum ──────────────
+// ── Exam type options — must match DB Paper.exam_type: midsem|endsem|supplementary|quiz ──
 
 const PAPER_TYPES = [
-  { value: 'endsem',        label: 'End Semester'         },
-  { value: 'midsem',        label: 'Mid Semester'         },
-  { value: 'makeup-midsem', label: 'Make-Up Mid Semester' },
-  { value: 'supplementary', label: 'Supplementary'        },
-  { value: 'quiz',          label: 'Quiz'                 },
-  { value: 'other',         label: 'Other / Assignment'   },
+  { value: 'endsem',        label: 'End Semester'  },
+  { value: 'midsem',        label: 'Mid Semester'  },
+  { value: 'supplementary', label: 'Supplementary' },
+  { value: 'quiz',          label: 'Quiz'          },
 ]
 
 // ── Shared input class — design system tokens ─────────────────────────────────
@@ -103,7 +101,7 @@ export default function PaperUploadForm() {
         body: JSON.stringify({
           subjectId:    formData.subjectId,
           year:         formData.year,
-          paperType:    formData.paperType,
+          exam_type:    formData.paperType,
           r2StorageKey: s3Key,
         }),
       })
@@ -111,6 +109,13 @@ export default function PaperUploadForm() {
         const data = await paperRes.json().catch(() => ({}))
         throw new Error((data as any).error ?? 'Failed to create paper record')
       }
+      const { paperId } = await paperRes.json()
+
+      // ── Step 4: dispatch OCR / Gemini extraction pipeline (async) ────────
+      // Fire-and-forget — the worker picks this up from the queue.
+      // Failure here is non-fatal: admin can re-trigger from the pipeline table.
+      setProgress(90)
+      await fetch(`/api/admin/papers/${paperId}/process`, { method: 'POST' }).catch(() => {})
 
       setProgress(100)
       setSuccess(true)
@@ -217,7 +222,7 @@ export default function PaperUploadForm() {
 
       {/* Success state */}
       {success && (
-        <div className="flex items-start gap-2.5 rounded-md border border-[#c3dfc9] bg-accent px-3 py-2.5">
+        <div className="flex items-start gap-2.5 rounded-md border border-accent-border bg-accent px-3 py-2.5">
           <CheckCircle2 className="mt-px size-3.5 shrink-0 text-primary" />
           <p className="text-xs text-accent-foreground">
             Paper uploaded. AI processing will begin shortly.

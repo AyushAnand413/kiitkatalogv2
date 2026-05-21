@@ -5,7 +5,7 @@ import { FileText } from 'lucide-react'
 import { PaperCard } from '@/components/subject/paper-card'
 import { cn } from '@/lib/utils'
 import { getMockPapers } from '@/lib/mock/papers'
-import type { ExamType } from '@/lib/mock/subjects'
+import { EXAM_TYPE_LABELS, type ExamType } from '@/lib/mock/subjects'
 
 // ── PapersPage ────────────────────────────────────────────────────────────────
 // Full question paper browser — download PDFs, see parse status, link to PYQs.
@@ -15,10 +15,10 @@ import type { ExamType } from '@/lib/mock/subjects'
 type FilterType = ExamType | 'ALL'
 
 const FILTER_OPTIONS: { label: string; value: FilterType }[] = [
-  { label: 'All',         value: 'ALL'   },
-  { label: 'MID',        value: 'MID'   },
-  { label: 'END',        value: 'END'   },
-  { label: 'Supple',     value: 'SUPPLE'},
+  { label: 'All',   value: 'ALL'           },
+  { label: 'MID',   value: 'midsem'        },
+  { label: 'END',   value: 'endsem'        },
+  { label: 'SUPPLE',value: 'supplementary' },
 ]
 
 export default function PapersPage({ params }: { params: Promise<{ id: string }> }) {
@@ -40,10 +40,11 @@ export default function PapersPage({ params }: { params: Promise<{ id: string }>
   const years = Object.keys(byYear).map(Number).sort((a, b) => b - a)
 
   const counts: Record<FilterType, number> = {
-    ALL:    allPapers.length,
-    MID:    allPapers.filter((p) => p.examType === 'MID').length,
-    END:    allPapers.filter((p) => p.examType === 'END').length,
-    SUPPLE: allPapers.filter((p) => p.examType === 'SUPPLE').length,
+    ALL:           allPapers.length,
+    midsem:        allPapers.filter((p) => p.examType === 'midsem').length,
+    endsem:        allPapers.filter((p) => p.examType === 'endsem').length,
+    supplementary: allPapers.filter((p) => p.examType === 'supplementary').length,
+    quiz:          allPapers.filter((p) => p.examType === 'quiz').length,
   }
 
   return (
