@@ -8,9 +8,11 @@ import { type ExamType, EXAM_TYPE_LABELS } from '@/lib/mock/subjects'
 
 const EXAM_BADGE_STYLES: Record<ExamType, string> = {
   midsem:        'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-900',
+  'makeup-midsem': 'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-900',
   endsem:        'bg-accent text-accent-foreground border-[var(--accent-border)] dark:bg-primary-muted dark:text-primary dark:border-primary/30',
   supplementary: 'bg-amber-50 text-amber-700 border-amber-100 dark:bg-amber-950/40 dark:text-amber-500 dark:border-amber-900',
   quiz:          'bg-zinc-100 text-zinc-600 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-700',
+  other:         'bg-zinc-100 text-zinc-600 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-700',
 }
 
 interface ExamBadgeProps {

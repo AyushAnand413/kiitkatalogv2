@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useState, useMemo } from 'react'
+import { Suspense, useEffect, useState, useMemo } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { BookOpen, X } from 'lucide-react'
 import { StatsBar } from '@/components/dashboard/stats-bar'
@@ -8,23 +8,20 @@ import { SemesterTabs } from '@/components/dashboard/semester-tabs'
 import { SubjectCard } from '@/components/dashboard/subject-card'
 import { SchoolSelector } from '@/components/dashboard/school-selector'
 import { BranchSelector } from '@/components/dashboard/branch-selector'
-import {
-  getUniqueSchools,
-  getUniqueBranches,
-  getSemestersForBranch,
-} from '@/lib/mock/semesters'
+import type { ISemesterDoc } from '@/lib/mock/semesters'
 import {
   buildSchoolList,
   buildBranchList,
   getSchoolMeta,
   getBranchMeta,
 } from '@/lib/mock/schools'
-import { getSubjectsForSemester } from '@/lib/mock/subjects'
+import type { ISubjectCard } from '@/lib/mock/subjects'
+import { fetchSemesters, fetchSubjectsForSemester } from '@/lib/api-client'
 
 // ── DashboardPage ─────────────────────────────────────────────────────────────
 // Navigation flow (matches diagram):
 //
-//   1. On load → load all semesters (MOCK_SEMESTERS / GET /api/semesters)
+//   1. On load → load all semesters (GET /api/semesters)
 //   2. Frontend constructs navigation tree:  school → branch → semester tabs
 //   3. Screen 1 — school picker  (unique schools derived from semester table)
 //   4. Screen 2 — branch picker  (unique branches for selected school)
@@ -42,18 +39,49 @@ function DashboardContent() {
 
   const school = searchParams.get('school') ?? ''
   const branch = searchParams.get('branch') ?? ''
+  const [semesters, setSemesters] = useState<ISemesterDoc[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let alive = true
+
+    fetchSemesters()
+      .then((data) => {
+        if (!alive) return
+        setSemesters(data.filter((s) => s.is_active))
+        setError(null)
+      })
+      .catch((error: any) => {
+        if (!alive) return
+        setError(error.message ?? 'Failed to load semesters')
+      })
+      .finally(() => {
+        if (alive) setIsLoading(false)
+      })
+
+    return () => { alive = false }
+  }, [])
 
   // ── Build navigation tree from the semester table ─────────────────────────
-  // In production: replace MOCK_SEMESTERS with the response from GET /api/semesters.
-  const uniqueSchools   = useMemo(() => getUniqueSchools(), [])
-  const uniqueBranches  = useMemo(() => getUniqueBranches(school), [school])
+  const uniqueSchools   = useMemo(
+    () => [...new Set(semesters.map((s) => s.school))],
+    [semesters]
+  )
+  const uniqueBranches  = useMemo(
+    () => [...new Set(semesters.filter((s) => s.school === school).map((s) => s.branch))],
+    [semesters, school]
+  )
 
   // Branch count per school for the school card display
   const branchCountBySchool = useMemo(() =>
     Object.fromEntries(
-      uniqueSchools.map((s) => [s, getUniqueBranches(s).length])
+      uniqueSchools.map((s) => [
+        s,
+        new Set(semesters.filter((sem) => sem.school === s).map((sem) => sem.branch)).size,
+      ])
     ),
-  [uniqueSchools])
+  [uniqueSchools, semesters])
 
   const schoolList  = useMemo(
     () => buildSchoolList(uniqueSchools, branchCountBySchool),
@@ -66,6 +94,22 @@ function DashboardContent() {
 
   const schoolMeta  = school ? getSchoolMeta(school) : undefined
   const branchMeta  = branch ? getBranchMeta(branch)  : undefined
+
+  if (isLoading) {
+    return (
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 text-sm text-muted-foreground sm:px-8">
+        Loading semesters...
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 text-sm text-destructive sm:px-8">
+        {error}
+      </div>
+    )
+  }
 
   // ── Screen 1: school not yet selected ────────────────────────────────────
   if (!school || !schoolMeta) {
@@ -97,6 +141,7 @@ function DashboardContent() {
       schoolShortName={schoolMeta.shortName}
       branchDisplayName={branchMeta.displayName}
       branchCode={branchMeta.branch}
+      semesters={semesters}
       onClear={() => router.push('/dashboard')}
     />
   )
@@ -110,29 +155,65 @@ interface SubjectBrowserProps {
   schoolShortName:   string
   branchDisplayName: string
   branchCode:        string
+  semesters:         ISemesterDoc[]
   onClear:           () => void
 }
 
 function SubjectBrowser({
   school, branch,
   schoolShortName, branchDisplayName, branchCode,
+  semesters: allSemesters,
   onClear,
 }: SubjectBrowserProps) {
   // Semesters for this exact (school, branch) — filtered & sorted by semester_number.
   // Mirrors: GET /api/semesters?school=SCSE&branch=CSE (already done by parent).
   const semesters = useMemo(
-    () => getSemestersForBranch(school, branch),
-    [school, branch]
+    () => allSemesters
+      .filter((s) => s.school === school && s.branch === branch && s.is_active)
+      .sort((a, b) => a.semester_number - b.semester_number),
+    [allSemesters, school, branch]
   )
 
   // Active semester key is the semester._id (MongoDB ObjectId in production),
   // not the semester_number. This is passed directly to the subjects fetch.
   const [activeSemId, setActiveSemId] = useState<string>(semesters[0]?._id ?? '')
+  const [subjects, setSubjects] = useState<ISubjectCard[]>([])
+  const [subjectsLoading, setSubjectsLoading] = useState(false)
+  const [subjectsError, setSubjectsError] = useState<string | null>(null)
+
+  useEffect(() => {
+    setActiveSemId(semesters[0]?._id ?? '')
+  }, [semesters])
 
   const activeSem = semesters.find((s) => s._id === activeSemId)
 
   // Mirrors: GET /api/semesters/:semesterId/subjects
-  const subjects  = activeSem ? getSubjectsForSemester(activeSem) : []
+  useEffect(() => {
+    if (!activeSemId) {
+      setSubjects([])
+      return
+    }
+
+    let alive = true
+    setSubjectsLoading(true)
+
+    fetchSubjectsForSemester(activeSemId)
+      .then((data) => {
+        if (!alive) return
+        setSubjects(data)
+        setSubjectsError(null)
+      })
+      .catch((error: any) => {
+        if (!alive) return
+        setSubjects([])
+        setSubjectsError(error.message ?? 'Failed to load subjects')
+      })
+      .finally(() => {
+        if (alive) setSubjectsLoading(false)
+      })
+
+    return () => { alive = false }
+  }, [activeSemId])
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -204,7 +285,15 @@ function SubjectBrowser({
         )}
 
         {/* Subject grid */}
-        {subjects.length > 0 ? (
+        {subjectsLoading ? (
+          <div className="rounded-lg border border-dashed border-border py-16 text-center text-sm text-muted-foreground">
+            Loading subjects...
+          </div>
+        ) : subjectsError ? (
+          <div className="rounded-lg border border-dashed border-border py-16 text-center text-sm text-destructive">
+            {subjectsError}
+          </div>
+        ) : subjects.length > 0 ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {subjects.map((subject) => (
               <SubjectCard key={subject.id} subject={subject} />

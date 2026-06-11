@@ -1,11 +1,12 @@
 'use client'
 
-import { use, useState } from 'react'
+import { use, useEffect, useState } from 'react'
 import { FileText } from 'lucide-react'
 import { PaperCard } from '@/components/subject/paper-card'
 import { cn } from '@/lib/utils'
-import { getMockPapers } from '@/lib/mock/papers'
-import { EXAM_TYPE_LABELS, type ExamType } from '@/lib/mock/subjects'
+import type { ExamType } from '@/lib/mock/subjects'
+import type { IPaperRecord } from '@/lib/mock/papers'
+import { fetchPapers } from '@/lib/api-client'
 
 // ── PapersPage ────────────────────────────────────────────────────────────────
 // Full question paper browser — download PDFs, see parse status, link to PYQs.
@@ -17,15 +18,42 @@ type FilterType = ExamType | 'ALL'
 const FILTER_OPTIONS: { label: string; value: FilterType }[] = [
   { label: 'All',   value: 'ALL'           },
   { label: 'MID',   value: 'midsem'        },
+  { label: 'MAKEUP',value: 'makeup-midsem' },
   { label: 'END',   value: 'endsem'        },
   { label: 'SUPPLE',value: 'supplementary' },
+  { label: 'QUIZ',  value: 'quiz'          },
+  { label: 'OTHER', value: 'other'         },
 ]
 
 export default function PapersPage({ params }: { params: Promise<{ id: string }> }) {
   const { id }   = use(params)
-  const allPapers = getMockPapers(id)
+  const [allPapers, setAllPapers] = useState<IPaperRecord[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   const [activeFilter, setActiveFilter] = useState<FilterType>('ALL')
+
+  useEffect(() => {
+    let alive = true
+    setIsLoading(true)
+
+    fetchPapers(id)
+      .then((data) => {
+        if (!alive) return
+        setAllPapers(data)
+        setError(null)
+      })
+      .catch((error: any) => {
+        if (!alive) return
+        setAllPapers([])
+        setError(error.message ?? 'Failed to load papers')
+      })
+      .finally(() => {
+        if (alive) setIsLoading(false)
+      })
+
+    return () => { alive = false }
+  }, [id])
 
   const filtered = activeFilter === 'ALL'
     ? allPapers
@@ -42,9 +70,11 @@ export default function PapersPage({ params }: { params: Promise<{ id: string }>
   const counts: Record<FilterType, number> = {
     ALL:           allPapers.length,
     midsem:        allPapers.filter((p) => p.examType === 'midsem').length,
+    'makeup-midsem': allPapers.filter((p) => p.examType === 'makeup-midsem').length,
     endsem:        allPapers.filter((p) => p.examType === 'endsem').length,
     supplementary: allPapers.filter((p) => p.examType === 'supplementary').length,
     quiz:          allPapers.filter((p) => p.examType === 'quiz').length,
+    other:         allPapers.filter((p) => p.examType === 'other').length,
   }
 
   return (
@@ -89,7 +119,15 @@ export default function PapersPage({ params }: { params: Promise<{ id: string }>
       </div>
 
       {/* ── Papers grouped by year ────────────────────────────────────────── */}
-      {years.length > 0 ? (
+      {isLoading ? (
+        <div className="rounded-lg border border-dashed border-border py-20 text-center text-sm text-muted-foreground">
+          Loading papers...
+        </div>
+      ) : error ? (
+        <div className="rounded-lg border border-dashed border-border py-20 text-center text-sm text-destructive">
+          {error}
+        </div>
+      ) : years.length > 0 ? (
         <div className="space-y-8">
           {years.map((year) => (
             <div key={year}>

@@ -9,12 +9,13 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { ExamBadge } from '@/components/shared/exam-badge'
 import { cn } from '@/lib/utils'
-import { MOCK_QUESTIONS, MOCK_SOLUTIONS, getMockSolution } from '@/lib/mock/questions'
+import type { IQuestion } from '@/lib/mock/questions'
 import {
   extractTopics, buildSession, sessionScore, formatTime,
   TIME_PRESETS, COUNT_PRESETS,
 } from '@/lib/mock/practice'
 import type { IPracticeSession, IPracticeQuestion, PracticeResult } from '@/lib/mock/practice'
+import { fetchSubjectQuestions } from '@/lib/api-client'
 
 // ── PracticePage ──────────────────────────────────────────────────────────────
 // Three-screen state machine: setup → question → results.
@@ -192,8 +193,6 @@ function QuestionScreen({ session, onJudge, onAbandon }: QuestionScreenProps) {
   const [timeExpired, setTimeExpired] = useState(false)
   const startRef = useRef(Date.now())
 
-  const solution = MOCK_SOLUTIONS[q.id] ?? getMockSolution(q)
-
   // Reset per question
   useEffect(() => {
     setRevealed(false)
@@ -324,20 +323,13 @@ function QuestionScreen({ session, onJudge, onAbandon }: QuestionScreenProps) {
             <div className="mb-2 flex items-center gap-1.5">
               <Sparkles className="size-3.5 text-primary" />
               <span className="text-xs font-semibold text-primary">
-                {solution.source === 'AI' ? 'AI solution' : 'Manual solution'}
-                {solution.verified && ' · Verified'}
+                Solution pending
               </span>
             </div>
             <div className="space-y-1 text-sm text-foreground">
-              {solution.markdown.split('\n').slice(0, 12).map((line, i) => {
-                if (line.startsWith('## ') || line.startsWith('### '))
-                  return <p key={i} className="font-semibold">{line.replace(/^#+\s/, '')}</p>
-                if (line.startsWith('- ') || line.startsWith('* '))
-                  return <p key={i} className="flex gap-2"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />{line.slice(2)}</p>
-                if (line === '' || line.startsWith('```') || line.startsWith('---'))
-                  return <div key={i} className="h-0.5" />
-                return <p key={i} className="leading-relaxed" dangerouslySetInnerHTML={{ __html: line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>') }} />
-              })}
+              <p className="leading-relaxed text-muted-foreground">
+                No solution available from the current API response.
+              </p>
             </div>
           </div>
 
@@ -482,13 +474,37 @@ function ResultsScreen({ questions, totalTime, onRetry, onRetryMissed }: Results
 export default function PracticePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
 
-  const allQuestions = MOCK_QUESTIONS[id] ?? []
+  const [allQuestions, setAllQuestions] = useState<IQuestion[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const allTopics    = extractTopics(allQuestions)
 
   const [screen,  setScreen]  = useState<Screen>('setup')
   const [session, setSession] = useState<IPracticeSession | null>(null)
   const sessionStartRef       = useRef<number>(0)
   const [totalTime, setTotalTime] = useState(0)
+
+  useEffect(() => {
+    let alive = true
+    setIsLoading(true)
+
+    fetchSubjectQuestions(id)
+      .then((data) => {
+        if (!alive) return
+        setAllQuestions(data)
+        setError(null)
+      })
+      .catch((error: any) => {
+        if (!alive) return
+        setAllQuestions([])
+        setError(error.message ?? 'Failed to load practice questions')
+      })
+      .finally(() => {
+        if (alive) setIsLoading(false)
+      })
+
+    return () => { alive = false }
+  }, [id])
 
   // ── Session actions ──────────────────────────────────────────────────────────
 
@@ -532,6 +548,24 @@ export default function PracticePage({ params }: { params: Promise<{ id: string 
   }, [session])
 
   // ── Empty state ───────────────────────────────────────────────────────────────
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center py-20 text-center">
+        <BookOpen className="mb-3 size-8 text-muted-foreground/40" />
+        <p className="text-sm font-medium text-muted-foreground">Loading practice questions...</p>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center py-20 text-center">
+        <BookOpen className="mb-3 size-8 text-muted-foreground/40" />
+        <p className="text-sm font-medium text-muted-foreground">{error}</p>
+      </div>
+    )
+  }
 
   if (allQuestions.length === 0) {
     return (

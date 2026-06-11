@@ -1,11 +1,11 @@
 'use client'
 
-import { use, useState } from 'react'
+import { use, useEffect, useState } from 'react'
 import { PenLine, BookOpen } from 'lucide-react'
 import { NoteCard } from '@/components/notes/note-card'
 import { cn } from '@/lib/utils'
-import { getMockNotes } from '@/lib/mock/notes'
-import type { NoteFileType } from '@/lib/mock/notes'
+import type { INote, NoteFileType } from '@/lib/mock/notes'
+import { fetchNotes } from '@/lib/api-client'
 
 // ── NotesPage ─────────────────────────────────────────────────────────────────
 // Community notes browser for a single subject — filter by file type,
@@ -25,10 +25,34 @@ const FILTER_OPTIONS: { label: string; value: FilterType }[] = [
 
 export default function NotesPage({ params }: { params: Promise<{ id: string }> }) {
   const { id }    = use(params)
-  const allNotes  = getMockNotes(id)
+  const [allNotes, setAllNotes] = useState<INote[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   const [activeFilter, setActiveFilter] = useState<FilterType>('ALL')
   const [sortOrder,    setSortOrder]    = useState<SortOrder>('upvotes')
+
+  useEffect(() => {
+    let alive = true
+    setIsLoading(true)
+
+    fetchNotes(id)
+      .then((data) => {
+        if (!alive) return
+        setAllNotes(data)
+        setError(null)
+      })
+      .catch((error: any) => {
+        if (!alive) return
+        setAllNotes([])
+        setError(error.message ?? 'Failed to load notes')
+      })
+      .finally(() => {
+        if (alive) setIsLoading(false)
+      })
+
+    return () => { alive = false }
+  }, [id])
 
   const filtered = (activeFilter === 'ALL' ? allNotes : allNotes.filter((n) => n.fileType === activeFilter))
     .slice()
@@ -102,7 +126,15 @@ export default function NotesPage({ params }: { params: Promise<{ id: string }> 
       </div>
 
       {/* ── Notes grid ───────────────────────────────────────────────────── */}
-      {filtered.length > 0 ? (
+      {isLoading ? (
+        <div className="rounded-lg border border-dashed border-border py-20 text-center text-sm text-muted-foreground">
+          Loading notes...
+        </div>
+      ) : error ? (
+        <div className="rounded-lg border border-dashed border-border py-20 text-center text-sm text-destructive">
+          {error}
+        </div>
+      ) : filtered.length > 0 ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((note) => (
             <NoteCard key={note.id} note={note} />

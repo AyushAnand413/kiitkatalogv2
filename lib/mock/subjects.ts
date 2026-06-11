@@ -5,16 +5,18 @@
 // The :semesterId is the MongoDB _id of the Semester document.
 // Replace getSubjectsForSemester() with that fetch when the API is wired.
 
-export type ExamType = 'midsem' | 'endsem' | 'supplementary' | 'quiz'
+export type ExamType = 'midsem' | 'makeup-midsem' | 'endsem' | 'supplementary' | 'quiz' | 'other'
 
 export const EXAM_TYPE_LABELS: Record<ExamType, string> = {
   midsem:        'midsem',
+  'makeup-midsem': 'makeup',
   endsem:        'endsem',
   supplementary: 'SUPPLE',
   quiz:          'QUIZ',
+  other:         'OTHER',
 }
 
-export const EXAM_TYPES: ExamType[] = ['midsem', 'endsem', 'supplementary', 'quiz']
+export const EXAM_TYPES: ExamType[] = ['midsem', 'makeup-midsem', 'endsem', 'supplementary', 'quiz', 'other']
 
 export interface ISubjectCard {
   id: string

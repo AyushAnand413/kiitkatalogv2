@@ -1,9 +1,13 @@
+'use client'
+
+import { use, useEffect, useState } from 'react'
 import { BarChart2 } from 'lucide-react'
 import { ExamBadge } from '@/components/shared/exam-badge'
 import { cn } from '@/lib/utils'
-import { MOCK_QUESTIONS } from '@/lib/mock/questions'
 import { computeAnalytics } from '@/lib/mock/analytics'
 import { EXAM_TYPE_LABELS, type ExamType } from '@/lib/mock/subjects'
+import type { IQuestion } from '@/lib/mock/questions'
+import { fetchSubjectQuestions } from '@/lib/api-client'
 
 // ── AnalyticsPage ─────────────────────────────────────────────────────────────
 // Overview layout — answers the three questions students actually have:
@@ -11,34 +15,81 @@ import { EXAM_TYPE_LABELS, type ExamType } from '@/lib/mock/subjects'
 //   2. What type of questions?   → Exam split + marks breakdown
 //   3. How reliable is this?     → Coverage note
 //
-// Server Component. Replace MOCK_QUESTIONS with a real DB fetch when wired.
+// Client Component because it fetches subject paper/question data from API routes.
 
 // ── Exam type colours ─────────────────────────────────────────────────────────
 
 const EXAM_COLOR: Record<ExamType, string> = {
   midsem:        'bg-blue-500',
+  'makeup-midsem': 'bg-blue-400',
   endsem:        'bg-primary',
   supplementary: 'bg-amber-500',
   quiz:          'bg-zinc-500',
+  other:         'bg-zinc-500',
 }
 
 const EXAM_LABEL_COLOR: Record<ExamType, string> = {
   midsem:        'text-blue-600 dark:text-blue-400',
+  'makeup-midsem': 'text-blue-600 dark:text-blue-400',
   endsem:        'text-primary',
   supplementary: 'text-amber-600 dark:text-amber-400',
   quiz:          'text-zinc-500',
+  other:         'text-zinc-500',
 }
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
-export default async function AnalyticsPage({
+export default function AnalyticsPage({
   params,
 }: {
   params: Promise<{ id: string }>
 }) {
-  const { id }    = await params
-  const questions = MOCK_QUESTIONS[id] ?? []
+  const { id } = use(params)
+  const [questions, setQuestions] = useState<IQuestion[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    setIsLoading(true)
+
+    fetchSubjectQuestions(id)
+      .then((data) => {
+        if (!alive) return
+        setQuestions(data)
+        setError(null)
+      })
+      .catch((error: any) => {
+        if (!alive) return
+        setQuestions([])
+        setError(error.message ?? 'Failed to load analytics')
+      })
+      .finally(() => {
+        if (alive) setIsLoading(false)
+      })
+
+    return () => { alive = false }
+  }, [id])
+
   const stats     = computeAnalytics(questions)
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center py-20 text-center">
+        <BarChart2 className="mb-3 size-8 text-muted-foreground/40" />
+        <p className="text-sm font-medium text-muted-foreground">Loading analytics...</p>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center py-20 text-center">
+        <BarChart2 className="mb-3 size-8 text-muted-foreground/40" />
+        <p className="text-sm font-medium text-muted-foreground">{error}</p>
+      </div>
+    )
+  }
 
   // ── Empty state ───────────────────────────────────────────────────────────
   if (questions.length === 0) {
@@ -162,7 +213,7 @@ export default async function AnalyticsPage({
 
             {/* Proportional bar */}
             <div className="mb-4 flex h-2.5 w-full overflow-hidden rounded-full">
-              {(['midsem', 'endsem', 'supplementary'] as ExamType[]).map((type) => {
+              {(['midsem', 'makeup-midsem', 'endsem', 'supplementary', 'quiz', 'other'] as ExamType[]).map((type) => {
                 const count = stats.examDistribution[type]
                 if (count === 0) return null
                 return (
@@ -177,7 +228,7 @@ export default async function AnalyticsPage({
             </div>
 
             <div className="space-y-2.5">
-              {(['midsem', 'endsem', 'supplementary'] as ExamType[]).map((type) => {
+              {(['midsem', 'makeup-midsem', 'endsem', 'supplementary', 'quiz', 'other'] as ExamType[]).map((type) => {
                 const count = stats.examDistribution[type]
                 if (count === 0) return null
                 const pct = Math.round((count / examTotal) * 100)

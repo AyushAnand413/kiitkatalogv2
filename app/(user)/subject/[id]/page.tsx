@@ -6,10 +6,10 @@ import { Separator } from '@/components/ui/separator'
 import { ExamBadge } from '@/components/shared/exam-badge'
 import { SolutionPanel } from '@/components/subject/solution-panel'
 import { cn } from '@/lib/utils'
-import { MOCK_QUESTIONS, MOCK_SOLUTIONS, getMockSolution } from '@/lib/mock/questions'
 import { EXAM_TYPES, EXAM_TYPE_LABELS } from '@/lib/mock/subjects'
 import type { ExamType } from '@/lib/mock/subjects'
 import type { IQuestion } from '@/lib/mock/questions'
+import { fetchSubjectQuestions } from '@/lib/api-client'
 
 // ── PYQsPage ──────────────────────────────────────────────────────────────────
 // Filterable PYQ table + side solution panel for a single subject.
@@ -116,7 +116,32 @@ function MobileQuestionRow({
 export default function PYQsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
 
-  const allQuestions = MOCK_QUESTIONS[id] ?? []
+  const [allQuestions, setAllQuestions] = useState<IQuestion[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    setIsLoading(true)
+
+    fetchSubjectQuestions(id)
+      .then((data) => {
+        if (!alive) return
+        setAllQuestions(data)
+        setError(null)
+      })
+      .catch((error: any) => {
+        if (!alive) return
+        setAllQuestions([])
+        setError(error.message ?? 'Failed to load questions')
+      })
+      .finally(() => {
+        if (alive) setIsLoading(false)
+      })
+
+    return () => { alive = false }
+  }, [id])
+
   const allYears     = [...new Set(allQuestions.map((q) => q.year))].sort((a, b) => b - a)
 
   // ── Filter state ─────────────────────────────────────────────────────────────
@@ -142,9 +167,7 @@ export default function PYQsPage({ params }: { params: Promise<{ id: string }> }
   const [upvoted, setUpvoted]       = useState<Set<string>>(new Set())
 
   const selectedQuestion = filtered.find((q) => q.id === selectedId) ?? null
-  const solution = selectedQuestion
-    ? (MOCK_SOLUTIONS[selectedQuestion.id] ?? getMockSolution(selectedQuestion))
-    : null
+  const solution = null
 
   const handleRowClick = useCallback((q: IQuestion) => {
     setSelectedId((prev) => (prev === q.id ? null : q.id))
@@ -233,6 +256,15 @@ export default function PYQsPage({ params }: { params: Promise<{ id: string }> }
       </div>
 
       {/* ── Main content ─────────────────────────────────────────────────── */}
+      {isLoading ? (
+        <div className="flex flex-1 items-center justify-center py-20 text-sm text-muted-foreground">
+          Loading questions...
+        </div>
+      ) : error ? (
+        <div className="flex flex-1 items-center justify-center py-20 text-sm text-destructive">
+          {error}
+        </div>
+      ) : (
       <div className="flex flex-1">
 
         {/* ── Mobile accordion (hidden sm+) ──────────────────────────────── */}
@@ -347,7 +379,7 @@ export default function PYQsPage({ params }: { params: Promise<{ id: string }> }
         </div>
 
         {/* Solution panel */}
-        {panelOpen && selectedQuestion && solution && (
+        {panelOpen && selectedQuestion && (
           <div className="w-full lg:w-[42%] lg:flex-none">
             <div className="sticky top-[152px] h-[calc(100vh-152px)] overflow-hidden">
               <SolutionPanel
@@ -361,6 +393,7 @@ export default function PYQsPage({ params }: { params: Promise<{ id: string }> }
           </div>
         )}
       </div>
+      )}
     </div>
   )
 }

@@ -19,6 +19,7 @@ const STATUS: Record<ParseStatus, {
   processing: { icon: Loader2,      label: 'Processing…',         class: 'text-amber-600 dark:text-amber-400' },
   pending:    { icon: Clock,        label: 'Queued',              class: 'text-muted-foreground'   },
   failed:     { icon: AlertCircle,  label: 'Extraction failed',   class: 'text-destructive'        },
+  needs_review: { icon: AlertCircle, label: 'Needs review',        class: 'text-amber-600 dark:text-amber-400' },
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────

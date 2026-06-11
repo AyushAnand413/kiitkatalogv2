@@ -73,7 +73,7 @@ const MD: React.ComponentProps<typeof ReactMarkdown>['components'] = {
 
 interface SolutionPanelProps {
   question: IQuestion
-  solution: ISolution
+  solution: ISolution | null
   upvoted:  boolean
   onUpvote: () => void
   onClose:  () => void
@@ -112,9 +112,9 @@ export function SolutionPanel({ question, solution, upvoted, onUpvote, onClose }
       <div className="flex items-center gap-2 border-b border-border px-5 py-2">
         <Sparkles className="size-3 text-primary" />
         <span className="text-xs font-medium text-muted-foreground">
-          {solution.source === 'AI' ? 'AI-generated' : 'Manual'}
+          {solution ? (solution.source === 'AI' ? 'AI-generated' : 'Manual') : 'Solution pending'}
         </span>
-        {solution.verified && (
+        {solution?.verified && (
           <>
             <span className="text-muted-foreground/40">·</span>
             <span className="text-xs font-medium text-primary">Verified</span>
@@ -140,9 +140,15 @@ export function SolutionPanel({ question, solution, upvoted, onUpvote, onClose }
 
       {/* ── Solution body ─────────────────────────────────────────────── */}
       <div className="flex-1 overflow-y-auto px-5 py-4">
-        <ReactMarkdown remarkPlugins={[remarkGfm]} components={MD}>
-          {solution.markdown}
-        </ReactMarkdown>
+        {solution ? (
+          <ReactMarkdown remarkPlugins={[remarkGfm]} components={MD}>
+            {solution.markdown}
+          </ReactMarkdown>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            No solution available from the current API response.
+          </p>
+        )}
       </div>
     </div>
   )

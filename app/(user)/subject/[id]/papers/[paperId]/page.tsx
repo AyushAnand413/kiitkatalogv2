@@ -1,10 +1,11 @@
 'use client'
 
-import { use } from 'react'
+import { use, useEffect, useState } from 'react'
 import { FileText } from 'lucide-react'
 import { PaperViewer } from '@/components/subject/paper-viewer'
-import { getPaperById } from '@/lib/mock/papers'
-import { MOCK_QUESTIONS, MOCK_SOLUTIONS } from '@/lib/mock/questions'
+import type { IPaperRecord } from '@/lib/mock/papers'
+import type { IQuestion, ISolution } from '@/lib/mock/questions'
+import { fetchPaper } from '@/lib/api-client'
 
 // ── PaperViewerPage ───────────────────────────────────────────────────────────
 // Full-page 3-panel viewer for a single question paper.
@@ -17,29 +18,62 @@ export default function PaperViewerPage({
   params: Promise<{ id: string; paperId: string }>
 }) {
   const { id, paperId } = use(params)
-  const paper           = getPaperById(id, paperId)
+  const [paper, setPaper] = useState<IPaperRecord | null>(null)
+  const [questions, setQuestions] = useState<IQuestion[]>([])
+  const [solutions, setSolutions] = useState<Record<string, ISolution>>({})
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
-  if (!paper) {
+  useEffect(() => {
+    let alive = true
+    setIsLoading(true)
+
+    fetchPaper(paperId)
+      .then((data) => {
+        if (!alive) return
+        setPaper(data.paper)
+        setQuestions(data.questions)
+        setSolutions(data.solutions)
+        setError(null)
+      })
+      .catch((error: any) => {
+        if (!alive) return
+        setPaper(null)
+        setQuestions([])
+        setSolutions({})
+        setError(error.message ?? 'Failed to load paper')
+      })
+      .finally(() => {
+        if (alive) setIsLoading(false)
+      })
+
+    return () => { alive = false }
+  }, [paperId])
+
+  if (isLoading) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center py-20 text-center">
         <FileText className="mb-3 size-8 text-muted-foreground/40" />
-        <p className="text-sm font-medium text-muted-foreground">Paper not found</p>
+        <p className="text-sm font-medium text-muted-foreground">Loading paper...</p>
       </div>
     )
   }
 
-  // Filter to only questions belonging to this paper (year + examType match)
-  const allQuestions   = MOCK_QUESTIONS[id] ?? []
-  const paperQuestions = allQuestions.filter(
-    (q) => q.year === paper.year && q.examType === paper.examType
-  )
+  if (!paper || error) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center py-20 text-center">
+        <FileText className="mb-3 size-8 text-muted-foreground/40" />
+        <p className="text-sm font-medium text-muted-foreground">{error ?? 'Paper not found'}</p>
+      </div>
+    )
+  }
 
   return (
     <PaperViewer
       paper={paper}
       subjectId={id}
-      questions={paperQuestions}
-      solutions={MOCK_SOLUTIONS}
+      questions={questions}
+      solutions={solutions}
     />
   )
 }

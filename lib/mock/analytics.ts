@@ -46,7 +46,14 @@ export function computeAnalytics(questions: IQuestion[]): IAnalytics {
   const yearMap  = new Map<number, IYearStat>()
   const marksMap = new Map<number, number>()
 
-  const examDist: Record<ExamType, number> = { midsem: 0, endsem: 0, supplementary: 0, quiz: 0 }
+  const examDist: Record<ExamType, number> = {
+    midsem: 0,
+    'makeup-midsem': 0,
+    endsem: 0,
+    supplementary: 0,
+    quiz: 0,
+    other: 0,
+  }
 
   for (const q of questions) {
     // ── exam distribution ─────────────────────────────────────────────────────

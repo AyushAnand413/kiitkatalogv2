@@ -5,7 +5,7 @@
 
 import type { ExamType } from './subjects'
 
-export type ParseStatus = 'pending' | 'processing' | 'done' | 'failed'
+export type ParseStatus = 'pending' | 'processing' | 'done' | 'failed' | 'needs_review'
 
 export interface IPaperRecord {
   id:            string
