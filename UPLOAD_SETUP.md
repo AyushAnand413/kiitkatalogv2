@@ -99,7 +99,7 @@ Body:
 {
   "subjectId": "ObjectId",
   "year": 2026,
-  "type": "ENDSEM",
+  "paperType": "endsem",
   "r2StorageKey": "papers/1234567890-uuid.pdf"
 }
 

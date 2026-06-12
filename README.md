@@ -36,4 +36,3 @@ A scalable academic resource platform built to manage and share study materials,
    ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
