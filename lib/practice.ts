@@ -2,7 +2,7 @@
 // Types and helper functions for the practice session state machine.
 // The actual questions come from lib/mock/questions.ts.
 
-import type { IQuestion } from './questions'
+import type { IQuestion } from '@/lib/mock/questions'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
