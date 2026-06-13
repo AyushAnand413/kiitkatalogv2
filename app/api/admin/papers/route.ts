@@ -5,7 +5,22 @@ import { Paper } from '@/models';
 import { Subject } from '@/models';
 
 export async function GET() {
-  return NextResponse.json({ message: 'List papers (Admin)' });
+  try {
+    await dbConnect()
+
+    const papers = await Paper.find()
+      .populate('subject_id', 'admin_name display_name')
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .lean()
+
+    return NextResponse.json({ success: true, data: papers })
+  } catch (error) {
+    return NextResponse.json(
+      { success: false, message: 'Failed to fetch papers' },
+      { status: 500 }
+    )
+  }
 }
 
 export async function POST(request: NextRequest) {

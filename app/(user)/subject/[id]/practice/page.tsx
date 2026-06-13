@@ -13,8 +13,8 @@ import type { IQuestion } from '@/lib/mock/questions'
 import {
   extractTopics, buildSession, sessionScore, formatTime,
   TIME_PRESETS, COUNT_PRESETS,
-} from '@/lib/mock/practice'
-import type { IPracticeSession, IPracticeQuestion, PracticeResult } from '@/lib/mock/practice'
+} from '@/lib/practice'
+import type { IPracticeSession, IPracticeQuestion, PracticeResult } from '@/lib/practice'
 import { fetchSubjectQuestions } from '@/lib/api-client'
 
 // ── PracticePage ──────────────────────────────────────────────────────────────

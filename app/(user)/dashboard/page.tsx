@@ -14,7 +14,7 @@ import {
   buildBranchList,
   getSchoolMeta,
   getBranchMeta,
-} from '@/lib/mock/schools'
+} from '@/lib/schools'
 import type { ISubjectCard } from '@/lib/mock/subjects'
 import { fetchSemesters, fetchSubjectsForSemester } from '@/lib/api-client'
 

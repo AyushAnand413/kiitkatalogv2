@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { ISchoolMeta, IBranchMeta } from '@/lib/mock/schools'
+import type { ISchoolMeta, IBranchMeta } from '@/lib/schools'
 
 // ── BranchSelector ────────────────────────────────────────────────────────────
 // Screen 2 of the dashboard flow — pick a branch within the selected school.

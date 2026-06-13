@@ -5,8 +5,7 @@ import { Send, Sparkles } from 'lucide-react'
 import { ChatMessage, TypingIndicator } from '@/components/chat/chat-message'
 import { cn } from '@/lib/utils'
 import { useChat } from '@/lib/hooks/use-chat'
-import { MOCK_SUBJECT_META } from '@/lib/mock/subjects'
-import { getSuggestedQuestions } from '@/lib/mock/chat'
+
 
 // ── ChatPage ──────────────────────────────────────────────────────────────────
 // Subject-scoped RAG chatbot UI.
@@ -33,9 +32,27 @@ function StreamingMessage({ content }: { content: string }) {
 export default function ChatPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
 
-  const meta        = MOCK_SUBJECT_META[id]
-  const subjectName = meta?.name ?? 'this subject'
-  const suggestions = getSuggestedQuestions(id)
+  const [subjectName, setSubjectName] = useState('this subject')
+  const [subjectCode, setSubjectCode] = useState(id)
+
+  useEffect(() => {
+    fetch(`/api/subjects/${id}`)
+      .then(r => r.json())
+      .then(json => {
+        if (json.success) {
+          setSubjectName(json.data.display_name)
+          setSubjectCode(json.data.admin_name)
+        }
+      })
+      .catch(() => {}) // fallback to defaults
+  }, [id])
+
+  const suggestions = [
+    { id: 'sq1', text: 'Which topics appear most in MID exams?' },
+    { id: 'sq2', text: 'Give me a summary of the most important concepts.' },
+    { id: 'sq3', text: 'What are the highest-scoring question patterns?' },
+    { id: 'sq4', text: 'Show me frequently repeated questions.' },
+  ]
 
   const { messages, isLoading, isStreaming, streamContent, send } = useChat({ subjectId: id })
 
@@ -134,7 +151,7 @@ export default function ChatPage({ params }: { params: Promise<{ id: string }> }
           <div className="mb-2 flex items-center gap-1.5">
             <span className="size-1.5 rounded-full bg-primary" />
             <span className="text-[10px] font-medium text-muted-foreground">
-              Scoped to {meta?.code ?? id} · {subjectName}
+              Scoped to {subjectCode} · {subjectName}
             </span>
           </div>
 
