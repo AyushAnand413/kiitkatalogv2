@@ -20,7 +20,9 @@ export async function GET(
     const paper = await Paper.findById(
       paperId
     )
-      .populate('subject_id');
+    //   .populate('subject_id');
+
+    console.log(paper);
 
     return NextResponse.json({
       success: true,

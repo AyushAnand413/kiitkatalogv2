@@ -53,6 +53,7 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
       : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
   )
 
+  console.log(paper);
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
 

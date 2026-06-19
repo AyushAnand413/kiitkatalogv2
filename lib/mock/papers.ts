@@ -18,6 +18,7 @@ export interface IPaperRecord {
   questionCount: number       // 0 if not yet parsed
   parseStatus:   ParseStatus
   uploadedAt:    string
+//   r2StorageKey: string
 }
 
 // ── Papers keyed by subject id ────────────────────────────────────────────────
