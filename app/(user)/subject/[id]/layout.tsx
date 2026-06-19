@@ -1,7 +1,8 @@
 import Link from 'next/link'
-import { headers } from 'next/headers'
 import { ArrowLeft, ChevronRight, FileText, BookOpen, Sparkles } from 'lucide-react'
 import { SubjectTabs } from '@/components/subject/subject-tabs'
+import dbConnect from '@/lib/mongodb'
+import { Subject, Semester, Paper, Question } from '@/models'
 
 // ── SubjectLayout ─────────────────────────────────────────────────────────────
 // Shared header + tab bar for all subject sub-pages (PYQs, Notes, etc.).
@@ -12,52 +13,39 @@ interface SubjectLayoutProps {
   children: React.ReactNode
 }
 
-interface ApiResponse<T> {
-  success: boolean
-  data?: T
-}
-
-interface ApiPaper {
-  _id: string
-  year: number
-  subject_id?: { display_name?: string; admin_name?: string } | string
-  question_ids?: { solution_id?: string | null }[]
-}
-
 async function getSubjectMeta(id: string) {
   try {
-    const h = await headers()
-    const host = h.get('host')
-    const protocol = h.get('x-forwarded-proto') ?? 'http'
-    const baseUrl = `${protocol}://${host}`
-    const papersRes = await fetch(`${baseUrl}/api/subjects/${id}/papers`, { cache: 'no-store' })
-    const papersJson = (await papersRes.json()) as ApiResponse<ApiPaper[]>
-    const papers = papersJson.success ? (papersJson.data ?? []) : []
-    const detailed = await Promise.all(
-      papers.map(async (paper) => {
-        const res = await fetch(`${baseUrl}/api/papers/${paper._id}`, { cache: 'no-store' })
-        const json = (await res.json()) as ApiResponse<ApiPaper>
-        return json.success ? json.data : null
-      })
-    )
-    const questionCount = detailed.reduce((sum, paper) => sum + (paper?.question_ids?.length ?? 0), 0)
-    const solutionCount = detailed.reduce(
-      (sum, paper) => sum + (paper?.question_ids?.filter((q) => Boolean(q.solution_id)).length ?? 0),
-      0
-    )
-    const subject = detailed.find((paper) => typeof paper?.subject_id === 'object')?.subject_id
-    const years = papers.map((paper) => paper.year)
+    await dbConnect()
+
+    const subject = await Subject.findById(id).lean()
+    const semester = await Semester.findOne({ subject_ids: id }).lean()
+    const papers = await Paper.find({ subject_id: id }).lean()
+
+    let questionCount = 0
+    let solutionCount = 0
+    let years: number[] = []
+
+    if (papers.length > 0) {
+      years = papers.map((p) => p.year)
+      
+      const paperIds = papers.map((p) => p._id)
+      const questions = await Question.find({ paper_id: { $in: paperIds } }).lean()
+      
+      questionCount = questions.length
+      solutionCount = questions.filter((q) => q.solution_id).length
+    }
 
     return {
-      code: typeof subject === 'object' ? (subject.admin_name ?? id) : id,
-      name: typeof subject === 'object' ? (subject.display_name ?? 'Subject') : 'Subject',
-      semester: 0,
+      code: subject?.admin_name ?? id,
+      name: subject?.display_name ?? 'Subject',
+      semester: semester?.semester_number ?? 0,
       totalPapers: papers.length,
       totalQuestions: questionCount,
       totalSolutions: solutionCount,
       years: years.length > 0 ? `${Math.min(...years)}–${Math.max(...years)}` : '—',
     }
   } catch (error: any) {
+    console.error("Failed to fetch metadata:", error)
     return {
       code: id,
       name: 'Subject',

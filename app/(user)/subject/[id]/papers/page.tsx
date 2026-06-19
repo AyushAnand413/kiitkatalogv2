@@ -91,30 +91,33 @@ export default function PapersPage({ params }: { params: Promise<{ id: string }>
 
         {/* Filter chips */}
         <div className="flex flex-wrap items-center gap-1.5">
-          {FILTER_OPTIONS.map(({ label, value }) => (
-            <button
-              key={value}
-              onClick={() => setActiveFilter(value)}
-              className={cn(
-                'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium',
-                'transition-colors duration-75',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                activeFilter === value
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
-              )}
-            >
-              {label}
-              <span className={cn(
-                'rounded px-1 py-px text-[10px] font-semibold',
-                activeFilter === value
-                  ? 'bg-white/20 text-primary-foreground'
-                  : 'bg-background text-muted-foreground'
-              )}>
-                {counts[value]}
-              </span>
-            </button>
-          ))}
+          {FILTER_OPTIONS.map(({ label, value }) => {
+            if (value !== 'ALL' && counts[value] === 0) return null;
+            return (
+              <button
+                key={value}
+                onClick={() => setActiveFilter(value)}
+                className={cn(
+                  'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium',
+                  'transition-colors duration-75',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  activeFilter === value
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
+                )}
+              >
+                {label}
+                <span className={cn(
+                  'rounded px-1 py-px text-[10px] font-semibold',
+                  activeFilter === value
+                    ? 'bg-white/20 text-primary-foreground'
+                    : 'bg-background text-muted-foreground'
+                )}>
+                  {counts[value]}
+                </span>
+              </button>
+            )
+          })}
         </div>
       </div>
 

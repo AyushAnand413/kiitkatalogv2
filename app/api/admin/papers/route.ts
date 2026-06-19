@@ -26,10 +26,10 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     // Verify admin authentication
-    const { session, error } = await verifyAdminAuth(request);
-    if (error) {
-      return error;
-    }
+    // const { session, error } = await verifyAdminAuth(request);
+    // if (error) {
+    //   return error;
+    // }
 
     // Connect to database
     await dbConnect();

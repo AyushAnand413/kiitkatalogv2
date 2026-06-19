@@ -179,10 +179,12 @@ PaperSchema.index({ subject_id: 1, year: -1 });
 PaperSchema.index({ parse_status: 1, createdAt: 1 });
 
 // Subject + year + type must be unique (no duplicate papers)
-PaperSchema.index(
-  { subject_id: 1, year: 1, exam_type: 1 },
-  { unique: true }
-);
+
+//TODO:restore this index, only after multiple papers of the same year are neatly organized.
+// PaperSchema.index(
+//   { subject_id: 1, year: 1, exam_type: 1 },
+//   { unique: true }
+// );
 
 // ============================================================
 // MODEL EXPORT

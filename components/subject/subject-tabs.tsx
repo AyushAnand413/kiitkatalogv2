@@ -17,11 +17,16 @@ interface ITab {
 function buildTabs(id: string): ITab[] {
   return [
     { label: 'Papers',    href: `/subject/${id}/papers`     },
-    { label: 'PYQs',      href: `/subject/${id}`              },
-    { label: 'Notes',     href: `/subject/${id}/notes`      },
-    { label: 'Chat',      href: `/subject/${id}/chat`       },
-    { label: 'Practice',  href: `/subject/${id}/practice`   },
-    { label: 'Analytics', href: `/subject/${id}/analytics`  },
+    // TODO: Enable this page when all the backend funcionality and Data is ready
+    // { label: 'PYQs',      href: `/subject/${id}`              },
+    // TODO: Enable this page when all the backend funcionality and Data is ready
+    // { label: 'Notes',     href: `/subject/${id}/notes`      },
+    // TODO: Enable this page when all the backend funcionality and Data is ready
+    // { label: 'Chat',      href: `/subject/${id}/chat`       },
+    // TODO: Enable this page when all the backend funcionality and Data is ready
+    // { label: 'Practice',  href: `/subject/${id}/practice`   },
+    // TODO: Enable this page when all the backend funcionality and Data is ready
+    // { label: 'Analytics', href: `/subject/${id}/analytics`  },
   ]
 }
 

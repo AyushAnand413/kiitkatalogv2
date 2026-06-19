@@ -170,12 +170,14 @@ function toNote(note: ApiNote): INote {
 
 export async function fetchSemesters(): Promise<ISemesterDoc[]> {
   const semesters = await getData<ApiSemester[]>('/api/semesters')
+  console.log(semesters)
   return semesters.map(toSemester)
 }
 
 export async function fetchSubjectsForSemester(semesterId: string): Promise<ISubjectCard[]> {
   const subjects = await getData<ApiSubject[]>(`/api/semesters/${semesterId}/subjects`)
 
+    console.log(subjects)
   return Promise.all(
     subjects.map(async (subject) => {
       const papers = await fetchPapers(subject._id)
