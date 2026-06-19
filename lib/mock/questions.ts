@@ -1,26 +1,7 @@
 // ── Question & solution mock data ─────────────────────────────────────────────
 // Placeholder until GET /api/subjects/:id/papers and POST /api/chat are wired.
 
-import type { ExamType } from './subjects'
-
-export interface IQuestion {
-  id: string
-  number: number
-  body: string
-  topics: string[]
-  marks: number
-  year: number
-  examType: ExamType
-  upvotes: number
-  hasSolution: boolean
-}
-
-export interface ISolution {
-  questionId: string
-  markdown: string
-  source: 'AI' | 'MANUAL'
-  verified: boolean
-}
+import type { IQuestion, ISolution } from '@/lib/types/questions'
 
 // ── Questions keyed by subject id ─────────────────────────────────────────────
 

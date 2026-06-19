@@ -2,28 +2,7 @@
 // Simulates the RAG chatbot response until POST /api/chat is wired to MongoDB
 // vector search + Gemini Flash streaming.
 
-import type { ExamType } from './subjects'
-
-export interface IChatMessage {
-  id: string
-  role: 'user' | 'assistant'
-  content: string
-  timestamp: Date
-  sources?: ICitedSource[]
-  isStreaming?: boolean
-}
-
-export interface ICitedSource {
-  questionId: string
-  body: string
-  year: number
-  examType: ExamType
-}
-
-export interface ISuggestedQuestion {
-  id: string
-  text: string
-}
+import type { IChatMessage, ICitedSource, ISuggestedQuestion } from '@/lib/types/chat'
 
 // ── Suggested starter questions keyed by subject id ───────────────────────────
 

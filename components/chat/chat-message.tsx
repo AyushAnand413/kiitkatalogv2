@@ -3,7 +3,7 @@ import remarkGfm from 'remark-gfm'
 import { Sparkles } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ExamBadge } from '@/components/shared/exam-badge'
-import type { IChatMessage } from '@/lib/mock/chat'
+import type { IChatMessage } from '@/lib/types/chat'
 
 // ── ChatMessage ───────────────────────────────────────────────────────────────
 // Renders a single message bubble in the chat conversation.

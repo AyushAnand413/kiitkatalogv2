@@ -4,8 +4,8 @@ import { use, useEffect, useState } from 'react'
 import { FileText } from 'lucide-react'
 import { PaperCard } from '@/components/subject/paper-card'
 import { cn } from '@/lib/utils'
-import type { ExamType } from '@/lib/mock/subjects'
-import type { IPaperRecord } from '@/lib/mock/papers'
+import type { ExamType } from '@/lib/types/subjects'
+import type { IPaperRecord } from '@/lib/types/papers'
 import { fetchPapers } from '@/lib/api-client'
 
 // ── PapersPage ────────────────────────────────────────────────────────────────

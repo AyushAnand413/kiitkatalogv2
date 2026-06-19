@@ -5,7 +5,7 @@ import { FileText, BookOpen, Users, CheckCircle, Clock, XCircle, Sparkles } from
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import PaperUploadForm from '../../components/PaperUploadForm'
-import type { IContribution, ContributionStatus, PipelineStatus, IPipelineItem, IAdminStat,  } from '@/lib/mock/admin'
+import type { IContribution, ContributionStatus, PipelineStatus, IPipelineItem, IAdminStat,  } from '@/lib/types/admin'
 
 // ── Sub-components ───────────────────────────────────────────────────────────
 

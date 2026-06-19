@@ -3,8 +3,8 @@
 import { use, useEffect, useState } from 'react'
 import { FileText } from 'lucide-react'
 import { PaperViewer } from '@/components/subject/paper-viewer'
-import type { IPaperRecord } from '@/lib/mock/papers'
-import type { IQuestion, ISolution } from '@/lib/mock/questions'
+import type { IPaperRecord } from '@/lib/types/papers'
+import type { IQuestion, ISolution } from '@/lib/types/questions'
 import { fetchPaper } from '@/lib/api-client'
 
 // ── PaperViewerPage ───────────────────────────────────────────────────────────

@@ -10,8 +10,8 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ExamBadge } from '@/components/shared/exam-badge'
-import type { IPaperRecord } from '@/lib/mock/papers'
-import type { IQuestion, ISolution } from '@/lib/mock/questions'
+import type { IPaperRecord } from '@/lib/types/papers'
+import type { IQuestion, ISolution } from '@/lib/types/questions'
 
 // ── PaperViewer ───────────────────────────────────────────────────────────────
 // 3-panel layout for reading a question paper:

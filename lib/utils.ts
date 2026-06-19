@@ -5,23 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export type ExamType =
-  | 'midsem'
-  | 'makeup-midsem'
-  | 'endsem'
-  | 'supplementary'
-  | 'quiz'
-  | 'other'
-
-export const EXAM_TYPE_LABELS: Record<ExamType, string> = {
-  midsem:            'midsem',
-  'makeup-midsem':   'makeup',
-  endsem:            'endsem',
-  supplementary:     'SUPPLE',
-  quiz:              'QUIZ',
-  other:             'other',
-}
-
-export const EXAM_TYPES: ExamType[] = [
-  'midsem', 'makeup-midsem', 'endsem', 'supplementary', 'quiz', 'other'
-]
+// Re-export from canonical type location so that files importing from
+// '@/lib/utils' continue to work without changes.
+export type { ExamType } from '@/lib/types/subjects'
+export { EXAM_TYPE_LABELS, EXAM_TYPES } from '@/lib/types/subjects'

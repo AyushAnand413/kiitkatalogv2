@@ -44,3 +44,7 @@ next-env.d.ts
 allPYQs
 skipped-pyq-uploads
 failed-db-entries.json
+
+#ides
+.vscode
+.kiro

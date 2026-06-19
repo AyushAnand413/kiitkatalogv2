@@ -2,23 +2,7 @@
 // Placeholder until GET /api/subjects/:id/materials is wired to MongoDB.
 // Sorted by upvote_count descending — matches the real API contract.
 
-export type NoteFileType = 'PDF' | 'PPT' | 'HANDWRITTEN'
-
-export interface INote {
-  id: string
-  title: string
-  description: string
-  fileType: NoteFileType
-  fileUrl: string           // Cloudflare R2 public URL (mock)
-  subjectId: string
-  uploader: string
-  uploaderEmail: string
-  uploadedAt: string
-  upvotes: number
-  isChapterWise: boolean
-  unit?: number
-  tags: string[]
-}
+import type { INote, NoteFileType } from '@/lib/types/notes'
 
 // ── Notes keyed by subject id ─────────────────────────────────────────────────
 

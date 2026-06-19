@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Download, ArrowRight, Clock, CheckCircle2, AlertCircle, Loader2, FileText } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ExamBadge } from '@/components/shared/exam-badge'
-import type { IPaperRecord, ParseStatus } from '@/lib/mock/papers'
+import type { IPaperRecord, ParseStatus } from '@/lib/types/papers'
 
 // ── PaperCard ─────────────────────────────────────────────────────────────────
 // Displays one uploaded question paper with its parse status, question count,

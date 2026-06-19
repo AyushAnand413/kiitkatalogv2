@@ -3,23 +3,7 @@
 // Each record represents one uploaded question paper PDF in Cloudflare R2.
 // parse_status reflects the AI extraction pipeline state.
 
-import type { ExamType } from './subjects'
-
-export type ParseStatus = 'pending' | 'processing' | 'done' | 'failed' | 'needs_review'
-
-export interface IPaperRecord {
-  id:            string
-  subjectId:     string
-  year:          number
-  examType:      ExamType
-  fileName:      string
-  fileUrl:       string       // Cloudflare R2 public URL (mock: '#')
-  fileSizeMb:    number
-  questionCount: number       // 0 if not yet parsed
-  parseStatus:   ParseStatus
-  uploadedAt:    string
-//   r2StorageKey: string
-}
+import type { IPaperRecord, ParseStatus } from '@/lib/types/papers'
 
 // ── Papers keyed by subject id ────────────────────────────────────────────────
 

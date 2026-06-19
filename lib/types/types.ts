@@ -1,85 +1,9 @@
-export type ParseStatus = 'pending' | 'processing' | 'done' | 'failed' | 'needs_review'
-export interface IPaperRecord {
-  id:            string
-  subjectId:     string
-  year:          number
-  examType:      ExamType
-  fileName:      string
-  fileUrl:       string       // Cloudflare R2 public URL (mock: '#')
-  fileSizeMb:    number
-  questionCount: number       // 0 if not yet parsed
-  parseStatus:   ParseStatus 
-  uploadedAt:    string
-  r2StorageKey : string | undefined
-}
+// ── API response and database document types ──────────────────────────────────
+// These are the raw shapes returned by the Next.js API routes / MongoDB queries.
+// Domain UI types (INote, IQuestion, etc.) live in their own files under lib/types/.
 
-export type NoteFileType = 'PDF' | 'PPT' | 'HANDWRITTEN'
-
-export interface INote {
-  id: string
-  title: string
-  description: string
-  fileType: NoteFileType
-  fileUrl: string           // Cloudflare R2 public URL (mock)
-  subjectId: string
-  uploader: string
-  uploaderEmail: string
-  uploadedAt: string
-  upvotes: number
-  isChapterWise: boolean
-  unit?: number
-  tags: string[]
-}
-
-export interface IQuestion {
-  id: string
-  number: number
-  body: string
-  topics: string[]
-  marks: number
-  year: number
-  examType: ExamType
-  upvotes: number
-  hasSolution: boolean
-}
-
-export interface ISolution {
-  questionId: string
-  markdown: string
-  source: 'AI' | 'MANUAL'
-  verified: boolean
-}
-
-
-export interface ISemesterDoc {
-  _id:             string    // mock ObjectId (production: real MongoDB ObjectId)
-  semester_number: number    // 1–10, what students call '4th sem'
-  branch:          string    // 'CSE', 'IT', 'ECE', 'MECH' … always uppercase
-  school:          string    // 'SCSE', 'ENTC', 'MECH', 'CIVIL', 'EE' … always uppercase
-  is_active:       boolean   // soft delete — inactive semesters are never shown
-
-  // ── UI helper fields — computed server-side in production ─────────────────
-  // (derived from subject_ids[].length and Paper aggregate in real API response)
-  label:        string   // e.g. 'S4' — derived from semester_number for display
-  subjectCount: number   // subject_ids[].length
-  paperCount:   number   // aggregated from Paper collection
-}
-
-
-export type ExamType = 'midsem' | 'makeup-midsem' | 'endsem' | 'supplementary' | 'quiz' | 'other'
-
-export const EXAM_TYPES: ExamType[] = ['midsem', 'makeup-midsem', 'endsem', 'supplementary', 'quiz', 'other']
-
-export interface ISubjectCard {
-  id: string
-  code: string
-  name: string
-  papers: number
-  years: string
-  examTypes: ExamType[]
-  trending?: boolean
-}
-
+import type { ExamType } from './subjects'
+import type { ParseStatus } from './papers'
 
 export interface ApiResponse<T> {
   success: boolean
