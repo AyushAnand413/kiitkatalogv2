@@ -27,8 +27,8 @@ interface PaperViewerProps {
 }
 
 export function PaperViewer({ paper, subjectId, questions, solutions }: PaperViewerProps) {
-  const [leftOpen,    setLeftOpen]    = useState(true)
-  const [rightOpen,   setRightOpen]   = useState(true)
+  const [leftOpen,    setLeftOpen]    = useState(false)
+  const [rightOpen,   setRightOpen]   = useState(false)
   const [expandedQId, setExpandedQId] = useState<string | null>(null)
 
   // ── Analytics derived from this paper's questions ─────────────────────────
@@ -85,6 +85,8 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
 
         {/* Right side: panel toggles + download */}
         <div className="flex shrink-0 items-center gap-1.5">
+          {/* TODO : Enable this when required backend funcionality and database is ready */}
+          {/*
           <button onClick={() => setLeftOpen((v) => !v)} className={panelToggleClass(leftOpen)}>
             <BookOpen className="size-3" />
             Questions
@@ -93,6 +95,7 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
             <BarChart2 className="size-3" />
             Analytics
           </button>
+          */}
           <div className="mx-1 h-4 w-px bg-border" />
           <a
             href={paper.fileUrl}
@@ -115,7 +118,8 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
       <div className="flex min-h-0 flex-1 overflow-hidden">
 
         {/* ── Left panel: Questions + Solutions ─────────────────────────── */}
-        {leftOpen && (
+        {/* TODO : Enable this when required backend funcionality and database is ready */}
+        {false && leftOpen && (
           <div className="flex w-72 shrink-0 flex-col overflow-hidden border-r border-border">
             <div className="shrink-0 border-b border-border bg-muted/40 px-4 py-2.5">
               <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
@@ -266,7 +270,8 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
         </div>
 
         {/* ── Right panel: Chapter-wise analytics ───────────────────────── */}
-        {rightOpen && (
+        {/* TODO : Enable this when required backend funcionality and database is ready */}
+        {false && rightOpen && (
           <div className="flex w-64 shrink-0 flex-col overflow-hidden border-l border-border">
             <div className="shrink-0 border-b border-border bg-muted/40 px-4 py-2.5">
               <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
