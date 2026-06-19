@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils'
-import { type ExamType, EXAM_TYPE_LABELS } from '@/lib/mock/subjects'
+import { EXAM_TYPES, EXAM_TYPE_LABELS, type ExamType } from '@/lib/utils'
 
 // ── ExamBadge ─────────────────────────────────────────────────────────────────
 // Shared badge used in dashboard subject cards, PYQ table rows, and the

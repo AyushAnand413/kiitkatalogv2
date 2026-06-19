@@ -1,18 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { FileText, BookOpen, Users, CheckCircle, Clock, XCircle, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import PaperUploadForm from '../../components/PaperUploadForm'
-import {
-  MOCK_ADMIN_STATS,
-  MOCK_CONTRIBUTIONS,
-  MOCK_PIPELINE,
-  type IContribution,
-  type ContributionStatus,
-  type PipelineStatus,
-} from '@/lib/mock/admin'
+import type { IContribution, ContributionStatus, PipelineStatus, IPipelineItem, IAdminStat,  } from '@/lib/mock/admin'
 
 // ── Sub-components ───────────────────────────────────────────────────────────
 
@@ -163,8 +156,21 @@ function PipelineBadge({ status }: { status: PipelineStatus }) {
 type FilterTab = 'ALL' | ContributionStatus
 
 export default function AdminDashboardPage() {
-  const [contributions, setContributions] = useState(MOCK_CONTRIBUTIONS)
-  const [activeTab,     setActiveTab]     = useState<FilterTab>('pending')
+  const [contributions, setContributions] = useState<IContribution[]>([])
+  const [pipeline, setPipeline]           = useState<IPipelineItem[]>([])
+  const [stats, setStats]                 = useState<IAdminStat[]>([])
+  const [activeTab, setActiveTab]         = useState<FilterTab>('pending')
+
+  useEffect(() => {
+    fetch('/api/admin/stats')
+      .then(r => r.json()).then(j => { if (j.success) setStats(j.data) })
+
+    fetch('/api/admin/contributions')
+      .then(r => r.json()).then(j => { if (j.success) setContributions(j.data) })
+
+    fetch('/api/admin/papers')
+      .then(r => r.json()).then(j => { if (j.success) setPipeline(j.data) })
+  }, [])
 
   const handleApprove = (id: string) =>
     setContributions((prev) => prev.map((c) => c._id === id ? { ...c, status: 'approved' as const } : c))
@@ -188,7 +194,7 @@ export default function AdminDashboardPage() {
 
         {/* ── Stats grid ──────────────────────────────────────────────── */}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {MOCK_ADMIN_STATS.map((s, i) => <StatCard key={s.label} {...s} index={i} />)}
+          {stats.map((s, i) => <StatCard key={s.label} {...s} index={i} />)}
         </div>
 
         {/* ── Upload paper (wired to R2) ───────────────────────────────── */}
@@ -266,7 +272,7 @@ export default function AdminDashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {MOCK_PIPELINE.map((item) => (
+                {pipeline.map((item) => (
                   <tr key={item.paperId} className="transition-colors duration-75 hover:bg-muted/20">
                     <td className="px-4 py-3 font-mono text-xs text-foreground">{item.fileName}</td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">{item.subject}</td>

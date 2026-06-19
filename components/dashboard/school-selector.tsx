@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { ISchoolMeta } from '@/lib/mock/schools'
+import type { ISchoolMeta } from '@/lib/schools'
 
 // ── SchoolSelector ────────────────────────────────────────────────────────────
 // Screen 1 of the dashboard flow — pick a school.
