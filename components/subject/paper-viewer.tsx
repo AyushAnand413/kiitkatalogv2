@@ -4,6 +4,12 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { Document, Page, pdfjs } from 'react-pdf'
+import 'react-pdf/dist/Page/AnnotationLayer.css'
+import 'react-pdf/dist/Page/TextLayer.css'
+
+pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+
 import {
   Download, ArrowLeft, FileText, BarChart2, BookOpen,
   ChevronDown, ChevronRight,
@@ -32,6 +38,32 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
   const [expandedQId, setExpandedQId] = useState<string | null>(null)
 
   const [pdfUrl, setPdfUrl] = useState<string>('#'); // Defaults to the placeholder
+  const [numPages, setNumPages] = useState<number>();
+  const [scale, setScale] = useState<number>(1.0);
+  const [pdfDocument, setPdfDocument] = useState<any>(null);
+
+  function onDocumentLoadSuccess(pdf: any) {
+    setNumPages(pdf.numPages);
+    setPdfDocument(pdf);
+  }
+
+  const handleDownload = async () => {
+    if (!pdfDocument) return;
+    try {
+      const data = await pdfDocument.getData();
+      const blob = new Blob([data], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = paper.displayName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Download failed:', err);
+    }
+  };
 
   useEffect(() => {
     async function fetchPresignedUrl() {
@@ -77,13 +109,14 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
 
   console.log(paper);
   return (
-    <div className="flex flex-1 flex-col overflow-hidden">
+    <div className="flex flex-1 flex-col">
 
       {/* ── Toolbar ─────────────────────────────────────────────────────── */}
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-4 py-2 sm:px-6">
+      <div className="sticky top-14 z-30 shrink-0 border-b border-border bg-background shadow-sm">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:px-8">
 
-        {/* Left side: back + paper info */}
-        <div className="flex min-w-0 items-center gap-2.5">
+          {/* Left side: back + paper info */}
+          <div className="flex min-w-0 items-center gap-2.5">
           <Link
             href={`/subject/${subjectId}/papers`}
             className={cn(
@@ -107,32 +140,43 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
 
         {/* Right side: panel toggles + download */}
         <div className="flex shrink-0 items-center gap-1.5">
-          {/* TODO : Enable this when required backend funcionality and database is ready */}
-          {/*
-          <button onClick={() => setLeftOpen((v) => !v)} className={panelToggleClass(leftOpen)}>
-            <BookOpen className="size-3" />
-            Questions
-          </button>
-          <button onClick={() => setRightOpen((v) => !v)} className={panelToggleClass(rightOpen)}>
-            <BarChart2 className="size-3" />
-            Analytics
-          </button>
-          */}
+          {/* Zoom controls */}
+          <div className="mr-2 flex items-center gap-1 rounded-md bg-muted p-0.5">
+            <button
+              onClick={() => setScale((s) => Math.max(0.5, s - 0.25))}
+              className="flex size-8 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              title="Zoom Out"
+            >
+              <span className="font-mono text-lg leading-none">-</span>
+            </button>
+            <span className="min-w-8 text-center font-mono text-xs font-medium text-muted-foreground">
+              {Math.round(scale * 100)}%
+            </span>
+            <button
+              onClick={() => setScale((s) => Math.min(3, s + 0.25))}
+              className="flex size-8 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              title="Zoom In"
+            >
+              <span className="font-mono text-lg leading-none">+</span>
+            </button>
+          </div>
+          
           <div className="mx-1 h-4 w-px bg-border" />
-          <a
-            href={pdfUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            onClick={handleDownload}
+            disabled={!pdfDocument}
             className={cn(
               'flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5',
               'text-xs font-medium text-primary-foreground',
               'transition-colors duration-75 hover:bg-[oklch(0.422_0.11_143)]',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+              !pdfDocument && 'opacity-50 cursor-not-allowed'
             )}
           >
             <Download className="size-3" />
             Download
-          </a>
+          </button>
+        </div>
         </div>
       </div>
 
@@ -267,27 +311,45 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
                   Download the original file to view the paper.
                 </p>
               </div>
-              <a
-                href={pdfUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                disabled
                 className={cn(
                   'flex items-center gap-1.5 rounded-md bg-primary px-4 py-2',
-                  'text-xs font-medium text-primary-foreground',
-                  'transition-colors duration-75 hover:bg-[oklch(0.422_0.11_143)]',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+                  'text-xs font-medium text-primary-foreground opacity-50 cursor-not-allowed'
                 )}
               >
                 <Download className="size-3.5" />
                 Download PDF
-              </a>
+              </button>
             </div>
           ) : (
-            <iframe
-              src={pdfUrl}
-              className="flex-1 w-full border-none"
-              title={paper.displayName}
-            />
+            <div className="flex-1 overflow-y-auto p-4 flex flex-col items-center">
+              <Document
+                file={pdfUrl}
+                onLoadSuccess={onDocumentLoadSuccess}
+                loading={
+                  <div className="flex items-center justify-center p-12">
+                    <span className="text-sm text-muted-foreground">Loading PDF...</span>
+                  </div>
+                }
+                error={
+                  <div className="flex items-center justify-center p-12">
+                    <span className="text-sm text-destructive">Failed to load PDF</span>
+                  </div>
+                }
+              >
+                {Array.from(new Array(numPages || 0), (el, index) => (
+                  <div key={`page_${index + 1}`} className="mb-4 bg-white shadow-md ring-1 ring-border/50">
+                    <Page 
+                      pageNumber={index + 1} 
+                      scale={scale} 
+                      renderTextLayer={true}
+                      renderAnnotationLayer={false}
+                    />
+                  </div>
+                ))}
+              </Document>
+            </div>
           )}
         </div>
 
