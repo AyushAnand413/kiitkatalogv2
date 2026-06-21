@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -30,6 +30,28 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
   const [leftOpen,    setLeftOpen]    = useState(false)
   const [rightOpen,   setRightOpen]   = useState(false)
   const [expandedQId, setExpandedQId] = useState<string | null>(null)
+
+  const [pdfUrl, setPdfUrl] = useState<string>('#'); // Defaults to the placeholder
+
+  useEffect(() => {
+    async function fetchPresignedUrl() {
+      // Assuming r2StorageKey exists on the paper object. 
+      // (Make sure to add it to your IPaperRecord type if you haven't yet!)
+      if (!paper.r2StorageKey) return; 
+
+      try {
+        const response = await fetch(`/api/r2-read-url?r2StorageKey=${encodeURIComponent(paper.r2StorageKey)}`);
+        if (!response.ok) throw new Error('Failed to fetch presigned URL');
+        
+        const url = await response.json();
+        setPdfUrl(url);
+      } catch (error) {
+        console.error('Error fetching R2 URL:', error);
+      }
+    }
+
+    fetchPresignedUrl();
+  }, [paper.r2StorageKey]);
 
   // ── Analytics derived from this paper's questions ─────────────────────────
   const topicCounts: Record<string, number> = {}
@@ -99,7 +121,7 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
           */}
           <div className="mx-1 h-4 w-px bg-border" />
           <a
-            href={paper.fileUrl}
+            href={pdfUrl}
             target="_blank"
             rel="noopener noreferrer"
             className={cn(
@@ -233,7 +255,7 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
 
         {/* ── Centre panel: PDF viewer ───────────────────────────────────── */}
         <div className="flex min-w-0 flex-1 flex-col bg-muted/20">
-          {paper.fileUrl === '#' ? (
+          {pdfUrl === '#' ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
               <div className="flex size-16 items-center justify-center rounded-lg border border-border bg-background">
                 <FileText className="size-8 text-muted-foreground/40" />
@@ -247,7 +269,7 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
                 </p>
               </div>
               <a
-                href={paper.fileUrl}
+                href={pdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={cn(
@@ -263,7 +285,7 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
             </div>
           ) : (
             <iframe
-              src={paper.fileUrl}
+              src={pdfUrl}
               className="flex-1 w-full border-none"
               title={paper.fileName}
             />
