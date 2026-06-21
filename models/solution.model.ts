@@ -128,8 +128,8 @@ const SolutionSchema = new Schema<ISolution>(
 // INDEXES
 // ============================================================
 
-// Fast lookup by question
-SolutionSchema.index({ question_id: 1 });
+// Note: question_id already has a unique index via `unique: true` on the field.
+// No redundant index needed here.
 
 // Admin: all unverified solutions for a subject
 SolutionSchema.index({ subject_id: 1, is_verified: 1 });

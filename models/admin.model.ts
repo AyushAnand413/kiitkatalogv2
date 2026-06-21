@@ -100,7 +100,8 @@ const AdminSchema = new Schema<IAdmin>(
 // INDEXES
 // ============================================================
 
-AdminSchema.index({ email: 1 });
+// Note: email already has a unique index via `unique: true` on the field.
+// No redundant index needed here.
 
 AdminSchema.index({
   role: 1,
