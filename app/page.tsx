@@ -208,15 +208,14 @@ export default function HomePage() {
 
               {/* Headline — display-xxl: 48px / 700 / -0.02em */}
               <h1 className="mb-5 text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-[48px] lg:leading-[1.15] lg:tracking-[-0.02em]">
-                Every KIIT PYQ.<br />
-                <span className="text-primary">Solved, searchable,</span><br />
+                Previous Year Questions,<br />
+                <span className="text-primary">For You, For Free,</span><br />
                 and practice-ready.
               </h1>
 
               {/* Sub — body-lg: 16px / 400 */}
               <p className="mb-10 text-base leading-relaxed text-muted-foreground sm:text-lg">
-                One platform for PYQs, AI solutions, community notes, subject chat,
-                and exam practice — built for KIIT students.
+            Stop searching across random drives and groups. Everything you need before exams — in one place.
               </p>
 
               {/* CTAs */}
@@ -237,7 +236,7 @@ export default function HomePage() {
               </div>
 
               {/* Stats row — inline, no dark band */}
-              <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+              {/* <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
                 {STATS.map((stat, i) => (
                   <span key={stat.label} className="flex items-center gap-1.5 text-sm">
                     <span className="font-semibold text-foreground">{stat.value}</span>
@@ -247,7 +246,7 @@ export default function HomePage() {
                     )}
                   </span>
                 ))}
-              </div>
+              </div> */}
             </div>
           </div>
         </section>
@@ -255,7 +254,7 @@ export default function HomePage() {
         {/* ── 2. FEATURES ──────────────────────────────────────────────────
              White. "Everything inside each subject."
              4 tool cards — clean, no badges, no "Try it" buttons.   ── */}
-        <section className="border-b border-border bg-background">
+        {/* <section className="border-b border-border bg-background">
           <div className="mx-auto max-w-7xl px-4 py-14 sm:px-8 sm:py-20">
             <div className="mb-10">
               <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
@@ -274,12 +273,12 @@ export default function HomePage() {
               ))}
             </div>
           </div>
-        </section>
+        </section> */}
 
         {/* ── 3. SUBJECT SHOWCASE ──────────────────────────────────────────
              Zinc-950 dark band — polarity flip.
              High-contrast subject cards on dark chrome.              ── */}
-        <section className="border-y border-zinc-800 bg-zinc-950">
+        {/* <section className="border-y border-zinc-800 bg-zinc-950">
           <div className="mx-auto max-w-7xl px-4 py-14 sm:px-8 sm:py-20">
             <div className="mb-10 flex items-end justify-between">
               <div>
@@ -314,12 +313,12 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
-        </section>
+        </section> */}
 
         {/* ── 4. WHY ───────────────────────────────────────────────────────
              White. Borderless benefit grid — no card chrome.
              Linear/Vercel style: icon + title + one sentence.        ── */}
-        <section className="border-b border-border bg-background">
+        {/* <section className="border-b border-border bg-background">
           <div className="mx-auto max-w-7xl px-4 py-14 sm:px-8 sm:py-20">
             <div className="mb-12">
               <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
@@ -334,14 +333,14 @@ export default function HomePage() {
               </p>
             </div>
 
-            {/* Borderless grid — 3 cols desktop, 2 tablet, 1 mobile */}
+           
             <div className="grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {BENEFITS.map((b) => (
                 <BenefitItem key={b.title} {...b} />
               ))}
             </div>
           </div>
-        </section>
+        </section> */}
 
         {/* ── 5. COMING SOON ───────────────────────────────────────────────
              Green-tinted band. Lightweight — just a list.            ── */}
@@ -381,7 +380,7 @@ export default function HomePage() {
         {/* ── 6. FINAL CTA ─────────────────────────────────────────────────
              Zinc-950 polarity flip.
              Outcome-focused headline, two CTAs.                      ── */}
-        <section className="bg-zinc-950">
+        {/* <section className="bg-zinc-950">
           <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
             <div className="mx-auto max-w-xl text-center">
               <h2 className="mb-3 text-2xl font-bold tracking-tight text-zinc-50 sm:text-3xl sm:tracking-[-0.02em]">
@@ -407,7 +406,7 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-        </section>
+        </section> */}
 
       </main>
 
