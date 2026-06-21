@@ -56,11 +56,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Determine the number for the new paper
+    const existingCount = await Paper.countDocuments({
+      subject_id: subjectId,
+      year,
+      exam_type: paperType,
+    });
+    const number = existingCount + 1;
+
+    // Generate Display Name: "Year Type Number Name.pdf"
+    const formattedType = paperType.charAt(0).toUpperCase() + paperType.slice(1);
+    const display_name = `${year} ${formattedType} ${number} ${subject.display_name}.pdf`;
+
     // Create new paper record with only the storage key
     const paper = new Paper({
       subject_id: subjectId,
       year,
       exam_type: paperType,
+      display_name,
       r2StorageKey,
       original_file_url: '',
       parse_status: 'pending',
@@ -83,6 +96,7 @@ export async function POST(request: NextRequest) {
           subjectId: paper.subject_id,
           year: paper.year,
           exam_type: paper.exam_type,
+          display_name: paper.display_name,
           r2StorageKey: paper.r2StorageKey,
           parse_status: paper.parse_status,
           createdAt: paper.createdAt,
