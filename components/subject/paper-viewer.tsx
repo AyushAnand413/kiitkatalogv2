@@ -103,7 +103,6 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
           <span className="truncate font-mono text-xs font-medium text-foreground">
             {paper.fileName}
           </span>
-          <span className="shrink-0 text-xs text-muted-foreground">{paper.fileSizeMb} MB</span>
         </div>
 
         {/* Right side: panel toggles + download */}
