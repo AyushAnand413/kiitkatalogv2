@@ -44,6 +44,7 @@ next-env.d.ts
 allPYQs
 skipped-pyq-uploads
 failed-db-entries.json
+cleaned-file-names
 
 #ides
 .vscode
