@@ -61,16 +61,13 @@ function toSemester(semester: ApiSemester): ISemesterDoc {
 }
 
 function toPaper(paper: ApiPaper): IPaperRecord {
-  const code = paper.subject_code_on_paper || "paper";
-  const fileName = `${code}_${paper.exam_type}_${paper.year}.pdf`;
-
   return {
     id: asId(paper._id),
     subjectId: asId(paper.subject_id),
     year: paper.year,
     examType: paper.exam_type,
     r2StorageKey: paper.r2StorageKey,
-    fileName,
+    displayName: paper.display_name,
     fileUrl: paper.original_file_url || "#",
     fileSizeMb: 0,
     questionCount: paper.question_ids?.length ?? 0,

@@ -101,7 +101,7 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
           <span className="font-mono text-xs text-muted-foreground">{paper.year}</span>
           <span className="text-muted-foreground/40">·</span>
           <span className="truncate font-mono text-xs font-medium text-foreground">
-            {paper.fileName}
+            {paper.displayName}
           </span>
         </div>
 
@@ -286,7 +286,7 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
             <iframe
               src={pdfUrl}
               className="flex-1 w-full border-none"
-              title={paper.fileName}
+              title={paper.displayName}
             />
           )}
         </div>

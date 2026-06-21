@@ -274,7 +274,7 @@ export default function AdminDashboardPage() {
               <tbody className="divide-y divide-border">
                 {pipeline.map((item) => (
                   <tr key={item.paperId} className="transition-colors duration-75 hover:bg-muted/20">
-                    <td className="px-4 py-3 font-mono text-xs text-foreground">{item.fileName}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-foreground">{item.displayName}</td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">{item.subject}</td>
                     <td className="px-4 py-3">
                       <span className="flex items-center gap-1 text-xs text-muted-foreground">

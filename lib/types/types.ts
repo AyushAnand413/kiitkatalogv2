@@ -32,6 +32,7 @@ export interface ApiPaper {
   subject_id: string | ApiSubject
   subject_name_on_paper?: string
   subject_code_on_paper?: string
+  display_name: string
   year: number
   exam_type: ExamType
   parse_status: ParseStatus

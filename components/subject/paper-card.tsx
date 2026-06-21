@@ -58,7 +58,7 @@ export function PaperCard({ paper, subjectId }: PaperCardProps) {
 
         {/* File name */}
         <p className="truncate font-mono text-xs font-medium text-foreground">
-          {paper.fileName}
+          {paper.displayName}
         </p>
 
         {/* Parse status + question count */}

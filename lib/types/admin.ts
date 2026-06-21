@@ -34,7 +34,7 @@ export interface IAdminStat {
 
 export interface IPipelineItem {
   paperId:     string
-  fileName:    string
+  displayName:    string
   subject:     string
   questions:   number
   processedAt: string

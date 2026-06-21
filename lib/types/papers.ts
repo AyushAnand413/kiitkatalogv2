@@ -11,7 +11,7 @@ export interface IPaperRecord {
   subjectId:     string
   year:          number
   examType:      ExamType
-  fileName:      string
+  displayName:   string
   fileUrl:       string       // Cloudflare R2 public URL (mock: '#')
   fileSizeMb:    number
   questionCount: number       // 0 if not yet parsed

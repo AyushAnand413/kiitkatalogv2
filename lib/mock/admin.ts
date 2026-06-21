@@ -119,8 +119,8 @@ export const MOCK_CONTRIBUTIONS: IContribution[] = [
 // ── Mock pipeline activity — replace with GET /api/admin/pipeline ─────────────
 
 export const MOCK_PIPELINE: IPipelineItem[] = [
-  { paperId: 'p_a1', fileName: 'CS21001_OOP_END_2024.pdf',  subject: 'OOP',             questions: 12, processedAt: 'Just now', status: 'COMPLETED'  },
-  { paperId: 'p_a2', fileName: 'CS21004_DBMS_MID_2024.pdf', subject: 'DBMS',            questions: 8,  processedAt: '1h ago',   status: 'COMPLETED'  },
-  { paperId: 'p_a3', fileName: 'CS10002_DS_END_2023.pdf',   subject: 'Data Structures', questions: 0,  processedAt: '3h ago',   status: 'PROCESSING' },
-  { paperId: 'p_a4', fileName: 'MA21001_NM_MID_2023.pdf',   subject: 'Num. Methods',    questions: 6,  processedAt: '6h ago',   status: 'COMPLETED'  },
+  { paperId: 'p_a1', displayName: 'CS21001_OOP_END_2024.pdf',  subject: 'OOP',             questions: 12, processedAt: 'Just now', status: 'COMPLETED'  },
+  { paperId: 'p_a2', displayName: 'CS21004_DBMS_MID_2024.pdf', subject: 'DBMS',            questions: 8,  processedAt: '1h ago',   status: 'COMPLETED'  },
+  { paperId: 'p_a3', displayName: 'CS10002_DS_END_2023.pdf',   subject: 'Data Structures', questions: 0,  processedAt: '3h ago',   status: 'PROCESSING' },
+  { paperId: 'p_a4', displayName: 'MA21001_NM_MID_2023.pdf',   subject: 'Num. Methods',    questions: 6,  processedAt: '6h ago',   status: 'COMPLETED'  },
 ]
