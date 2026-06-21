@@ -2,9 +2,14 @@
 
 import { use, useEffect, useState } from 'react'
 import { FileText } from 'lucide-react'
-import { PaperViewer } from '@/components/subject/paper-viewer'
-import type { IPaperRecord } from '@/lib/mock/papers'
-import type { IQuestion, ISolution } from '@/lib/mock/questions'
+import dynamic from 'next/dynamic'
+import type { IPaperRecord } from '@/lib/types/papers'
+
+const PaperViewer = dynamic(
+  () => import('@/components/subject/paper-viewer').then((mod) => mod.PaperViewer),
+  { ssr: false }
+)
+import type { IQuestion, ISolution } from '@/lib/types/questions'
 import { fetchPaper } from '@/lib/api-client'
 
 // ── PaperViewerPage ───────────────────────────────────────────────────────────

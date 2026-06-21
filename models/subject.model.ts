@@ -93,8 +93,8 @@ SubjectSchema.index({
   admin_name: 'text',
 });
 
-// Fast exact lookup by admin name (already unique, but explicit index for clarity)
-SubjectSchema.index({ admin_name: 1 });
+// Note: admin_name already has a unique index via `unique: true` on the field.
+// No redundant index needed here.
 
 // ============================================================
 // MODEL EXPORT

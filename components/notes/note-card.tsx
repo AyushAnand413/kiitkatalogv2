@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { ThumbsUp, Download, FileText, Presentation, PenLine } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { INote, NoteFileType } from '@/lib/mock/notes'
+import type { INote, NoteFileType } from '@/lib/types/notes'
 
 // ── NoteCard ──────────────────────────────────────────────────────────────────
 // Grid card for a single community note.

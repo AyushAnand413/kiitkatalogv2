@@ -2,29 +2,8 @@
 // Types and helper functions for the practice session state machine.
 // The actual questions come from lib/mock/questions.ts.
 
-import type { IQuestion } from './questions'
-
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-export type PracticeResult = 'correct' | 'review' | 'skipped'
-
-export interface IPracticeQuestion extends IQuestion {
-  result?: PracticeResult
-  timeSpent: number   // seconds spent on this question
-}
-
-export interface IPracticeConfig {
-  topics: string[]    // empty = all topics
-  timeLimit: number   // seconds per question, 0 = no limit
-  count: number       // max questions, 0 = all
-}
-
-export interface IPracticeSession {
-  questions:  IPracticeQuestion[]
-  currentIdx: number
-  startedAt:  Date
-  config:     IPracticeConfig
-}
+import type { IQuestion } from '@/lib/types/questions'
+import type { IPracticeConfig, IPracticeQuestion, IPracticeSession, PracticeResult } from '@/lib/types/practice'
 
 // ── Time limit presets ────────────────────────────────────────────────────────
 

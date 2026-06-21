@@ -30,6 +30,8 @@ export interface IPaper extends Document {
 
   subject_id: Types.ObjectId;
 
+  display_name: string;
+
   subject_name_on_paper: string;
 
   subject_code_on_paper: string;
@@ -86,6 +88,13 @@ const PaperSchema = new Schema<IPaper>(
       type: Types.ObjectId,
       ref: 'Subject',
       required: true,
+    },
+
+    // Calculated display name
+    display_name: {
+      type: String,
+      required: true,
+      trim: true,
     },
 
     // Exactly as printed on the paper — historical record
@@ -179,10 +188,12 @@ PaperSchema.index({ subject_id: 1, year: -1 });
 PaperSchema.index({ parse_status: 1, createdAt: 1 });
 
 // Subject + year + type must be unique (no duplicate papers)
-PaperSchema.index(
-  { subject_id: 1, year: 1, exam_type: 1 },
-  { unique: true }
-);
+
+//TODO:restore this index, only after multiple papers of the same year are neatly organized.
+// PaperSchema.index(
+//   { subject_id: 1, year: 1, exam_type: 1 },
+//   { unique: true }
+// );
 
 // ============================================================
 // MODEL EXPORT
@@ -199,6 +210,7 @@ export const Paper =
 {
   "_id": ObjectId("665a1b2c3d4e5f6a7b8c9d20"),
   "subject_id": ObjectId("665a1b2c3d4e5f6a7b8c9d10"),
+  "display_name": "2023 Endsem 1 Artificial Intelligence.pdf",
   "subject_name_on_paper": "Artificial Intelligence & Machine Learning",
   "subject_code_on_paper": "CS3H001",
   "year": 2023,

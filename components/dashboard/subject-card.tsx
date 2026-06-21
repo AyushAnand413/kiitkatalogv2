@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { FileText, TrendingUp, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ExamBadge } from '@/components/shared/exam-badge'
-import type { ISubjectCard } from '@/lib/mock/subjects'
+import type { ISubjectCard } from '@/lib/types/subjects'
 
 // ── SubjectCard ───────────────────────────────────────────────────────────────
 // Grid card for a single subject in the semester browser.
@@ -15,7 +15,7 @@ interface SubjectCardProps {
 export function SubjectCard({ subject }: SubjectCardProps) {
   return (
     <Link
-      href={`/subject/${subject.id}`}
+      href={`/subject/${subject.id}/papers`} 
       className={cn(
         'group relative flex flex-col gap-3 rounded-lg border border-border bg-card p-4',
         'transition-colors duration-75',

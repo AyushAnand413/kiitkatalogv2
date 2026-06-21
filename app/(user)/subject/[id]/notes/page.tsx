@@ -4,7 +4,7 @@ import { use, useEffect, useState } from 'react'
 import { PenLine, BookOpen } from 'lucide-react'
 import { NoteCard } from '@/components/notes/note-card'
 import { cn } from '@/lib/utils'
-import type { INote, NoteFileType } from '@/lib/mock/notes'
+import type { INote, NoteFileType } from '@/lib/types/notes'
 import { fetchNotes } from '@/lib/api-client'
 
 // ── NotesPage ─────────────────────────────────────────────────────────────────

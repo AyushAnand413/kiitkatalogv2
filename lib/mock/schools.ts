@@ -7,26 +7,7 @@
 // to human-readable display names, icons, and descriptions for the UI.
 
 import { Laptop, Cpu, Settings, Building2, Zap } from 'lucide-react'
-
-// ── ISchoolMeta — UI display info for a school ────────────────────────────────
-// Keys match Semester.school values exactly (uppercase strings).
-
-export interface ISchoolMeta {
-  school:       string   // matches Semester.school — 'SCSE', 'ENTC', …
-  displayName:  string   // full official name
-  shortName:    string   // same as school string, shown as the eyebrow label
-  description:  string   // shown on the school card
-  icon:         React.ComponentType<{ className?: string }>
-}
-
-// ── IBranchMeta — UI display info for a branch ───────────────────────────────
-// Keys match Semester.branch values exactly (uppercase strings).
-
-export interface IBranchMeta {
-  branch:      string   // matches Semester.branch — 'CSE', 'ECE', …
-  displayName: string   // full degree name
-  duration:    string   // '4 years', '5 years', …
-}
+import type { ISchoolMeta, IBranchMeta } from '@/lib/types/schools'
 
 // ── School display metadata ───────────────────────────────────────────────────
 

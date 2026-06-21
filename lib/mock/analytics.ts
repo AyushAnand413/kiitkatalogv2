@@ -3,41 +3,9 @@
 // Replace MOCK_QUESTIONS with real API data once the backend is wired —
 // this layer needs no changes.
 
-import type { IQuestion } from './questions'
-import type { ExamType } from './subjects'
-
-// ── Output types ──────────────────────────────────────────────────────────────
-
-export interface ITopicStat {
-  topic:     string
-  count:     number
-  years:     number[]                      // unique years this topic appeared
-  examTypes: Partial<Record<ExamType, number>>
-}
-
-export interface IYearStat {
-  year:      number
-  total:     number
-  mid:       number
-  end:       number
-  supple:    number
-}
-
-export interface IMarksStat {
-  marks: number
-  count: number
-}
-
-export interface IAnalytics {
-  totalQuestions:    number
-  uniqueTopics:      number
-  yearsCovered:      number
-  topicStats:        ITopicStat[]              // sorted by count desc
-  examDistribution:  Record<ExamType, number>
-  yearStats:         IYearStat[]               // sorted by year desc
-  marksDistribution: IMarksStat[]              // sorted by marks asc
-  highYieldTopics:   ITopicStat[]              // topics appearing in 3+ questions
-}
+import type { IAnalytics, ITopicStat, IYearStat, IMarksStat } from '@/lib/types/analytics'
+import type { IQuestion } from '@/lib/types/questions'
+import type { ExamType } from '@/lib/types/subjects'
 
 // ── computeAnalytics ──────────────────────────────────────────────────────────
 

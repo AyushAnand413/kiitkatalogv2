@@ -13,7 +13,7 @@
 
 import { useState, useCallback, useRef } from 'react'
 import { getMockResponse } from '@/lib/mock/chat'         // [MOCK] delete when backend ready
-import type { IChatMessage } from '@/lib/mock/chat'
+import type { IChatMessage } from '@/lib/types/chat'
 
 interface UseChatOptions {
   subjectId: string

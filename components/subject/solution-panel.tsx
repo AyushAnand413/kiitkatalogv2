@@ -4,7 +4,7 @@ import { X, ThumbsUp, Sparkles } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ExamBadge } from '@/components/shared/exam-badge'
 import { Separator } from '@/components/ui/separator'
-import type { IQuestion, ISolution } from '@/lib/mock/questions'
+import type { IQuestion, ISolution } from '@/lib/types/questions'
 
 // ── SolutionPanel ─────────────────────────────────────────────────────────────
 // Side panel rendered alongside the PYQ table when a row is selected.

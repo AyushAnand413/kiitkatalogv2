@@ -153,8 +153,8 @@ const UserSchema = new Schema<IUser>(
 // INDEXES
 // ============================================================
 
-// already unique, but explicit
-UserSchema.index({ email: 1 });
+// Note: email already has a unique index via `unique: true` on the field.
+// No redundant index needed here.
 
 // contributor lookup
 UserSchema.index({

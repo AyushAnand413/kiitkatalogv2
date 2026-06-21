@@ -3,8 +3,8 @@
 // Replace MOCK_QUESTIONS with real API data once the backend is wired —
 // this layer needs no changes.
 
-import type { IQuestion } from './questions'
-import type { ExamType } from './subjects'
+import type { IQuestion } from './types/questions'
+import type { ExamType } from './types/subjects'
 
 // ── Output types ──────────────────────────────────────────────────────────────
 

@@ -9,12 +9,12 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { ExamBadge } from '@/components/shared/exam-badge'
 import { cn } from '@/lib/utils'
-import type { IQuestion } from '@/lib/mock/questions'
+import type { IQuestion } from '@/lib/types/questions'
 import {
   extractTopics, buildSession, sessionScore, formatTime,
   TIME_PRESETS, COUNT_PRESETS,
 } from '@/lib/practice'
-import type { IPracticeSession, IPracticeQuestion, PracticeResult } from '@/lib/practice'
+import type { IPracticeSession, IPracticeQuestion, PracticeResult } from '@/lib/types/practice'
 import { fetchSubjectQuestions } from '@/lib/api-client'
 
 // ── PracticePage ──────────────────────────────────────────────────────────────

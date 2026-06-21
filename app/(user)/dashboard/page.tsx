@@ -8,14 +8,14 @@ import { SemesterTabs } from '@/components/dashboard/semester-tabs'
 import { SubjectCard } from '@/components/dashboard/subject-card'
 import { SchoolSelector } from '@/components/dashboard/school-selector'
 import { BranchSelector } from '@/components/dashboard/branch-selector'
-import type { ISemesterDoc } from '@/lib/mock/semesters'
+import type { ISemesterDoc } from '@/lib/types/semesters'
 import {
   buildSchoolList,
   buildBranchList,
   getSchoolMeta,
   getBranchMeta,
 } from '@/lib/schools'
-import type { ISubjectCard } from '@/lib/mock/subjects'
+import type { ISubjectCard } from '@/lib/types/subjects'
 import { fetchSemesters, fetchSubjectsForSemester } from '@/lib/api-client'
 
 // ── DashboardPage ─────────────────────────────────────────────────────────────

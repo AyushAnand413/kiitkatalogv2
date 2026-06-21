@@ -7,7 +7,7 @@ import { ExamBadge } from '@/components/shared/exam-badge'
 import { SolutionPanel } from '@/components/subject/solution-panel'
 import { cn } from '@/lib/utils'
 import { EXAM_TYPES, EXAM_TYPE_LABELS, type ExamType } from '@/lib/utils'
-import type { IQuestion } from '@/lib/mock/questions'
+import type { IQuestion } from '@/lib/types/questions'
 import { fetchSubjectQuestions } from '@/lib/api-client'
 
 // ── PYQsPage ──────────────────────────────────────────────────────────────────

@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { Search, GraduationCap, Bell, LogOut } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { buttonVariants } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/shared/theme-toggle'
 import { cn } from '@/lib/utils'
 
@@ -107,12 +106,6 @@ function GuestActions() {
         <Search className="size-4" />
         <span className="sr-only">Search</span>
       </Button>
-      <Link
-        href="/signin"
-        className={cn(buttonVariants({ size: 'sm' }))}
-      >
-        Sign in
-      </Link>
     </div>
   )
 }

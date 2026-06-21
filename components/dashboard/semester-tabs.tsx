@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils'
-import type { ISemesterDoc } from '@/lib/mock/semesters'
+import type { ISemesterDoc } from '@/lib/types/semesters'
 
 // ── SemesterTabs ──────────────────────────────────────────────────────────────
 // Horizontal chip row for selecting the active semester.

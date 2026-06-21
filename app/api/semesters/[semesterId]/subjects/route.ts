@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 import dbConnect from '@/lib/mongodb';
 
-import { Subject } from '@/models';
+import { Subject, Semester } from '@/models';
 
 export async function GET(
   request: Request,
@@ -17,8 +17,14 @@ export async function GET(
 
     const { semesterId } = await params;
 
+    const semester = await Semester.findById(semesterId);
+    
+    if (!semester) {
+      return NextResponse.json({ success: false, message: 'Semester not found' }, { status: 404 });
+    }
+
     const subjects = await Subject.find({
-      semester_ids: semesterId,
+      _id: { $in: semester.subject_ids },
       is_active: true,
     });
 
