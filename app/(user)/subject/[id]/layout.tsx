@@ -83,7 +83,7 @@ export default async function SubjectLayout({ params, children }: SubjectLayoutP
           </nav>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
+            {/* <div>
               <div className="mb-1 flex items-center gap-2">
                 <span className="font-mono text-xs font-medium text-muted-foreground">
                   {meta.code}
@@ -95,9 +95,9 @@ export default async function SubjectLayout({ params, children }: SubjectLayoutP
               <h1 className="text-xl font-bold tracking-tight text-foreground">
                 {meta.name}
               </h1>
-            </div>
+            </div> */}
 
-            <div className="flex flex-wrap gap-x-6 gap-y-1">
+            {/* <div className="flex flex-wrap gap-x-6 gap-y-1">
               {[
                 { icon: FileText, value: meta.totalPapers,                    label: 'papers'    },
                 { icon: BookOpen, value: meta.totalQuestions,                  label: 'questions' },
@@ -109,17 +109,18 @@ export default async function SubjectLayout({ params, children }: SubjectLayoutP
                   <span className="text-xs">{label}</span>
                 </div>
               ))}
-            </div>
+            </div> */}
           </div>
         </div>
       </div>
 
       {/* ── Tab bar — sticky below navbar ────────────────────────────────── */}
-      <div className="sticky top-14 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
+      {/* TODO Enable the Tab Bar when other tab's functionality is ready */}
+      {/* <div className="sticky top-14 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
         <div className="mx-auto max-w-7xl px-4 sm:px-8">
           <SubjectTabs id={id} />
         </div>
-      </div>
+      </div> */}
 
       {/* ── Page content ─────────────────────────────────────────────────── */}
       {children}
