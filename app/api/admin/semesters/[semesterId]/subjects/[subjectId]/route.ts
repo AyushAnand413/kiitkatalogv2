@@ -10,8 +10,6 @@ import {
 } from '@/lib/api-utils';
 import mongoose from 'mongoose';
 
-export const dynamic = 'force-dynamic';
-
 
 export async function DELETE(
   request: NextRequest,

@@ -4,8 +4,6 @@ import dbConnect from '@/lib/mongodb';
 import { Subject } from '@/models';
 import { missingFieldsResponse, serverErrorResponse, conflictResponse } from '@/lib/api-utils';
 
-export const dynamic = 'force-dynamic';
-
 
 export async function GET() {
   try {
