@@ -10,12 +10,12 @@ interface INavItem {
 }
 
 const NAV: INavItem[] = [
-  { href: "/admin/dashboard",     label: "Overview",      icon: LayoutDashboard, built: true  },
-  { href: "/admin/papers",        label: "Papers",        icon: FileText,        built: false },
-  { href: "/admin/subjects",      label: "Subjects",      icon: BookOpen,        built: false },
-  { href: "/admin/contributions", label: "Contributions", icon: Upload,          built: false },
-  { href: "/admin/users",         label: "Users",         icon: Users,           built: false },
-  { href: "/admin/settings",      label: "Settings",      icon: Settings,        built: false },
+  { href: "/admin/dashboard", label: "Overview",  icon: LayoutDashboard, built: true },
+  { href: "/admin/semesters", label: "Semesters", icon: GraduationCap,   built: true },
+  { href: "/admin/subjects",  label: "Subjects",  icon: BookOpen,        built: true },
+  { href: "/admin/papers",    label: "Papers",    icon: FileText,        built: true },
+  { href: "/admin/notes",     label: "Notes",     icon: BookOpen,        built: true },
+  { href: "/admin/users",     label: "Users",     icon: Users,           built: true },
 ]
 
 // ── SidebarLink ───────────────────────────────────────────────────────────────
