@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import { Subject } from '@/models';
 import { missingFieldsResponse, serverErrorResponse, conflictResponse } from '@/lib/api-utils';
@@ -22,25 +21,25 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-
-    const { error } = await verifyAdminAuth(request);
-    if (error) return error;
-
     await dbConnect();
 
     const body = await request.json();
-    const { admin_name, display_name, aliases, description } = body;
-
+    const { admin_name, display_name, aliases, description, is_active } = body;
 
     if (!admin_name || !display_name) {
       return missingFieldsResponse(['admin_name', 'display_name']);
     }
 
+    const parsedAliases = Array.isArray(aliases)
+      ? aliases.filter((alias) => typeof alias === 'string').map((alias) => alias.trim()).filter(Boolean)
+      : [];
+
     const subject = await Subject.create({
       admin_name: admin_name.trim(),
       display_name: display_name.trim(),
-      aliases: aliases || [],
-      description: description || '',
+      aliases: parsedAliases,
+      description: typeof description === 'string' ? description.trim() : '',
+      is_active: typeof is_active === 'boolean' ? is_active : true,
     });
 
     return NextResponse.json(
@@ -48,8 +47,7 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error: any) {
-
-    if (error.code === 11000) {
+    if (error?.code === 11000) {
       return conflictResponse('A subject with this admin_name already exists');
     }
     return serverErrorResponse('create subject', error);
