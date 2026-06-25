@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
-import { Paper } from '@/models';
-import { Subject } from '@/models';
+import { Paper, Subject } from '@/models';
 
 export async function GET() {
     try {
@@ -11,7 +9,6 @@ export async function GET() {
         const papers = await Paper.find()
             .populate('subject_id', 'admin_name display_name')
             .sort({ createdAt: -1 })
-            .limit(20)
             .lean()
 
         return NextResponse.json({ success: true, data: papers })
@@ -35,13 +32,14 @@ export async function POST(request: NextRequest) {
         await dbConnect();
 
         const body = await request.json();
-        const { subjectId, year, paperType, r2StorageKey } = body;
+        const { subjectId, year, paperType, exam_type, r2StorageKey } = body;
+        const examType = paperType || exam_type;
 
         // Validate required fields
-        if (!subjectId || !year || !paperType || !r2StorageKey) {
+        if (!subjectId || year === undefined || !examType || !r2StorageKey) {
             return NextResponse.json(
                 {
-                    error: 'Missing required fields: subjectId, year, paperType, r2StorageKey',
+                    error: 'Missing required fields: subjectId, year, exam_type/paperType, r2StorageKey',
                 },
                 { status: 400 }
             );
@@ -60,19 +58,19 @@ export async function POST(request: NextRequest) {
         const existingCount = await Paper.countDocuments({
             subject_id: subjectId,
             year,
-            exam_type: paperType,
+            exam_type: examType,
         });
         const number = existingCount + 1;
 
         // Generate Display Name: "Year Type Number Name.pdf"
-        const formattedType = paperType.charAt(0).toUpperCase() + paperType.slice(1);
+        const formattedType = examType.charAt(0).toUpperCase() + examType.slice(1);
         const display_name = `${year} ${formattedType} ${number} ${subject.display_name}.pdf`;
 
         // Create new paper record with only the storage key
         const paper = new Paper({
             subject_id: subjectId,
             year,
-            exam_type: paperType,
+            exam_type: examType,
             display_name,
             r2StorageKey,
             original_file_url: '',
