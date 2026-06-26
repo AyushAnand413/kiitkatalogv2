@@ -8,10 +8,10 @@ import { SwapSectionConfig } from '@/models';
 // ============================================================
 export async function DELETE(
   _request: NextRequest,
-  { params }: { params: { configId: string } }
+  { params }: { params: Promise<{ configId: string }> }
 ) {
   try {
-    const { configId } = params;
+    const { configId } = await params;
 
     if (!configId) {
       return NextResponse.json(

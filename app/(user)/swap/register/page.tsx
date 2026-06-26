@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { RegisterSwapPayload, SWAP_BRANCHES, SEMESTERS, SwapBranch } from '@/lib/types/swap';
 
+const MAX_PREFERRED = 4;
+
 export default function SwapRegisterPage() {
   const router = useRouter();
 
@@ -15,7 +17,7 @@ export default function SwapRegisterPage() {
     branch: '' as SwapBranch,
     semester: '',
     currentSection: '',
-    preferredSection: '',
+    preferredSections: [],
   });
 
   const [sections, setSections] = useState<string[]>([]);
@@ -36,12 +38,11 @@ export default function SwapRegisterPage() {
     }
   }, []);
 
-  // Fetch sections when branch + semester both selected
   const fetchSections = useCallback(async (branch: string, semester: string) => {
     if (!branch || !semester) return;
     setLoadingSections(true);
     setSections([]);
-    setForm(prev => ({ ...prev, currentSection: '', preferredSection: '' }));
+    setForm(prev => ({ ...prev, currentSection: '', preferredSections: [] }));
     try {
       const res = await fetch(
         `/api/swap/sections?branch=${encodeURIComponent(branch)}&semester=${encodeURIComponent(semester)}`
@@ -73,9 +74,8 @@ export default function SwapRegisterPage() {
           branch: req.branch,
           semester: req.semester,
           currentSection: req.currentSection,
-          preferredSection: req.preferredSection,
+          preferredSections: req.preferredSections || [],
         });
-        // Load sections for their existing branch+semester
         fetchSections(req.branch, req.semester);
       }
     } catch {
@@ -86,35 +86,38 @@ export default function SwapRegisterPage() {
   }
 
   function handleBranchChange(branch: SwapBranch) {
-    setForm(prev => ({
-      ...prev,
-      branch,
-      currentSection: '',
-      preferredSection: '',
-    }));
+    setForm(prev => ({ ...prev, branch, currentSection: '', preferredSections: [] }));
     if (form.semester) fetchSections(branch, form.semester);
   }
 
   function handleSemesterChange(semester: string) {
-    setForm(prev => ({
-      ...prev,
-      semester,
-      currentSection: '',
-      preferredSection: '',
-    }));
+    setForm(prev => ({ ...prev, semester, currentSection: '', preferredSections: [] }));
     if (form.branch) fetchSections(form.branch, semester);
+  }
+
+  // Toggle a preferred section on/off
+  function togglePreferredSection(section: string) {
+    setForm(prev => {
+      const current = prev.preferredSections;
+      if (current.includes(section)) {
+        // Remove it
+        return { ...prev, preferredSections: current.filter(s => s !== section) };
+      }
+      if (current.length >= MAX_PREFERRED) return prev; // max reached, ignore
+      return { ...prev, preferredSections: [...current, section] };
+    });
   }
 
   async function handleSubmit() {
     setError('');
 
-    if (!form.name || !form.email || !form.branch || !form.semester || !form.currentSection || !form.preferredSection) {
+    if (!form.name || !form.email || !form.branch || !form.semester || !form.currentSection) {
       setError('Please fill in all required fields.');
       return;
     }
 
-    if (form.currentSection === form.preferredSection) {
-      setError('Current and preferred sections cannot be the same.');
+    if (form.preferredSections.length === 0) {
+      setError('Select at least one preferred section.');
       return;
     }
 
@@ -173,14 +176,14 @@ export default function SwapRegisterPage() {
     );
   }
 
+  // Sections available for preferred (exclude current)
+  const preferredOptions = sections.filter(s => s !== form.currentSection);
+
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-xl mx-auto px-4 py-12">
 
-        <Link
-          href="/swap"
-          className="text-sm text-muted-foreground hover:text-foreground transition-colors mb-6 inline-flex items-center gap-1"
-        >
+        <Link href="/swap" className="text-sm text-muted-foreground hover:text-foreground transition-colors mb-6 inline-flex items-center gap-1">
           ← Back to Section Swap
         </Link>
 
@@ -190,7 +193,7 @@ export default function SwapRegisterPage() {
         <p className="text-sm text-muted-foreground mb-8">
           {hasExisting
             ? 'Your existing request will be updated with the new details.'
-            : 'Fill in your details and the sections you want to swap between.'}
+            : 'Fill in your details and the sections you want to swap to.'}
         </p>
 
         <div className="space-y-5">
@@ -222,16 +225,13 @@ export default function SwapRegisterPage() {
               placeholder="yourname@kiit.ac.in"
               className="w-full px-3 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
             />
-            <p className="text-xs text-muted-foreground mt-1">
-              Used to identify your request — no login required.
-            </p>
+            <p className="text-xs text-muted-foreground mt-1">Used to identify your request — no login required.</p>
           </div>
 
           {/* Phone */}
           <div>
             <label className="block text-sm font-medium text-foreground mb-1.5">
-              Phone number{' '}
-              <span className="text-muted-foreground font-normal">(optional)</span>
+              Phone number <span className="text-muted-foreground font-normal">(optional)</span>
             </label>
             <input
               type="tel"
@@ -242,7 +242,7 @@ export default function SwapRegisterPage() {
             />
           </div>
 
-          {/* Branch + Semester side by side */}
+          {/* Branch + Semester */}
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-foreground mb-1.5">
@@ -254,12 +254,9 @@ export default function SwapRegisterPage() {
                 className="w-full px-3 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
               >
                 <option value="">Select branch</option>
-                {SWAP_BRANCHES.map(b => (
-                  <option key={b} value={b}>{b}</option>
-                ))}
+                {SWAP_BRANCHES.map(b => <option key={b} value={b}>{b}</option>)}
               </select>
             </div>
-
             <div>
               <label className="block text-sm font-medium text-foreground mb-1.5">
                 Semester <span className="text-red-500">*</span>
@@ -270,65 +267,95 @@ export default function SwapRegisterPage() {
                 className="w-full px-3 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
               >
                 <option value="">Select semester</option>
-                {SEMESTERS.map(s => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
+                {SEMESTERS.map(s => <option key={s} value={s}>{s}</option>)}
               </select>
             </div>
           </div>
 
-          {/* Sections — only shown after branch + semester selected */}
+          {/* Sections */}
           {form.branch && form.semester && (
-            <div className="grid grid-cols-2 gap-4">
+            <>
               {loadingSections ? (
-                <div className="col-span-2">
-                  <p className="text-sm text-muted-foreground">Loading sections...</p>
-                </div>
+                <p className="text-sm text-muted-foreground">Loading sections...</p>
               ) : !sectionsConfigured || sections.length === 0 ? (
-                <div className="col-span-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg px-4 py-3">
+                <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg px-4 py-3">
                   <p className="text-sm text-amber-700 dark:text-amber-400">
                     Sections for <strong>{form.branch} {form.semester}</strong> haven't been configured yet.
-                    Check back once the admin adds the section list.
                   </p>
                 </div>
               ) : (
                 <>
+                  {/* Current section */}
                   <div>
                     <label className="block text-sm font-medium text-foreground mb-1.5">
                       Current section <span className="text-red-500">*</span>
                     </label>
                     <select
                       value={form.currentSection}
-                      onChange={e => setForm(p => ({ ...p, currentSection: e.target.value }))}
+                      onChange={e => setForm(p => ({
+                        ...p,
+                        currentSection: e.target.value,
+                        preferredSections: p.preferredSections.filter(s => s !== e.target.value),
+                      }))}
                       className="w-full px-3 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
                     >
-                      <option value="">Select</option>
-                      {sections.map(s => (
-                        <option key={s} value={s}>{s}</option>
-                      ))}
+                      <option value="">Select your current section</option>
+                      {sections.map(s => <option key={s} value={s}>{s}</option>)}
                     </select>
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-foreground mb-1.5">
-                      Preferred section <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      value={form.preferredSection}
-                      onChange={e => setForm(p => ({ ...p, preferredSection: e.target.value }))}
-                      className="w-full px-3 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
-                    >
-                      <option value="">Select</option>
-                      {sections
-                        .filter(s => s !== form.currentSection)
-                        .map(s => (
-                          <option key={s} value={s}>{s}</option>
-                        ))}
-                    </select>
-                  </div>
+                  {/* Preferred sections — chip selector */}
+                  {form.currentSection && (
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="block text-sm font-medium text-foreground">
+                          Preferred sections <span className="text-red-500">*</span>
+                        </label>
+                        <span className={`text-xs font-medium ${form.preferredSections.length >= MAX_PREFERRED ? 'text-amber-500' : 'text-muted-foreground'}`}>
+                          {form.preferredSections.length}/{MAX_PREFERRED} selected
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground mb-3">
+                        Select up to 4. Order of selection = your preference rank.
+                      </p>
+
+                      {/* Selected chips with rank */}
+                      {form.preferredSections.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mb-3">
+                          {form.preferredSections.map((s, i) => (
+                            <button
+                              key={s}
+                              onClick={() => togglePreferredSection(s)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/80 transition-colors"
+                            >
+                              <span className="opacity-60">#{i + 1}</span>
+                              {s}
+                              <span className="opacity-60">×</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Available section chips */}
+                      <div className="flex flex-wrap gap-2">
+                        {preferredOptions
+                          .filter(s => !form.preferredSections.includes(s))
+                          .map(s => (
+                            <button
+                              key={s}
+                              onClick={() => togglePreferredSection(s)}
+                              disabled={form.preferredSections.length >= MAX_PREFERRED}
+                              className="px-3 py-1.5 rounded-lg border border-border text-foreground text-xs font-medium hover:bg-accent hover:border-primary/40 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                            >
+                              {s}
+                            </button>
+                          ))}
+                      </div>
+                    </div>
+                  )}
                 </>
               )}
-            </div>
+            </>
           )}
 
           {error && (

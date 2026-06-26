@@ -4,13 +4,14 @@ import { SectionSwap } from '@/models';
 
 // ============================================================
 // GET /api/swap/matches?email=xxx@kiit.ac.in
-// Returns perfect + imperfect matches scoped by branch + semester
 //
-// Perfect  → other.currentSection == myPreferred
-//            AND other.preferredSection == myCurrent
+// Match logic with preferredSections array:
+// For each of myPreferredSections (rank 1-4):
+//   Find active students whose currentSection == thatPreferred
+//   Perfect   → their preferredSections includes myCurrent
+//   Imperfect → their preferredSections does NOT include myCurrent
 //
-// Imperfect → other.currentSection == myPreferred
-//             AND other.preferredSection != myCurrent
+// Results include matchedOnSection + matchedOnRank
 // ============================================================
 export async function GET(request: NextRequest) {
   try {
@@ -38,13 +39,14 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const { branch, semester, currentSection, preferredSection } = myRequest;
+    const { branch, semester, currentSection, preferredSections } = myRequest;
 
-    // Scoped by branch + semester — CSE Sem3 only matches CSE Sem3
+    // Find all active students in same branch+semester
+    // whose currentSection is one of my preferredSections
     const candidates = await SectionSwap.find({
       branch,
       semester,
-      currentSection: preferredSection,
+      currentSection: { $in: preferredSections },
       isActive: true,
       email: { $ne: email.toLowerCase().trim() },
     }).lean();
@@ -53,12 +55,20 @@ export async function GET(request: NextRequest) {
     const imperfect = [];
 
     for (const candidate of candidates) {
-      if (candidate.preferredSection === currentSection) {
-        perfect.push({ matchType: 'perfect', request: candidate });
+      const matchedOnSection = candidate.currentSection;
+      const matchedOnRank = preferredSections.indexOf(matchedOnSection) + 1;
+
+      // Perfect → they want my current section
+      if (candidate.preferredSections.includes(currentSection)) {
+        perfect.push({ matchType: 'perfect', matchedOnSection, matchedOnRank, request: candidate });
       } else {
-        imperfect.push({ matchType: 'imperfect', request: candidate });
+        imperfect.push({ matchType: 'imperfect', matchedOnSection, matchedOnRank, request: candidate });
       }
     }
+
+    // Sort by rank (rank 1 = highest preference first)
+    perfect.sort((a, b) => a.matchedOnRank - b.matchedOnRank);
+    imperfect.sort((a, b) => a.matchedOnRank - b.matchedOnRank);
 
     return NextResponse.json({
       success: true,

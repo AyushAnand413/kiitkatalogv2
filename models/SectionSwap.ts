@@ -9,6 +9,7 @@
 // - One active request per email (upsert on register)
 // - isActive flag for soft withdrawal (no hard deletes)
 // - Branch + semester scoped matching
+// - preferredSections: array of up to 4 sections (ranked by preference)
 // - Match computation done at query time, not stored
 // ============================================================
 import mongoose, { Schema, model, Types, Document } from 'mongoose';
@@ -23,7 +24,7 @@ export interface ISectionSwap extends Document {
   branch: SwapBranch;
   semester: string;
   currentSection: string;
-  preferredSection: string;
+  preferredSections: string[]; // up to 4, ordered by preference
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -32,23 +33,9 @@ export interface ISectionSwap extends Document {
 const SectionSwapSchema = new Schema<ISectionSwap>(
   {
     _id: { type: Types.ObjectId, auto: true },
-    name: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    email: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true,
-    },
-    phone: {
-      type: String,
-      trim: true,
-      default: '',
-    },
+    name: { type: String, required: true, trim: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    phone: { type: String, trim: true, default: '' },
     branch: {
       type: String,
       required: true,
@@ -56,25 +43,17 @@ const SectionSwapSchema = new Schema<ISectionSwap>(
       trim: true,
       enum: ['CSE', 'IT', 'CSSE', 'CSCE'],
     },
-    semester: {
-      type: String,
+    semester: { type: String, required: true, trim: true },
+    currentSection: { type: String, required: true, trim: true },
+    preferredSections: {
+      type: [String],
       required: true,
-      trim: true,
+      validate: {
+        validator: (arr: string[]) => arr.length >= 1 && arr.length <= 4,
+        message: 'preferredSections must have between 1 and 4 entries',
+      },
     },
-    currentSection: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    preferredSection: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    isActive: {
-      type: Boolean,
-      default: true,
-    },
+    isActive: { type: Boolean, default: true },
   },
   {
     timestamps: true,
@@ -85,10 +64,8 @@ const SectionSwapSchema = new Schema<ISectionSwap>(
 // ============================================================
 // INDEXES
 // ============================================================
-// Semester added to all match indexes — CSE Sem3 ≠ CSE Sem5
 SectionSwapSchema.index({ branch: 1, semester: 1, currentSection: 1, isActive: 1 });
-SectionSwapSchema.index({ branch: 1, semester: 1, preferredSection: 1, isActive: 1 });
-// email unique index already created by `unique: true` above
+SectionSwapSchema.index({ branch: 1, semester: 1, preferredSections: 1, isActive: 1 });
 
 export const SectionSwap =
   mongoose.models.SectionSwap ||

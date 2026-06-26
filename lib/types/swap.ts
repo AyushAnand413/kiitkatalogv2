@@ -1,20 +1,10 @@
-// ============================================================
-// SECTION SWAP TYPES
-// ============================================================
-
 export type SwapBranch = 'CSE' | 'IT' | 'CSSE' | 'CSCE';
 
 export const SWAP_BRANCHES: SwapBranch[] = ['CSE', 'IT', 'CSSE', 'CSCE'];
 
 export const SEMESTERS = [
-  'Semester 1',
-  'Semester 2',
-  'Semester 3',
-  'Semester 4',
-  'Semester 5',
-  'Semester 6',
-  'Semester 7',
-  'Semester 8',
+  'Semester 1', 'Semester 2', 'Semester 3', 'Semester 4',
+  'Semester 5', 'Semester 6', 'Semester 7', 'Semester 8',
 ];
 
 export interface SwapRequest {
@@ -25,25 +15,21 @@ export interface SwapRequest {
   branch: SwapBranch;
   semester: string;
   currentSection: string;
-  preferredSection: string;
+  preferredSections: string[]; // up to 4, ordered by preference
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
 }
 
-// ============================================================
-// MATCH TYPES
-// ============================================================
 export type MatchType = 'perfect' | 'imperfect';
 
 export interface SwapMatch {
   matchType: MatchType;
+  matchedOnSection: string; // which of myPreferredSections triggered this match
+  matchedOnRank: number;    // 1-4, which preference rank
   request: SwapRequest;
 }
 
-// ============================================================
-// API PAYLOADS
-// ============================================================
 export interface RegisterSwapPayload {
   name: string;
   email: string;
@@ -51,12 +37,9 @@ export interface RegisterSwapPayload {
   branch: SwapBranch;
   semester: string;
   currentSection: string;
-  preferredSection: string;
+  preferredSections: string[]; // up to 4
 }
 
-// ============================================================
-// ADMIN CONFIG TYPES
-// ============================================================
 export interface SwapSectionConfig {
   _id: string;
   branch: SwapBranch;
@@ -69,8 +52,6 @@ export interface SwapSectionConfig {
 export interface UpsertConfigPayload {
   branch: SwapBranch;
   semester: string;
-  // Either provide count (generates branch-1 to branch-N)
-  // or provide sections array directly
   sectionCount?: number;
   sections?: string[];
 }

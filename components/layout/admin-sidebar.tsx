@@ -1,12 +1,12 @@
 import Link from "next/link"
-import { GraduationCap, LayoutDashboard, FileText, BookOpen, Users, Upload, Settings } from "lucide-react"
+import { GraduationCap, LayoutDashboard, FileText, BookOpen, Users, Upload, Settings, ArrowLeftRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface INavItem {
   href:  string
   label: string
-  icon:  React.ComponentType<{ className?: string }>
-  built: boolean   // false = page not yet created; renders as non-clickable
+  icon:  React.ComponentType<{ className?: string}>
+  built: boolean
 }
 
 const NAV: INavItem[] = [
@@ -15,11 +15,9 @@ const NAV: INavItem[] = [
   { href: "/admin/subjects",      label: "Subjects",      icon: BookOpen,        built: false },
   { href: "/admin/contributions", label: "Contributions", icon: Upload,          built: false },
   { href: "/admin/users",         label: "Users",         icon: Users,           built: false },
+  { href: "/admin/swap",          label: "Section Swap",  icon: ArrowLeftRight,  built: true  },
   { href: "/admin/settings",      label: "Settings",      icon: Settings,        built: false },
 ]
-
-// ── SidebarLink ───────────────────────────────────────────────────────────────
-// Renders a clickable link for built pages and a disabled span for upcoming ones.
 
 function SidebarLink({
   href,
@@ -62,8 +60,6 @@ function SidebarLink({
     </Link>
   )
 }
-
-// ── AdminSidebar ──────────────────────────────────────────────────────────────
 
 export function AdminSidebar({ activePath }: { activePath?: string }) {
   return (

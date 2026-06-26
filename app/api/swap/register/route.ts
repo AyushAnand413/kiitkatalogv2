@@ -5,23 +5,45 @@ import { RegisterSwapPayload } from '@/lib/types/swap';
 
 // ============================================================
 // POST /api/swap/register
-// Create or update a swap request — keyed by email (no auth yet)
 // ============================================================
 export async function POST(request: NextRequest) {
   try {
     const body: RegisterSwapPayload = await request.json();
-    const { name, email, phone, branch, semester, currentSection, preferredSection } = body;
+    const { name, email, phone, branch, semester, currentSection, preferredSections } = body;
 
-    if (!name || !email || !branch || !semester || !currentSection || !preferredSection) {
+    if (!name || !email || !branch || !semester || !currentSection || !preferredSections) {
       return NextResponse.json(
         { success: false, message: 'Missing required fields' },
         { status: 400 }
       );
     }
 
-    if (currentSection === preferredSection) {
+    if (!Array.isArray(preferredSections) || preferredSections.length === 0) {
       return NextResponse.json(
-        { success: false, message: 'Current and preferred sections cannot be the same' },
+        { success: false, message: 'Select at least one preferred section' },
+        { status: 400 }
+      );
+    }
+
+    if (preferredSections.length > 4) {
+      return NextResponse.json(
+        { success: false, message: 'You can select at most 4 preferred sections' },
+        { status: 400 }
+      );
+    }
+
+    if (preferredSections.includes(currentSection)) {
+      return NextResponse.json(
+        { success: false, message: 'Preferred sections cannot include your current section' },
+        { status: 400 }
+      );
+    }
+
+    // Check for duplicates in preferredSections
+    const unique = new Set(preferredSections);
+    if (unique.size !== preferredSections.length) {
+      return NextResponse.json(
+        { success: false, message: 'Preferred sections must be unique' },
         { status: 400 }
       );
     }
@@ -46,7 +68,7 @@ export async function POST(request: NextRequest) {
           branch: branch.toUpperCase().trim(),
           semester: semester.trim(),
           currentSection: currentSection.trim(),
-          preferredSection: preferredSection.trim(),
+          preferredSections: preferredSections.map(s => s.trim()),
           isActive: true,
         },
       },
@@ -69,7 +91,6 @@ export async function POST(request: NextRequest) {
 
 // ============================================================
 // DELETE /api/swap/register
-// Soft-withdraw by email in request body
 // ============================================================
 export async function DELETE(request: NextRequest) {
   try {

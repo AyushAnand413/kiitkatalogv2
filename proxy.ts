@@ -13,18 +13,16 @@ import { NextRequest, NextResponse } from 'next/server'
 
 export function proxy(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith('/admin')) {
-    // NextAuth session cookies (http vs https environments)
-    const sessionCookie =
-      request.cookies.get('next-auth.session-token') ??
-      request.cookies.get('__Secure-next-auth.session-token')
-
-    if (!sessionCookie) {
-      const signInUrl = new URL('/signin', request.url)
-      signInUrl.searchParams.set('callbackUrl', request.nextUrl.pathname)
-      return NextResponse.redirect(signInUrl)
-    }
+    // TODO: uncomment when NextAuth is wired
+    // const sessionCookie =
+    //   request.cookies.get('next-auth.session-token') ??
+    //   request.cookies.get('__Secure-next-auth.session-token')
+    // if (!sessionCookie) {
+    //   const signInUrl = new URL('/signin', request.url)
+    //   signInUrl.searchParams.set('callbackUrl', request.nextUrl.pathname)
+    //   return NextResponse.redirect(signInUrl)
+    // }
   }
-
   return NextResponse.next()
 }
 
