@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { CheckCircle2, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -47,7 +47,7 @@ export default function PaperUploadForm() {
 
   const [formData, setFormData] = useState<IUploadFormData>({
     subjectId: '',
-    year:      new Date().getFullYear(),
+    year:      2026,
     paperType: 'endsem',
   })
   const [file,     setFile]     = useState<File | null>(null)
@@ -55,6 +55,13 @@ export default function PaperUploadForm() {
   const [error,    setError]    = useState<string | null>(null)
   const [success,  setSuccess]  = useState(false)
   const [progress, setProgress] = useState(0)
+
+  useEffect(() => {
+    setFormData((prev) => ({
+      ...prev,
+      year: prev.year || new Date().getFullYear(),
+    }))
+  }, [])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target

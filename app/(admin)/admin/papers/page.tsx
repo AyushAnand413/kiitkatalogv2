@@ -21,6 +21,12 @@ export default function AdminPapersPage() {
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [deactivatingId, setDeactivatingId] = useState<string | null>(null)
+  const [currentYear, setCurrentYear] = useState<number | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [yearFilter, setYearFilter] = useState('all')
+  const [examTypeFilter, setExamTypeFilter] = useState('all')
+  const [parseStatusFilter, setParseStatusFilter] = useState('all')
+  const [activeStatusFilter, setActiveStatusFilter] = useState<'all' | 'active' | 'inactive'>('all')
 
   const fetchPapers = async () => {
     setLoading(true)
@@ -45,20 +51,74 @@ export default function AdminPapersPage() {
     fetchPapers()
   }, [])
 
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear())
+  }, [])
+
   const defaultFormValues: PaperFormValues = useMemo(
     () => ({
       display_name: editingPaper?.display_name ?? '',
       subject_id: editingPaper?.subject_id?._id ?? '',
       subject_name_on_paper: editingPaper?.subject_name_on_paper ?? '',
       subject_code_on_paper: editingPaper?.subject_code_on_paper ?? '',
-      year: editingPaper?.year ?? new Date().getFullYear(),
+      year: editingPaper?.year ?? currentYear ?? 2026,
       exam_type: editingPaper?.exam_type ?? 'midsem',
       parse_status: editingPaper?.parse_status ?? 'pending',
       parse_error: editingPaper?.parse_error ?? '',
       is_active: editingPaper?.is_active ?? true,
     }),
-    [editingPaper]
+    [editingPaper, currentYear]
   )
+
+  const uniqueYears = useMemo(
+    () => Array.from(new Set(papers.map((paper) => paper.year))).sort((a, b) => b - a),
+    [papers]
+  )
+
+  const uniqueExamTypes = useMemo(
+    () => Array.from(new Set(papers.map((paper) => paper.exam_type))).sort(),
+    [papers]
+  )
+
+  const uniqueParseStatuses = useMemo(
+    () => Array.from(new Set(papers.map((paper) => paper.parse_status))).sort(),
+    [papers]
+  )
+
+  const filteredPapers = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase()
+
+    return papers.filter((paper) => {
+      const searchableText = [
+        paper.display_name,
+        paper.subject_id?.admin_name ?? '',
+        paper.subject_id?.display_name ?? '',
+        paper.year?.toString() ?? '',
+        paper.exam_type ?? '',
+        paper.parse_status ?? '',
+      ]
+        .join(' ')
+        .toLowerCase()
+
+      const matchesSearch = query === '' || searchableText.includes(query)
+      const matchesYear = yearFilter === 'all' || paper.year?.toString() === yearFilter
+      const matchesExamType = examTypeFilter === 'all' || paper.exam_type === examTypeFilter
+      const matchesParseStatus = parseStatusFilter === 'all' || paper.parse_status === parseStatusFilter
+      const matchesActiveStatus =
+        activeStatusFilter === 'all' ||
+        (activeStatusFilter === 'active' ? paper.is_active : !paper.is_active)
+
+      return matchesSearch && matchesYear && matchesExamType && matchesParseStatus && matchesActiveStatus
+    })
+  }, [papers, searchQuery, yearFilter, examTypeFilter, parseStatusFilter, activeStatusFilter])
+
+  const clearFilters = () => {
+    setSearchQuery('')
+    setYearFilter('all')
+    setExamTypeFilter('all')
+    setParseStatusFilter('all')
+    setActiveStatusFilter('all')
+  }
 
   const openEditForm = (paper: PaperItem) => {
     setEditingPaper(paper)
@@ -175,12 +235,106 @@ export default function AdminPapersPage() {
         )}
 
         {!loading && !error && (
-          <PaperTable
-            papers={papers}
-            onEdit={openEditForm}
-            onDeactivate={handleDeactivate}
-            deactivatingId={deactivatingId ?? undefined}
-          />
+          <div className="space-y-4">
+            <div className="rounded-lg border border-border bg-card p-4">
+              <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+                <div className="grid flex-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+                  <label className="space-y-2 text-sm text-foreground">
+                    <span className="font-medium">Search</span>
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(event) => setSearchQuery(event.target.value)}
+                      placeholder="Display name, subject, year, exam, status"
+                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors duration-75 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    />
+                  </label>
+
+                  <label className="space-y-2 text-sm text-foreground">
+                    <span className="font-medium">Year</span>
+                    <select
+                      value={yearFilter}
+                      onChange={(event) => setYearFilter(event.target.value)}
+                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors duration-75 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    >
+                      <option value="all">All</option>
+                      {uniqueYears.map((year) => (
+                        <option key={year} value={year.toString()}>
+                          {year}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="space-y-2 text-sm text-foreground">
+                    <span className="font-medium">Exam Type</span>
+                    <select
+                      value={examTypeFilter}
+                      onChange={(event) => setExamTypeFilter(event.target.value)}
+                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors duration-75 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    >
+                      <option value="all">All</option>
+                      {uniqueExamTypes.map((examType) => (
+                        <option key={examType} value={examType}>
+                          {examType}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="space-y-2 text-sm text-foreground">
+                    <span className="font-medium">Parse Status</span>
+                    <select
+                      value={parseStatusFilter}
+                      onChange={(event) => setParseStatusFilter(event.target.value)}
+                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors duration-75 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    >
+                      <option value="all">All</option>
+                      {uniqueParseStatuses.map((status) => (
+                        <option key={status} value={status}>
+                          {status}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                  <label className="space-y-2 text-sm text-foreground">
+                    <span className="font-medium">Active Status</span>
+                    <select
+                      value={activeStatusFilter}
+                      onChange={(event) => setActiveStatusFilter(event.target.value as 'all' | 'active' | 'inactive')}
+                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors duration-75 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    >
+                      <option value="all">All</option>
+                      <option value="active">Active</option>
+                      <option value="inactive">Inactive</option>
+                    </select>
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="inline-flex items-center justify-center rounded-md border border-border bg-muted px-3 py-2 text-sm font-medium text-foreground transition-colors duration-75 hover:bg-muted/80"
+                  >
+                    Clear Filters
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-4 text-sm text-muted-foreground">
+                Showing {filteredPapers.length} of {papers.length} papers
+              </div>
+            </div>
+
+            <PaperTable
+              papers={filteredPapers}
+              onEdit={openEditForm}
+              onDeactivate={handleDeactivate}
+              deactivatingId={deactivatingId ?? undefined}
+            />
+          </div>
         )}
       </div>
     </div>
