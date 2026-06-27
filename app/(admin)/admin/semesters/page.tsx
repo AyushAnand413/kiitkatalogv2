@@ -22,6 +22,11 @@ export default function AdminSemestersPage() {
   const [selectedSemester, setSelectedSemester] = useState<SemesterItem | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [semesterFilter, setSemesterFilter] = useState<'all' | number>('all')
+  const [branchFilter, setBranchFilter] = useState('all')
+  const [schoolFilter, setSchoolFilter] = useState('all')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all')
 
   const loadSemesters = useCallback(async () => {
     setLoading(true)
@@ -54,6 +59,45 @@ export default function AdminSemestersPage() {
     () => selectedSemester,
     [selectedSemester]
   )
+
+  const branches = useMemo(
+    () => Array.from(new Set(semesters.map((semester) => semester.branch))).sort(),
+    [semesters]
+  )
+
+  const schools = useMemo(
+    () => Array.from(new Set(semesters.map((semester) => semester.school))).sort(),
+    [semesters]
+  )
+
+  const filteredSemesters = useMemo(() => {
+    return semesters.filter((semester) => {
+      const query = searchQuery.trim().toLowerCase()
+      const matchesQuery =
+        query === '' ||
+        semester.branch.toLowerCase().includes(query) ||
+        semester.school.toLowerCase().includes(query)
+
+      const matchesSemester =
+        semesterFilter === 'all' || semester.semester_number === semesterFilter
+
+      const matchesBranch = branchFilter === 'all' || semester.branch === branchFilter
+      const matchesSchool = schoolFilter === 'all' || semester.school === schoolFilter
+      const matchesStatus =
+        statusFilter === 'all' ||
+        (statusFilter === 'active' ? semester.is_active : !semester.is_active)
+
+      return matchesQuery && matchesSemester && matchesBranch && matchesSchool && matchesStatus
+    })
+  }, [semesters, searchQuery, semesterFilter, branchFilter, schoolFilter, statusFilter])
+
+  const clearFilters = () => {
+    setSearchQuery('')
+    setSemesterFilter('all')
+    setBranchFilter('all')
+    setSchoolFilter('all')
+    setStatusFilter('all')
+  }
 
   const handleCreateClick = () => {
     setSelectedSemester(null)
@@ -161,7 +205,99 @@ export default function AdminSemestersPage() {
             <p className="text-xs text-muted-foreground">Data is loaded from the admin semester API.</p>
           </div>
 
-          <div className="rounded-lg border border-border bg-card p-4">
+          <div className="rounded-lg border border-border bg-card p-4 space-y-4">
+            <div className="grid gap-3 lg:grid-cols-[1fr_auto]">
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <label className="space-y-2 text-sm text-foreground">
+                  <span className="font-medium">Search</span>
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder="Branch or school"
+                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors duration-75 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  />
+                </label>
+
+                <label className="space-y-2 text-sm text-foreground">
+                  <span className="font-medium">Semester</span>
+                  <select
+                    value={semesterFilter}
+                    onChange={(event) => setSemesterFilter(event.target.value === 'all' ? 'all' : Number(event.target.value))}
+                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors duration-75 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  >
+                    <option value="all">All</option>
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map((semester) => (
+                      <option key={semester} value={semester}>
+                        {semester}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="space-y-2 text-sm text-foreground">
+                  <span className="font-medium">Branch</span>
+                  <select
+                    value={branchFilter}
+                    onChange={(event) => setBranchFilter(event.target.value)}
+                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors duration-75 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  >
+                    <option value="all">All</option>
+                    {branches.map((branch) => (
+                      <option key={branch} value={branch}>
+                        {branch}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="space-y-2 text-sm text-foreground">
+                  <span className="font-medium">School</span>
+                  <select
+                    value={schoolFilter}
+                    onChange={(event) => setSchoolFilter(event.target.value)}
+                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors duration-75 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  >
+                    <option value="all">All</option>
+                    {schools.map((school) => (
+                      <option key={school} value={school}>
+                        {school}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div className="flex flex-col gap-3 sm:items-end">
+                <label className="space-y-2 text-sm text-foreground w-full max-w-xs">
+                  <span className="font-medium">Status</span>
+                  <select
+                    value={statusFilter}
+                    onChange={(event) => setStatusFilter(event.target.value as 'all' | 'active' | 'inactive')}
+                    className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors duration-75 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  >
+                    <option value="all">All</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+                </label>
+
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="inline-flex items-center justify-center rounded-md border border-border bg-muted px-4 py-2 text-sm font-medium text-foreground transition-colors duration-75 hover:bg-muted/80"
+                >
+                  Clear Filters
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2 border-t border-border pt-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+              <span>
+                Showing {filteredSemesters.length} of {semesters.length} semesters
+              </span>
+            </div>
+
             {loading ? (
               <div className="py-12 text-center text-sm text-muted-foreground">Loading semesters...</div>
             ) : error ? (
@@ -170,7 +306,7 @@ export default function AdminSemestersPage() {
               </div>
             ) : (
               <SemesterTable
-                semesters={semesters}
+                semesters={filteredSemesters}
                 onEdit={handleEditClick}
                 onDeactivate={handleDeactivate}
               />
