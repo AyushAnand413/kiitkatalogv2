@@ -21,6 +21,8 @@ export default function AdminSubjectsPage() {
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [deactivatingId, setDeactivatingId] = useState<string | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all')
 
   const fetchSubjects = async () => {
     setLoading(true)
@@ -55,6 +57,33 @@ export default function AdminSubjectsPage() {
     }),
     [editingSubject]
   )
+
+  const filteredSubjects = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase()
+
+    return subjects.filter((subject) => {
+      const searchableText = [
+        subject.admin_name,
+        subject.display_name,
+        subject.aliases?.join(' ') ?? '',
+        subject.description ?? '',
+      ]
+        .join(' ')
+        .toLowerCase()
+
+      const matchesSearch = query === '' || searchableText.includes(query)
+      const matchesStatus =
+        statusFilter === 'all' ||
+        (statusFilter === 'active' ? subject.is_active : !subject.is_active)
+
+      return matchesSearch && matchesStatus
+    })
+  }, [searchQuery, statusFilter, subjects])
+
+  const clearFilters = () => {
+    setSearchQuery('')
+    setStatusFilter('all')
+  }
 
   const handleOpenCreate = () => {
     setEditingSubject(null)
@@ -193,12 +222,57 @@ export default function AdminSubjectsPage() {
         )}
 
         {!loading && !error && (
-          <SubjectTable
-            subjects={subjects}
-            onEdit={handleEdit}
-            onDeactivate={handleDeactivate}
-            deactivatingId={deactivatingId ?? undefined}
-          />
+          <div className="space-y-4">
+            <div className="rounded-lg border border-border bg-card p-4">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+                <div className="grid flex-1 gap-3 md:grid-cols-[1.4fr_0.7fr]">
+                  <label className="space-y-2 text-sm text-foreground">
+                    <span className="font-medium">Search</span>
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(event) => setSearchQuery(event.target.value)}
+                      placeholder="Search admin name, display name, aliases, or description"
+                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors duration-75 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    />
+                  </label>
+
+                  <label className="space-y-2 text-sm text-foreground">
+                    <span className="font-medium">Status</span>
+                    <select
+                      value={statusFilter}
+                      onChange={(event) => setStatusFilter(event.target.value as 'all' | 'active' | 'inactive')}
+                      className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors duration-75 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    >
+                      <option value="all">All</option>
+                      <option value="active">Active</option>
+                      <option value="inactive">Inactive</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <div className="text-sm text-muted-foreground">
+                    Showing {filteredSubjects.length} of {subjects.length} subjects
+                  </div>
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="inline-flex items-center justify-center rounded-md border border-border bg-muted px-3 py-2 text-sm font-medium text-foreground transition-colors duration-75 hover:bg-muted/80"
+                  >
+                    Clear Filters
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <SubjectTable
+              subjects={filteredSubjects}
+              onEdit={handleEdit}
+              onDeactivate={handleDeactivate}
+              deactivatingId={deactivatingId ?? undefined}
+            />
+          </div>
         )}
       </div>
     </div>
