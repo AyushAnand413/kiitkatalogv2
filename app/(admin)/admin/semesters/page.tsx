@@ -90,7 +90,7 @@ export default function AdminSemestersPage() {
       const response = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, subject_ids: [] }),
+        body: JSON.stringify(data),
       })
       const payload = await response.json()
 
@@ -163,7 +163,7 @@ export default function AdminSemestersPage() {
 
           <div className="rounded-lg border border-border bg-card p-4">
             {loading ? (
-              <div className="py-12 text-center text-sm text-muted-foreground">Loading semesters…</div>
+              <div className="py-12 text-center text-sm text-muted-foreground">Loading semesters...</div>
             ) : error ? (
               <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
                 {error}

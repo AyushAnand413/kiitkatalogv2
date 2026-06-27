@@ -159,7 +159,7 @@ export default function SemesterForm({
               disabled={isSubmitting}
               className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors duration-75 hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isSubmitting ? 'Saving…' : semester ? 'Save Changes' : 'Create Semester'}
+              {isSubmitting ? 'Saving...' : semester ? 'Save Changes' : 'Create Semester'}
             </button>
           </div>
         </form>
