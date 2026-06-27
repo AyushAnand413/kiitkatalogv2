@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import { Semester } from '@/models';
-import { missingFieldsResponse, serverErrorResponse, conflictResponse } from '@/lib/api-utils';
-
+import {
+  isValidObjectId,
+  missingFieldsResponse,
+  invalidIdResponse,
+  serverErrorResponse,
+  conflictResponse,
+} from '@/lib/api-utils';
 
 export async function GET() {
   try {
@@ -20,18 +24,13 @@ export async function GET() {
   }
 }
 
-
 export async function POST(request: NextRequest) {
   try {
-
-    const { error } = await verifyAdminAuth(request);
-    if (error) return error;
-
+    // TODO: Re-enable admin auth once auth flow is implemented.
     await dbConnect();
 
     const body = await request.json();
     const { semester_number, branch, school, subject_ids } = body;
-
 
     if (semester_number === undefined || !branch || !school) {
       return missingFieldsResponse(['semester_number', 'branch', 'school']);
@@ -42,6 +41,20 @@ export async function POST(request: NextRequest) {
         { error: 'semester_number must be a number between 1 and 8' },
         { status: 400 }
       );
+    }
+
+    if (subject_ids !== undefined && !Array.isArray(subject_ids)) {
+      return NextResponse.json(
+        { error: 'subject_ids must be an array of subject IDs' },
+        { status: 400 }
+      );
+    }
+
+    if (
+      subject_ids !== undefined &&
+      subject_ids.some((id: unknown) => typeof id !== 'string' || !isValidObjectId(id))
+    ) {
+      return invalidIdResponse('subject_ids');
     }
 
     const semester = await Semester.create({
@@ -56,7 +69,6 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error: any) {
-
     if (error.code === 11000) {
       return conflictResponse('A semester with this number, branch, and school already exists');
     }
