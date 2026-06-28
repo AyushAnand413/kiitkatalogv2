@@ -59,11 +59,11 @@ export async function PATCH(
 
     const updatePayload: Record<string, unknown> = {}
 
+    await dbConnect()
     if (subject_id !== undefined) {
       if (!isValidObjectId(subject_id)) {
         return invalidIdResponse('subject_id')
       }
-      await dbConnect()
       const subject = await Subject.findById(subject_id).lean()
       if (!subject) {
         return notFoundResponse('Subject')
@@ -100,7 +100,6 @@ export async function PATCH(
       updatePayload.is_active = Boolean(is_active)
     }
 
-    await dbConnect()
     const paper = await Paper.findByIdAndUpdate(paperId, updatePayload, {
       new: true,
     })
