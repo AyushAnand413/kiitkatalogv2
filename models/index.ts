@@ -7,3 +7,5 @@ export { User } from './user.model';
 export { Note } from './notes.model';
 export { Contribution } from './contribution.model';
 export { Admin } from './admin.model';
+export { SectionSwap } from './SectionSwap';
+export { SwapSectionConfig } from './SwapSectionConfig';
