@@ -1,48 +1,35 @@
 import { NextResponse } from 'next/server';
-
 import dbConnect from '@/lib/mongodb';
-
 import { Paper } from '@/models';
+import {
+  isValidObjectId,
+  invalidIdResponse,
+  notFoundResponse,
+  serverErrorResponse,
+} from '@/lib/api-utils';
 
 export async function GET(
-  request: Request,
-  { params }: {
-    params: Promise<{
-      paperId: string;
-    }>;
-  }
+  _request: Request,
+  { params }: { params: Promise<{ paperId: string }> }
 ) {
   try {
-    await dbConnect();
-
     const { paperId } = await params;
 
-    const paper = await Paper.findById(
-      paperId
-    )
-    //   .populate('subject_id');
+    if (!isValidObjectId(paperId)) {
+      return invalidIdResponse('paperId');
+    }
 
-    console.log(paper);
+    await dbConnect();
 
-    return NextResponse.json({
-      success: true,
-      data: paper,
-    });
+    const paper = await Paper.findOne({ _id: paperId, is_active: true })
+      .lean();
 
-  } catch (error) {
-    console.error(
-      'GET /api/papers/[paperId] error:',
-      error
-    );
+    if (!paper) {
+      return notFoundResponse('Paper');
+    }
 
-    return NextResponse.json(
-      {
-        success: false,
-        message: 'Failed to fetch paper',
-      },
-      {
-        status: 500,
-      }
-    );
+    return NextResponse.json({ success: true, data: paper });
+  } catch (error: any) {
+    return serverErrorResponse('fetch paper', error);
   }
 }
