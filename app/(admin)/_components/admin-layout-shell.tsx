@@ -21,7 +21,7 @@ export function AdminLayoutShell({ children }: { children: React.ReactNode }) {
         <AdminSidebar activePath={pathname} />
       </div>
 
-      {/* ── Mobile drawer overlay ───────────────────────────────────────── */}
+
       {open && (
         <div className="fixed inset-0 z-50 md:hidden">
           <button
