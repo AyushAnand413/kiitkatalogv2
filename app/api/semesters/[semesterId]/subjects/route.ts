@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
+import { Types } from 'mongoose';
 
 import dbConnect from '@/lib/mongodb';
 
-import { Subject, Semester } from '@/models';
+import { Semester } from '@/models';
 
 export async function GET(
   request: Request,
@@ -17,23 +18,43 @@ export async function GET(
 
     const { semesterId } = await params;
 
-    const semester = await Semester.findById(semesterId);
-    
-    if (!semester) {
-      return NextResponse.json({ success: false, message: 'Semester not found' }, { status: 404 });
+    if (!Types.ObjectId.isValid(semesterId)) {
+      return NextResponse.json(
+        { success: false, message: 'Invalid semester ID' },
+        { status: 400 }
+      );
     }
 
-    const subjects = await Subject.find({
-      _id: { $in: semester.subject_ids },
-      is_active: true,
-    });
+    // ── Single aggregation: $match semester → $lookup active subjects ──
+    const result = await Semester.aggregate([
+      { $match: { _id: new Types.ObjectId(semesterId) } },
+      {
+        $lookup: {
+          from: 'subjects',
+          localField: 'subject_ids',
+          foreignField: '_id',
+          as: 'subjects',
+          pipeline: [
+            { $match: { is_active: true } },
+          ],
+        },
+      },
+      { $project: { subjects: 1 } },
+    ]);
+
+    if (!result.length) {
+      return NextResponse.json(
+        { success: false, message: 'Semester not found' },
+        { status: 404 }
+      );
+    }
 
     return NextResponse.json({
       success: true,
-      data: subjects,
+      data: result[0].subjects,
     });
 
-  } catch (error) {
+  } catch (error: any) {
     console.error(
       'GET /api/semesters/[semesterId]/subjects error:',
       error
