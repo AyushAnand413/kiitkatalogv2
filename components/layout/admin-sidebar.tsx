@@ -10,7 +10,7 @@ interface INavItem {
 }
 
 const NAV: INavItem[] = [
-    { href: "/admin/dashboard", label: "Overview", icon: LayoutDashboard, built: false },
+    { href: "/admin/semesters", label: "Semesters", icon: LayoutDashboard, built: true },
     { href: "/admin/papers", label: "Papers", icon: FileText, built: true },
     { href: "/admin/subjects", label: "Subjects", icon: BookOpen, built: true },
     { href: "/admin/notes", label: "Notes", icon: BookOpen, built: false },
