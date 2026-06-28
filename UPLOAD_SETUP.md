@@ -65,7 +65,7 @@ In `app/(admin)/admin/dashboard/page.tsx`:
 ```typescript
 'use client';
 
-import PaperUploadForm from '../components/PaperUploadForm';
+import PaperUploadForm from '../_components/PaperUploadForm';
 
 export default function AdminDashboard() {
   return (
