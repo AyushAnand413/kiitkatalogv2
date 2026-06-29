@@ -1,3 +1,5 @@
+import React from 'react'
+
 interface SemesterSubjectValue {
   _id?: string
   admin_name?: string
@@ -66,7 +68,6 @@ export default function SemesterTable({ semesters, onEdit, onDeactivate }: Semes
             <th className="px-4 py-3">Semester</th>
             <th className="px-4 py-3">Branch</th>
             <th className="px-4 py-3">School</th>
-            <th className="px-4 py-3">Subjects</th>
             <th className="px-4 py-3">Status</th>
             <th className="px-4 py-3">Created</th>
             <th className="px-4 py-3">Actions</th>
@@ -90,54 +91,51 @@ export default function SemesterTable({ semesters, onEdit, onDeactivate }: Semes
                 .filter((label): label is string => Boolean(label.trim()))
 
               return (
-                <tr key={semester._id} className="transition-colors duration-75 hover:bg-muted/20">
-                  <td className="px-4 py-3 font-medium text-foreground">{semester.semester_number}</td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">{semester.branch}</td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">{semester.school}</td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">
-                    <div className="flex flex-col gap-1">
-                      {subjectLabels.length > 0 ? (
-                        subjectLabels.map((label, index) => (
-                          <span key={`${semester._id}-${index}`}>{label}</span>
-                        ))
-                      ) : (
-                        <span>No subjects</span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className={badgeClass}>{activeLabel}</span>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">{formatDate(semester.createdAt)}</td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onEdit(semester)}
-                        className="rounded-md border border-border bg-muted px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors duration-75 hover:bg-muted/80"
-                      >
-                        Edit
-                      </button>
-                      {semester.is_active ? (
+                <React.Fragment key={semester._id}>
+                  <tr key={`${semester._id}-main`} className="transition-colors duration-75 hover:bg-muted/20">
+                    <td className="px-4 py-3 font-medium text-foreground">{semester.semester_number}</td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">{semester.branch}</td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">{semester.school}</td>
+                    <td className="px-4 py-3">
+                      <span className={badgeClass}>{activeLabel}</span>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">{formatDate(semester.createdAt)}</td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">
+                      <div className="flex flex-wrap gap-2">
                         <button
                           type="button"
-                          onClick={() => onDeactivate(semester._id)}
-                          className="rounded-md border border-destructive bg-red-50 px-2.5 py-1 text-[11px] font-medium text-red-700 transition-colors duration-75 hover:bg-red-100"
+                          onClick={() => onEdit(semester)}
+                          className="rounded-md border border-border bg-muted px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors duration-75 hover:bg-muted/80"
                         >
-                          Deactivate
+                          Edit
                         </button>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled
-                          className="rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-500"
-                        >
-                          Inactive
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
+                        {semester.is_active ? (
+                          <button
+                            type="button"
+                            onClick={() => onDeactivate(semester._id)}
+                            className="rounded-md border border-destructive bg-red-50 px-2.5 py-1 text-[11px] font-medium text-red-700 transition-colors duration-75 hover:bg-red-100"
+                          >
+                            Deactivate
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled
+                            className="rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-500"
+                          >
+                            Inactive
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                  <tr key={`${semester._id}-subjects`} className="bg-muted/5 border-b border-border/80">
+                    <td colSpan={6} className="px-4 pt-3 pb-4 text-xs text-muted-foreground">
+                      <span className="font-semibold text-foreground">Subjects:</span>{' '}
+                      {subjectLabels.length > 0 ? subjectLabels.join(', ') : 'No subjects'}
+                    </td>
+                  </tr>
+                </React.Fragment>
               )
             })
           )}
