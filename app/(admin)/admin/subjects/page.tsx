@@ -185,27 +185,38 @@ export default function AdminSubjectsPage() {
 
       <div className="space-y-4">
         {formOpen && (
-          <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-            <div className="mb-4 flex items-center justify-between gap-4">
-              <div>
-                <h2 className="text-sm font-semibold text-foreground">
-                  {editingSubject ? 'Edit subject' : 'Create a new subject'}
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  {editingSubject
-                    ? 'Update the subject details below.'
-                    : 'Enter subject details and save.'}
-                </p>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-background shadow-lg">
+              <div className="flex items-center justify-between border-b border-border px-5 py-4">
+                <div>
+                  <h2 className="text-base font-semibold text-foreground">
+                    {editingSubject ? 'Edit subject' : 'Create subject'}
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    {editingSubject
+                      ? 'Update the subject details below.'
+                      : 'Enter subject details and save.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCloseForm}
+                  className="rounded-md px-3 py-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+                >
+                  Close
+                </button>
+              </div>
+              <div className="px-5 py-5">
+                <SubjectForm
+                  initialValues={defaultFormValues}
+                  onSubmit={handleFormSubmit}
+                  onCancel={handleCloseForm}
+                  submitting={submitting}
+                  error={formError ?? undefined}
+                  actionLabel={editingSubject ? 'Save changes' : 'Create subject'}
+                />
               </div>
             </div>
-            <SubjectForm
-              initialValues={defaultFormValues}
-              onSubmit={handleFormSubmit}
-              onCancel={handleCloseForm}
-              submitting={submitting}
-              error={formError ?? undefined}
-              actionLabel={editingSubject ? 'Save changes' : 'Create subject'}
-            />
           </div>
         )}
 

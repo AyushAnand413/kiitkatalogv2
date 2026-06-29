@@ -167,7 +167,7 @@ export default function SubjectForm({
           Cancel
         </Button>
         <Button type="submit" size="sm" className="w-full sm:w-auto" disabled={submitting}>
-          {submitting ? 'Saving…' : actionLabel}
+          {submitting ? 'Saving...' : actionLabel}
         </Button>
       </div>
     </form>
