@@ -4,12 +4,19 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import SemesterForm from '../../_components/SemesterForm'
 import SemesterTable from '../../_components/SemesterTable'
 
+interface SemesterSubjectValue {
+  _id?: string
+  admin_name?: string
+  display_name?: string
+  is_active?: boolean
+}
+
 interface SemesterItem {
   _id: string
   semester_number: number
   branch: string
   school: string
-  subject_ids: Array<unknown>
+  subject_ids: Array<SemesterSubjectValue | string | null | undefined>
   is_active: boolean
   createdAt: string
 }

@@ -1,10 +1,17 @@
+interface SemesterSubjectValue {
+  _id?: string
+  admin_name?: string
+  display_name?: string
+  is_active?: boolean
+}
+
 interface SemesterTableProps {
   semesters: Array<{
     _id: string
     semester_number: number
     branch: string
     school: string
-    subject_ids: Array<unknown>
+    subject_ids: Array<SemesterSubjectValue | string | null | undefined>
     is_active: boolean
     createdAt: string
   }>
@@ -13,7 +20,7 @@ interface SemesterTableProps {
     semester_number: number
     branch: string
     school: string
-    subject_ids: Array<unknown>
+    subject_ids: Array<SemesterSubjectValue | string | null | undefined>
     is_active: boolean
     createdAt: string
   }) => void
@@ -26,6 +33,28 @@ function formatDate(value: string) {
     month: 'short',
     year: 'numeric',
   })
+}
+
+function formatSubjectLabel(subject: SemesterSubjectValue | string | null | undefined) {
+  if (typeof subject === 'string') {
+    return subject.trim()
+  }
+
+  if (subject && typeof subject === 'object') {
+    const displayName = subject.display_name?.trim()
+    const adminName = subject.admin_name?.trim()
+
+    if (displayName || adminName) {
+      return displayName && adminName ? `${displayName} (${adminName})` : displayName || adminName || 'Unknown subject'
+    }
+
+    const fallbackId = (subject as { _id?: unknown })._id
+    if (typeof fallbackId === 'string' && fallbackId.trim()) {
+      return fallbackId.trim()
+    }
+  }
+
+  return ''
 }
 
 export default function SemesterTable({ semesters, onEdit, onDeactivate }: SemesterTableProps) {
@@ -56,13 +85,26 @@ export default function SemesterTable({ semesters, onEdit, onDeactivate }: Semes
               const badgeClass = semester.is_active
                 ? 'inline-flex rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700'
                 : 'inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-700'
+              const subjectLabels = (semester.subject_ids ?? [])
+                .map(formatSubjectLabel)
+                .filter((label): label is string => Boolean(label.trim()))
 
               return (
                 <tr key={semester._id} className="transition-colors duration-75 hover:bg-muted/20">
                   <td className="px-4 py-3 font-medium text-foreground">{semester.semester_number}</td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">{semester.branch}</td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">{semester.school}</td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">{semester.subject_ids?.length ?? 0}</td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">
+                    <div className="flex flex-col gap-1">
+                      {subjectLabels.length > 0 ? (
+                        subjectLabels.map((label, index) => (
+                          <span key={`${semester._id}-${index}`}>{label}</span>
+                        ))
+                      ) : (
+                        <span>No subjects</span>
+                      )}
+                    </div>
+                  </td>
                   <td className="px-4 py-3">
                     <span className={badgeClass}>{activeLabel}</span>
                   </td>
