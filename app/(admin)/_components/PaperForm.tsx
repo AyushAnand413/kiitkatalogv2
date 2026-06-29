@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -16,12 +16,20 @@ export interface PaperFormValues {
   is_active: boolean
 }
 
+interface SubjectOption {
+  _id: string
+  admin_name: string
+  display_name: string
+  is_active: boolean
+}
+
 interface PaperFormProps {
   initialValues: PaperFormValues
   onSubmit: (values: PaperFormValues) => void
   onCancel: () => void
   submitting: boolean
   error?: string
+  subjects: SubjectOption[]
 }
 
 const inputClass =
@@ -44,11 +52,9 @@ const PARSE_STATUSES = [
   { value: 'needs_review', label: 'Needs review' },
 ]
 
-export default function PaperForm({ initialValues, onSubmit, onCancel, submitting, error }: PaperFormProps) {
+export default function PaperForm({ initialValues, onSubmit, onCancel, submitting, error, subjects }: PaperFormProps) {
   const [values, setValues] = useState<PaperFormValues>(initialValues)
-  const [fieldErrors, setFieldErrors] = useState<{ display_name?: string; subject_id?: string; year?: string }>(
-    {}
-  )
+  const [fieldErrors, setFieldErrors] = useState<{ display_name?: string; subject_id?: string; year?: string }>({})
 
   const handleChange = (field: keyof PaperFormValues, value: string | boolean | number) => {
     setValues((prev) => ({ ...prev, [field]: value }))
@@ -65,7 +71,7 @@ export default function PaperForm({ initialValues, onSubmit, onCancel, submittin
       nextFieldErrors.display_name = 'Display name is required.'
     }
     if (!values.subject_id.trim()) {
-      nextFieldErrors.subject_id = 'Subject ID is required.'
+      nextFieldErrors.subject_id = 'Please select a subject.'
     }
     if (!values.year || Number.isNaN(values.year)) {
       nextFieldErrors.year = 'Valid year is required.'
@@ -105,15 +111,22 @@ export default function PaperForm({ initialValues, onSubmit, onCancel, submittin
 
         <div>
           <label htmlFor="subject_id" className="mb-2 block text-xs font-medium text-foreground">
-            Subject ID
+            Subject
           </label>
-          <Input
+          <select
             id="subject_id"
             value={values.subject_id}
             onChange={(event) => handleChange('subject_id', event.target.value)}
             className={inputClass}
             disabled={submitting}
-          />
+          >
+            <option value="">Select a subject</option>
+            {subjects.map((subject) => (
+              <option key={subject._id} value={subject._id}>
+                {`${subject.display_name} (${subject.admin_name})`}
+              </option>
+            ))}
+          </select>
           {fieldErrors.subject_id && <p className="mt-1 text-xs text-destructive">{fieldErrors.subject_id}</p>}
         </div>
       </div>

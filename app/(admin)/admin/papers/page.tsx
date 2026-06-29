@@ -12,11 +12,20 @@ interface ApiResponse<T> {
     error?: string
 }
 
+interface SubjectOption {
+    _id: string
+    admin_name: string
+    display_name: string
+    is_active: boolean
+}
+
 export default function AdminPapersPage() {
     const [papers, setPapers] = useState<PaperItem[]>([])
+    const [subjects, setSubjects] = useState<SubjectOption[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [editingPaper, setEditingPaper] = useState<PaperItem | null>(null)
+    const [uploadModalOpen, setUploadModalOpen] = useState(false)
     const [formOpen, setFormOpen] = useState(false)
     const [submitting, setSubmitting] = useState(false)
     const [formError, setFormError] = useState<string | null>(null)
@@ -47,13 +56,30 @@ export default function AdminPapersPage() {
         }
     }
 
+    const fetchSubjects = async () => {
+        try {
+            const response = await fetch('/api/admin/subjects')
+            const result = (await response.json()) as { success: boolean; subjects?: SubjectOption[]; error?: string }
+            if (!response.ok || !result.success) {
+                setSubjects([])
+            } else {
+                setSubjects(result.subjects ?? [])
+            }
+        } catch (err) {
+            setSubjects([])
+        }
+    }
+
     useEffect(() => {
-        fetchPapers()
+        void fetchPapers()
+        void fetchSubjects()
     }, [])
 
     useEffect(() => {
         setCurrentYear(new Date().getFullYear())
     }, [])
+
+    const activeSubjects = useMemo(() => subjects.filter((subject) => subject.is_active), [subjects])
 
     const defaultFormValues: PaperFormValues = useMemo(
         () => ({
@@ -120,9 +146,21 @@ export default function AdminPapersPage() {
         setActiveStatusFilter('all')
     }
 
+    const openUploadModal = () => {
+        setEditingPaper(null)
+        setFormError(null)
+        setFormOpen(false)
+        setUploadModalOpen(true)
+    }
+
+    const closeUploadModal = () => {
+        setUploadModalOpen(false)
+    }
+
     const openEditForm = (paper: PaperItem) => {
         setEditingPaper(paper)
         setFormError(null)
+        setUploadModalOpen(false)
         setFormOpen(true)
     }
 
@@ -190,35 +228,70 @@ export default function AdminPapersPage() {
                     <h1 className="text-lg font-bold tracking-tight text-foreground">Paper Management</h1>
                     <p className="text-xs text-muted-foreground">Upload, edit metadata, and deactivate papers.</p>
                 </div>
-                <div className="flex gap-2 flex-wrap">
-                    <Button onClick={fetchPapers}>Refresh Papers</Button>
+                <div className="flex flex-wrap gap-2">
+                    <Button onClick={openUploadModal}>Upload Paper</Button>
+                    <Button variant="outline" onClick={fetchPapers}>Refresh Papers</Button>
                 </div>
             </div>
 
             <div className="space-y-6">
-                <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-                    <div className="mb-4">
-                        <h2 className="text-sm font-semibold text-foreground">Upload a new paper</h2>
-                        <p className="text-xs text-muted-foreground">Use the existing upload form to add paper PDFs to the database.</p>
-                    </div>
-                    <PaperUploadForm />
-                </div>
-
-                {formOpen && (
-                    <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-                        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                                <h2 className="text-sm font-semibold text-foreground">Edit paper metadata</h2>
-                                <p className="text-xs text-muted-foreground">Update display fields and parser status for the selected paper.</p>
+                {uploadModalOpen && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+                        <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-background shadow-lg">
+                            <div className="flex items-center justify-between border-b border-border px-5 py-4">
+                                <div>
+                                    <h2 className="text-base font-semibold text-foreground">Upload paper</h2>
+                                    <p className="text-xs text-muted-foreground">Attach a paper PDF to an active subject.</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={closeUploadModal}
+                                    className="rounded-md px-3 py-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+                                >
+                                    Close
+                                </button>
+                            </div>
+                            <div className="px-5 py-5">
+                                <PaperUploadForm
+                                    subjects={activeSubjects}
+                                    onCancel={closeUploadModal}
+                                    onSuccess={async () => {
+                                        await fetchPapers()
+                                        setUploadModalOpen(false)
+                                    }}
+                                />
                             </div>
                         </div>
-                        <PaperForm
-                            initialValues={defaultFormValues}
-                            onSubmit={handleFormSubmit}
-                            onCancel={handleCancel}
-                            submitting={submitting}
-                            error={formError ?? undefined}
-                        />
+                    </div>
+                )}
+
+                {formOpen && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+                        <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-background shadow-lg">
+                            <div className="flex items-center justify-between border-b border-border px-5 py-4">
+                                <div>
+                                    <h2 className="text-sm font-semibold text-foreground">Edit paper metadata</h2>
+                                    <p className="text-xs text-muted-foreground">Update display fields and parser status for the selected paper.</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={handleCancel}
+                                    className="rounded-md px-3 py-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+                                >
+                                    Close
+                                </button>
+                            </div>
+                            <div className="px-5 py-5">
+                                <PaperForm
+                                    initialValues={defaultFormValues}
+                                    onSubmit={handleFormSubmit}
+                                    onCancel={handleCancel}
+                                    submitting={submitting}
+                                    error={formError ?? undefined}
+                                    subjects={activeSubjects}
+                                />
+                            </div>
+                        </div>
                     </div>
                 )}
 

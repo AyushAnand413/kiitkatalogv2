@@ -17,17 +17,30 @@ import { cn } from '@/lib/utils'
 
 interface IUploadFormData {
   subjectId: string
-  year:      number
+  year: number
   paperType: string
+}
+
+interface SubjectOption {
+  _id: string
+  admin_name: string
+  display_name: string
+  is_active: boolean
+}
+
+interface PaperUploadFormProps {
+  subjects: SubjectOption[]
+  onCancel?: () => void
+  onSuccess?: () => void
 }
 
 // ── Exam type options — must match DB Paper.exam_type: midsem|endsem|supplementary|quiz ──
 
 const PAPER_TYPES = [
-  { value: 'endsem',        label: 'End Semester'  },
-  { value: 'midsem',        label: 'Mid Semester'  },
+  { value: 'endsem', label: 'End Semester' },
+  { value: 'midsem', label: 'Mid Semester' },
   { value: 'supplementary', label: 'Supplementary' },
-  { value: 'quiz',          label: 'Quiz'          },
+  { value: 'quiz', label: 'Quiz' },
 ]
 
 // ── Shared input class — design system tokens ─────────────────────────────────
@@ -42,18 +55,18 @@ const inputClass = cn(
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export default function PaperUploadForm() {
+export default function PaperUploadForm({ subjects, onCancel, onSuccess }: PaperUploadFormProps) {
   const router = useRouter()
 
   const [formData, setFormData] = useState<IUploadFormData>({
     subjectId: '',
-    year:      2026,
+    year: 2026,
     paperType: 'endsem',
   })
-  const [file,     setFile]     = useState<File | null>(null)
-  const [loading,  setLoading]  = useState(false)
-  const [error,    setError]    = useState<string | null>(null)
-  const [success,  setSuccess]  = useState(false)
+  const [file, setFile] = useState<File | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState(false)
   const [progress, setProgress] = useState(0)
 
   useEffect(() => {
@@ -72,14 +85,14 @@ export default function PaperUploadForm() {
     const selected = e.target.files?.[0]
     if (!selected) return
     if (selected.type !== 'application/pdf') { setError('Only PDF files are allowed'); return }
-    if (selected.size > 50 * 1024 * 1024)   { setError('File must be smaller than 50 MB'); return }
+    if (selected.size > 50 * 1024 * 1024) { setError('File must be smaller than 50 MB'); return }
     setFile(selected)
     setError(null)
   }
 
   const handleSubmit = async (e: { preventDefault(): void }) => {
     e.preventDefault()
-    if (!file || !formData.subjectId) { setError('Please select a file and enter a subject ID'); return }
+    if (!file || !formData.subjectId) { setError('Please select a file and select a subject'); return }
 
     setLoading(true)
     setError(null)
@@ -103,12 +116,12 @@ export default function PaperUploadForm() {
       // ── Step 3: create Paper record in MongoDB ────────────────────────────
       setProgress(75)
       const paperRes = await fetch('/api/admin/papers', {
-        method:  'POST',
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          subjectId:    formData.subjectId,
-          year:         formData.year,
-          exam_type:    formData.paperType,
+          subjectId: formData.subjectId,
+          year: formData.year,
+          exam_type: formData.paperType,
           r2StorageKey: s3Key,
         }),
       })
@@ -126,6 +139,7 @@ export default function PaperUploadForm() {
 
       setProgress(100)
       setSuccess(true)
+      onSuccess?.()
       setFormData({ subjectId: '', year: new Date().getFullYear(), paperType: 'endsem' })
       setFile(null)
       router.refresh()
@@ -139,21 +153,27 @@ export default function PaperUploadForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-
-      {/* Subject ID */}
+      {/* Subject */}
       <div>
         <label htmlFor="subjectId" className="mb-1.5 block text-xs font-medium text-foreground">
-          Subject ID <span className="text-destructive">*</span>
+          Subject <span className="text-destructive">*</span>
         </label>
-        <input
-          type="text" id="subjectId" name="subjectId"
-          value={formData.subjectId} onChange={handleChange}
-          placeholder="MongoDB ObjectId of the subject"
-          className={inputClass} required disabled={loading}
-        />
-        <p className="mt-1 text-[11px] text-muted-foreground">
-          Find the subject _id in the subjects collection.
-        </p>
+        <select
+          id="subjectId"
+          name="subjectId"
+          value={formData.subjectId}
+          onChange={handleChange}
+          className={inputClass}
+          required
+          disabled={loading}
+        >
+          <option value="">Select a subject</option>
+          {subjects.map((subject) => (
+            <option key={subject._id} value={subject._id}>
+              {`${subject.display_name} (${subject.admin_name})`}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Year + Exam type — side by side */}
@@ -237,10 +257,16 @@ export default function PaperUploadForm() {
         </div>
       )}
 
-      {/* Submit */}
-      <Button type="submit" disabled={loading || !file} className="w-full">
-        {loading ? `Uploading… ${progress}%` : 'Upload paper'}
-      </Button>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+        {onCancel && (
+          <Button type="button" variant="outline" onClick={onCancel} disabled={loading} className="w-full sm:w-auto">
+            Cancel
+          </Button>
+        )}
+        <Button type="submit" disabled={loading || !file} className="w-full sm:w-auto">
+          {loading ? `Uploading… ${progress}%` : 'Upload paper'}
+        </Button>
+      </div>
     </form>
   )
 }
