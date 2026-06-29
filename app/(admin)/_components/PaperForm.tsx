@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import SubjectSelector from '@/app/(admin)/_components/SubjectSelector'
 
 export interface PaperFormValues {
   display_name: string
@@ -113,20 +114,16 @@ export default function PaperForm({ initialValues, onSubmit, onCancel, submittin
           <label htmlFor="subject_id" className="mb-2 block text-xs font-medium text-foreground">
             Subject
           </label>
-          <select
+          <SubjectSelector
             id="subject_id"
+            subjects={subjects}
             value={values.subject_id}
-            onChange={(event) => handleChange('subject_id', event.target.value)}
-            className={inputClass}
+            onChange={(value) => handleChange('subject_id', value)}
+            placeholder="Select a subject"
             disabled={submitting}
-          >
-            <option value="">Select a subject</option>
-            {subjects.map((subject) => (
-              <option key={subject._id} value={subject._id}>
-                {`${subject.display_name} (${subject.admin_name})`}
-              </option>
-            ))}
-          </select>
+            required
+            className={inputClass}
+          />
           {fieldErrors.subject_id && <p className="mt-1 text-xs text-destructive">{fieldErrors.subject_id}</p>}
         </div>
       </div>

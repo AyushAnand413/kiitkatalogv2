@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { CheckCircle2, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import SubjectSelector from '@/app/(admin)/_components/SubjectSelector'
 
 // ── PaperUploadForm ───────────────────────────────────────────────────────────
 // Three-step zero-egress upload flow:
@@ -158,22 +159,17 @@ export default function PaperUploadForm({ subjects, onCancel, onSuccess }: Paper
         <label htmlFor="subjectId" className="mb-1.5 block text-xs font-medium text-foreground">
           Subject <span className="text-destructive">*</span>
         </label>
-        <select
+        <SubjectSelector
           id="subjectId"
           name="subjectId"
+          subjects={subjects}
           value={formData.subjectId}
-          onChange={handleChange}
-          className={inputClass}
-          required
+          onChange={(value) => handleChange({ target: { name: 'subjectId', value } } as React.ChangeEvent<HTMLSelectElement>)}
+          placeholder="Select a subject"
           disabled={loading}
-        >
-          <option value="">Select a subject</option>
-          {subjects.map((subject) => (
-            <option key={subject._id} value={subject._id}>
-              {`${subject.display_name} (${subject.admin_name})`}
-            </option>
-          ))}
-        </select>
+          required
+          className={inputClass}
+        />
       </div>
 
       {/* Year + Exam type — side by side */}
