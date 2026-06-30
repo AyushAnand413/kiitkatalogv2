@@ -13,7 +13,7 @@ const NAV: INavItem[] = [
     { href: "/admin/semesters", label: "Semesters", icon: LayoutDashboard, built: true },
     { href: "/admin/papers", label: "Papers", icon: FileText, built: true },
     { href: "/admin/subjects", label: "Subjects", icon: BookOpen, built: true },
-    { href: "/admin/notes", label: "Notes", icon: BookOpen, built: false },
+    { href: "/admin/notes", label: "Notes", icon: BookOpen, built: true },
     { href: "/admin/users", label: "Users", icon: Users, built: false },
     { href: "/admin/swap", label: "Section Swap", icon: ArrowLeftRight, built: true },
 ]
