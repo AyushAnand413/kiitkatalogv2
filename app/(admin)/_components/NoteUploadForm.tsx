@@ -53,27 +53,43 @@ export default function NoteUploadForm() {
         setFileEntries(prev => prev.filter((_, i) => i !== index))
     }
 
+    const handleMultipleFiles = (files: FileList) => {
+        const newEntries = Array.from(files).map(file => ({
+            title: file.name.replace(/\.[^/.]+$/, ''),
+            chapter: '',
+            file,
+            r2StorageKey: '',
+            file_url: '',
+        }))
+        setFileEntries(newEntries)
+    }
+
     const updateEntry = (index: number, field: keyof NoteFileEntry, value: any) => {
         setFileEntries(prev => prev.map((entry, i) => i === index ? { ...entry, [field]: value } : entry))
     }
 
-    const uploadToR2 = async (file: File): Promise<{ r2StorageKey: string; file_url: string }> => {
-        // Step 1: get presigned URL (same endpoint as papers)
-        const urlRes = await fetch('/api/admin/upload/generate-url', { method: 'POST' })
+    const uploadToR2 = async (file: File, index: number): Promise<{ r2StorageKey: string; file_url: string }> => {
+        const selectedSubject = subjects.find(s => s._id === subjectId)
+        const subjectCode = selectedSubject?.admin_name ?? subjectId // fallback to id if not found
+        const prefix = `notes_${subjectCode}_${contentType}_${index + 1}`
+        
+        const urlRes = await fetch('/api/admin/upload/generate-url', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ keyname_prefix: prefix, folder: 'notes' }),
+        })
         if (!urlRes.ok) throw new Error('Failed to generate upload URL')
         const { presignedUrl, s3Key } = await urlRes.json()
 
-        // Step 2: PUT directly to R2
         const uploadRes = await fetch(presignedUrl, {
             method: 'PUT',
             body: file,
-            headers: { 'Content-Type': file.type },
+            headers: { 'Content-Type': 'application/pdf' },
         })
-        if (!uploadRes.ok) throw new Error('Failed to upload file to storage')
+        if (!uploadRes.ok) throw new Error(`R2 upload failed: ${uploadRes.status}`)
 
         return { r2StorageKey: s3Key, file_url: '' }
     }
-
     const handleSubmit = async () => {
         setError(null)
         setSuccess(null)
@@ -91,10 +107,9 @@ export default function NoteUploadForm() {
 
         setUploading(true)
         try {
-            // Upload all files to R2 first
             const uploaded = await Promise.all(
-                fileEntries.map(async (entry) => {
-                    const { r2StorageKey, file_url } = await uploadToR2(entry.file!)
+                fileEntries.map(async (entry, index) => {
+                    const { r2StorageKey, file_url } = await uploadToR2(entry.file!, index)
                     return {
                         title: entry.title,
                         chapter: entry.chapter,
@@ -135,6 +150,8 @@ export default function NoteUploadForm() {
 
     const inputClass = "w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
     const labelClass = "space-y-1 text-sm text-foreground"
+
+    const allFilesSelected = fileEntries.every(e => e.file !== null)
 
     return (
         <div className="space-y-4">
@@ -188,16 +205,33 @@ export default function NoteUploadForm() {
             <div className="space-y-3">
                 <div className="flex items-center justify-between">
                     <span className="text-sm font-medium text-foreground">
-                        Files ({fileEntries.length}) {fileEntries.length > 1 && <span className="text-xs text-muted-foreground ml-1">— will be grouped as one set</span>}
+                        Files ({fileEntries.length}){fileEntries.length > 1 && (
+                            <span className="text-xs text-muted-foreground ml-1">— will be grouped as one set</span>
+                        )}
                     </span>
-                    <button
-                        type="button"
-                        onClick={addFileEntry}
-                        className="text-xs text-primary hover:underline"
-                    >
+                    <button type="button" onClick={addFileEntry} className="text-xs text-primary hover:underline">
                         + Add another file
                     </button>
                 </div>
+
+                {/* Drop zone — only show when no files selected yet */}
+                {!allFilesSelected && (
+                    <div className="rounded-md border border-dashed border-border bg-muted/20 p-4">
+                        <label className="cursor-pointer flex flex-col items-center gap-1 py-2">
+                            <span className="text-sm text-primary hover:underline">Click to select one or more files</span>
+                            <span className="text-xs text-muted-foreground">Selecting multiple files auto-creates one entry per file</span>
+                            <input
+                                type="file"
+                                accept=".pdf,.ppt,.pptx"
+                                multiple
+                                className="hidden"
+                                onChange={e => {
+                                    if (e.target.files?.length) handleMultipleFiles(e.target.files)
+                                }}
+                            />
+                        </label>
+                    </div>
+                )}
 
                 {fileEntries.map((entry, index) => (
                     <div key={index} className="rounded-md border border-border bg-muted/30 p-3 space-y-3">
@@ -238,19 +272,46 @@ export default function NoteUploadForm() {
                             </label>
                         </div>
 
-                        <label className={labelClass}>
+                        {/* File display — div not label to prevent click-to-clear bug */}
+                        <div className={labelClass}>
                             <span className="font-medium">File <span className="text-destructive">*</span></span>
-                            <input
-                                type="file"
-                                accept=".pdf,.ppt,.pptx"
-                                onChange={e => updateEntry(index, 'file', e.target.files?.[0] ?? null)}
-                                className={inputClass}
-                            />
-                        </label>
+                            {entry.file ? (
+                                <div className="flex items-center justify-between rounded-md border border-border bg-background px-3 py-2 text-sm">
+                                    <span className="truncate text-green-500">✓ {entry.file.name}</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setFileEntries(prev => prev.map((e, i) =>
+                                            i === index ? { ...e, file: null } : e
+                                        ))}
+                                        className="ml-2 text-xs text-destructive hover:underline shrink-0"
+                                    >
+                                        Clear
+                                    </button>
+                                </div>
+                            ) : (
+                                <input
+                                    type="file"
+                                    accept=".pdf,.ppt,.pptx"
+                                    onChange={e => {
+                                        const file = e.target.files?.[0] ?? null
+                                        if (file) {
+                                            const nameWithoutExt = file.name.replace(/\.[^/.]+$/, '')
+                                            setFileEntries(prev => prev.map((entry, i) =>
+                                                i === index
+                                                    ? { ...entry, file, title: entry.title || nameWithoutExt }
+                                                    : entry
+                                            ))
+                                        }
+                                    }}
+                                    className={inputClass}
+                                />
+                            )}
+                        </div>
                     </div>
                 ))}
             </div>
 
+            {/* Error / success / submit — outside the map */}
             {error && <p className="text-sm text-destructive">{error}</p>}
             {success && <p className="text-sm text-green-500">{success}</p>}
 
@@ -260,7 +321,10 @@ export default function NoteUploadForm() {
                 disabled={uploading}
                 className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
-                {uploading ? 'Uploading...' : `Upload ${fileEntries.length > 1 ? `${fileEntries.length} files as a set` : 'note'}`}
+                {uploading
+                    ? 'Uploading...'
+                    : `Upload ${fileEntries.length > 1 ? `${fileEntries.length} files as a set` : 'note'}`
+                }
             </button>
         </div>
     )

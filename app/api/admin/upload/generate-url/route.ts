@@ -15,12 +15,14 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json().catch(() => ({}));
     const keyname_prefix = body.keyname_prefix;
+    const folder = body.folder ?? 'papers'; // 'notes' or 'papers'
     const prefixStr = keyname_prefix ? `${keyname_prefix}` : '';
 
-    // Generate unique key for the PDF file
+    // Generate a unique file name using UUID and timestamp
     const fileId = randomUUID();
     const timestamp = Date.now();
-    const s3Key = `papers/${prefixStr}-${timestamp}-${fileId}.pdf`;
+    const s3Key = `${folder}/${prefixStr}-${timestamp}-${fileId}.pdf`;
+    // console.log('Generated R2 key:', s3Key); // this was just for debugging purposes, you can uncomment it if you want to see the generated key in the server logs(terminal)
 
     // Create a signed URL that allows PUT operation
     const command = new PutObjectCommand({
