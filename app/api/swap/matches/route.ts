@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { connection } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import { SectionSwap } from '@/models';
 
@@ -14,6 +15,8 @@ import { SectionSwap } from '@/models';
 // Results include matchedOnSection + matchedOnRank
 // ============================================================
 export async function GET(request: NextRequest) {
+  await connection();
+
   try {
     const { searchParams } = new URL(request.url);
     const email = searchParams.get('email');

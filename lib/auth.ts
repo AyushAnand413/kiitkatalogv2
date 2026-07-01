@@ -1,18 +1,31 @@
-import { getServerSession } from 'next-auth';
+import { auth } from '@/auth';
 import { NextRequest, NextResponse } from 'next/server';
 
 /**
  * Verify that the request is from an authenticated admin user
- * Currently skips authentication - will be implemented after auth system is set up
  * @returns { session, error } - session object if valid, error response if not
  */
-export async function verifyAdminAuth(request: NextRequest) {
+export async function verifyAdminAuth(_request?: NextRequest) {
   try {
-    // TODO: Implement proper authentication after NextAuth is configured
-    // For now, skipping auth checks during development
+    const session = await auth();
+    const allowedRoles = ['admin', 'superadmin', 'moderator'];
+
+    if (
+      !session?.user ||
+      session.user.userType !== 'admin' ||
+      !allowedRoles.includes(session.user.role)
+    ) {
+      return {
+        session: null,
+        error: NextResponse.json(
+          { error: 'Unauthorized' },
+          { status: 401 }
+        ),
+      };
+    }
 
     return {
-      session: { user: { email: 'dev@admin.local' } },
+      session,
       error: null,
     };
   } catch (error) {

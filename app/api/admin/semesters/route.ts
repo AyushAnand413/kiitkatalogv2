@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import { Semester } from '@/models';
 import {
@@ -9,8 +10,11 @@ import {
   conflictResponse,
 } from '@/lib/api-utils';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const { error } = await verifyAdminAuth(request);
+    if (error) return error;
+
     await dbConnect();
 
     const semesters = await Semester.find()
@@ -26,7 +30,9 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    // TODO: Re-enable admin auth once auth flow is implemented.
+    const { error } = await verifyAdminAuth(request);
+    if (error) return error;
+
     await dbConnect();
 
     const body = await request.json();

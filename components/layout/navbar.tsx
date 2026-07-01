@@ -1,17 +1,13 @@
 import Link from 'next/link'
-import { Search, GraduationCap, Bell, LogOut } from 'lucide-react'
+import { Search, GraduationCap, Bell } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/shared/theme-toggle'
 import { cn } from '@/lib/utils'
+import { SignOutButton } from './sign-out-button'
 
 // ── Navbar ────────────────────────────────────────────────────────────────────
 // Sticky top nav for all user-facing pages.
 //
-// Auth wiring — TODO for backend team:
-//   1. In app/(user)/layout.tsx, fetch the session with getServerSession(authOptions)
-//   2. Pass user={{ name, email, image }} down to <Navbar />
-//   3. The guest / authenticated branches below will activate automatically.
-
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 interface INavUser {
@@ -88,11 +84,7 @@ function UserAvatar({ user }: { user: INavUser }) {
         )}
       </button>
 
-      {/* Sign-out — visible on desktop next to avatar */}
-      {/* TODO: call signOut() from next-auth/react when NextAuth is wired */}
-      <Button variant="ghost" size="icon" className="hidden sm:flex" title="Sign out" aria-label="Sign out">
-        <LogOut className="size-4" />
-      </Button>
+      <SignOutButton />
     </div>
   )
 }

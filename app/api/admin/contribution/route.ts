@@ -1,9 +1,13 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
+import { verifyAdminAuth } from '@/lib/auth'
 import dbConnect from '@/lib/mongodb'
 import { Contribution } from '@/models'
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const { error } = await verifyAdminAuth(request)
+    if (error) return error
+
     await dbConnect()
 
     const contributions = await Contribution.find()

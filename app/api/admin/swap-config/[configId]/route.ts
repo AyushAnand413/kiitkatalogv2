@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import { SwapSectionConfig } from '@/models';
 
@@ -7,10 +8,13 @@ import { SwapSectionConfig } from '@/models';
 // Remove a branch+semester config entry
 // ============================================================
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ configId: string }> }
 ) {
   try {
+    const { error } = await verifyAdminAuth(request);
+    if (error) return error;
+
     const { configId } = await params;
 
     if (!configId) {

@@ -1,11 +1,3 @@
-import { createGoogleGenerativeAI } from '@ai-sdk/google';
-
-const googleApiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
-
-if (!googleApiKey) {
-  console.warn("Google Generative AI API key is not configured.");
-}
-
-export const google = createGoogleGenerativeAI({
-  apiKey: googleApiKey || '',
-});
+// TODO: Install and wire @ai-sdk/google when the Gemini-backed chat/RAG route is implemented.
+// This module is currently unused; keeping a stub avoids shipping an unused dependency.
+export const google = null;

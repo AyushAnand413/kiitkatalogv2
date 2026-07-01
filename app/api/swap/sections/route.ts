@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { connection } from 'next/server';
 import dbConnect from '@/lib/mongodb';
 import { SwapSectionConfig } from '@/models';
 
@@ -9,6 +10,8 @@ import { SwapSectionConfig } from '@/models';
 // Returns empty array if admin hasn't configured yet
 // ============================================================
 export async function GET(request: NextRequest) {
+  await connection();
+
   try {
     const { searchParams } = new URL(request.url);
     const branch = searchParams.get('branch');

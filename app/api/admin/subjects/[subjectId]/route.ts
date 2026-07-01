@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { verifyAdminAuth } from '@/lib/auth'
 import dbConnect from '@/lib/mongodb'
 import { Subject } from '@/models'
 import {
@@ -11,10 +12,13 @@ import {
 } from '@/lib/api-utils'
 
 export async function GET(
-  _request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ subjectId: string }> }
 ) {
   try {
+    const { error } = await verifyAdminAuth(request)
+    if (error) return error
+
     const { subjectId } = await params
     if (!isValidObjectId(subjectId)) {
       return invalidIdResponse('subjectId')
@@ -38,6 +42,9 @@ export async function PATCH(
   { params }: { params: Promise<{ subjectId: string }> }
 ) {
   try {
+    const { error } = await verifyAdminAuth(request)
+    if (error) return error
+
     const { subjectId } = await params
     if (!isValidObjectId(subjectId)) {
       return invalidIdResponse('subjectId')
@@ -85,10 +92,13 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ subjectId: string }> }
 ) {
   try {
+    const { error } = await verifyAdminAuth(request)
+    if (error) return error
+
     const { subjectId } = await params
     if (!isValidObjectId(subjectId)) {
       return invalidIdResponse('subjectId')
