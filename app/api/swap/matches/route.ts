@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { connection } from 'next/server';
 import dbConnect from '@/lib/mongodb';
+import { verifyUserAuth } from '@/lib/auth';
 import { SectionSwap } from '@/models';
 
 // ============================================================
@@ -14,21 +16,25 @@ import { SectionSwap } from '@/models';
 // Results include matchedOnSection + matchedOnRank
 // ============================================================
 export async function GET(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const email = searchParams.get('email');
+  const { session, error } = await verifyUserAuth();
+  if (error) return error;
 
-    if (!email) {
+  await connection();
+
+  try {
+    const studentEmail = session.user.email?.toLowerCase().trim();
+
+    if (!studentEmail) {
       return NextResponse.json(
-        { success: false, message: 'Email query param required' },
-        { status: 400 }
+        { success: false, message: 'Unauthorized' },
+        { status: 401 }
       );
     }
 
     await dbConnect();
 
     const myRequest = await SectionSwap.findOne({
-      email: email.toLowerCase().trim(),
+      email: studentEmail,
       isActive: true,
     });
 
@@ -48,7 +54,7 @@ export async function GET(request: NextRequest) {
       semester,
       currentSection: { $in: preferredSections },
       isActive: true,
-      email: { $ne: email.toLowerCase().trim() },
+      email: { $ne: studentEmail },
     }).lean();
 
     const perfect = [];

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import { Semester } from '@/models';
 import {
@@ -14,6 +15,9 @@ export async function GET(
   { params }: { params: Promise<{ semesterId: string }> }
 ) {
   try {
+    const { error } = await verifyAdminAuth(request);
+    if (error) return error;
+
     await dbConnect();
 
     const { semesterId } = await params;
@@ -40,7 +44,9 @@ export async function PATCH(
   { params }: { params: Promise<{ semesterId: string }> }
 ) {
   try {
-    // TODO: Re-enable admin auth once auth flow is implemented.
+    const { error } = await verifyAdminAuth(request);
+    if (error) return error;
+
     await dbConnect();
 
     const { semesterId } = await params;
@@ -136,7 +142,9 @@ export async function DELETE(
   { params }: { params: Promise<{ semesterId: string }> }
 ) {
   try {
-    // TODO: Re-enable admin auth once auth flow is implemented.
+    const { error } = await verifyAdminAuth(request);
+    if (error) return error;
+
     await dbConnect();
 
     const { semesterId } = await params;

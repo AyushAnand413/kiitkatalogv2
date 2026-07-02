@@ -34,8 +34,9 @@ const TOOLS = [
   {
     icon: MessageSquare,
     title: "Subject AI Chat",
-    description: "Ask anything about a subject. Answers are pulled from real PYQs — not the open internet.",
-    href: "/subject/s3-1/chat",
+    description: "This feature is still being built and is currently unavailable.",
+    href: undefined,
+    comingSoon: true,
   },
   {
     icon: Target,
@@ -94,7 +95,35 @@ function ToolCard({
   title,
   description,
   href,
+  comingSoon,
 }: (typeof TOOLS)[number]) {
+  const content = (
+    <>
+      <div className="flex size-8 items-center justify-center rounded-md bg-muted">
+        <Icon className="size-4 text-primary" />
+      </div>
+      <div>
+        <div className="mb-1 flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+          {comingSoon ? (
+            <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+              Under construction
+            </span>
+          ) : null}
+        </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
+      </div>
+    </>
+  )
+
+  if (!href) {
+    return (
+      <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-5 opacity-70">
+        {content}
+      </div>
+    )
+  }
+
   return (
     <Link
       href={href}
@@ -104,13 +133,7 @@ function ToolCard({
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       )}
     >
-      <div className="flex size-8 items-center justify-center rounded-md bg-muted">
-        <Icon className="size-4 text-primary" />
-      </div>
-      <div>
-        <h3 className="mb-1 text-sm font-semibold text-foreground">{title}</h3>
-        <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
-      </div>
+      {content}
     </Link>
   )
 }
