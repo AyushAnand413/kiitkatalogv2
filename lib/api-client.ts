@@ -4,7 +4,7 @@ import {
   ApiPaper,
   ApiQuestion,
   ApiNote,
-  ApiSubject,
+  ApiSemesterSubjectSummary,
 } from "@/lib/types/types";
 import type { ISemesterDoc } from "@/lib/types/semesters";
 import type { IPaperRecord } from "@/lib/types/papers";
@@ -31,11 +31,9 @@ function asId(value: unknown): string {
   return String(value ?? "");
 }
 
-function formatYears(years: number[]): string {
-  if (years.length === 0) return "—";
-  const min = Math.min(...years);
-  const max = Math.max(...years);
-  return min === max ? String(min) : `${min}–${max}`;
+function formatYearRange(minYear: number | null, maxYear: number | null): string {
+  if (minYear === null || maxYear === null) return "—";
+  return minYear === maxYear ? String(minYear) : `${minYear}–${maxYear}`;
 }
 
 function uploadedAt(date?: string): string {
@@ -123,27 +121,19 @@ export async function fetchSemesters(): Promise<ISemesterDoc[]> {
 export async function fetchSubjectsForSemester(
   semesterId: string
 ): Promise<ISubjectCard[]> {
-  const subjects = await getData<ApiSubject[]>(
+  const subjects = await getData<ApiSemesterSubjectSummary[]>(
     `/api/semesters/${semesterId}/subjects`
   );
 
   console.log(subjects);
-  return Promise.all(
-    subjects.map(async (subject) => {
-      const papers = await fetchPapers(subject._id);
-      const years = papers.map((paper) => paper.year);
-      const examTypes = [...new Set(papers.map((paper) => paper.examType))];
-
-      return {
-        id: asId(subject._id),
-        code: subject.admin_name,
-        name: subject.display_name,
-        papers: papers.length,
-        years: formatYears(years),
-        examTypes,
-      };
-    })
-  );
+  return subjects.map((subject) => ({
+    id: asId(subject.subjectId),
+    code: subject.adminName,
+    name: subject.name,
+    papers: subject.paperCount,
+    years: formatYearRange(subject.minYear, subject.maxYear),
+    examTypes: subject.examTypes,
+  }));
 }
 
 export async function fetchPapers(subjectId: string): Promise<IPaperRecord[]> {

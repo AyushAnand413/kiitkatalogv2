@@ -1,7 +1,6 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, ChevronRight, FileText, BookOpen, Sparkles } from 'lucide-react'
-import { SubjectTabs } from '@/components/subject/subject-tabs'
+import { ArrowLeft, ChevronRight } from 'lucide-react'
 import dbConnect from '@/lib/mongodb'
 import { Subject, Semester, Paper, Question } from '@/models'
 
@@ -38,7 +37,10 @@ async function getSubjectMeta(id: string) {
     return {
       code: subject?.admin_name ?? id,
       name: subject?.display_name ?? 'Subject',
+      semesterId: semester?._id?.toString() ?? '',
       semester: semester?.semester_number ?? 0,
+      school: semester?.school ?? '',
+      branch: semester?.branch ?? '',
       totalPapers: papers.length,
       totalQuestions: questionCount,
       totalSolutions: solutionCount,
@@ -49,7 +51,10 @@ async function getSubjectMeta(id: string) {
     return {
       code: id,
       name: 'Subject',
+      semesterId: '',
       semester: 0,
+      school: '',
+      branch: '',
       totalPapers: 0,
       totalQuestions: 0,
       totalSolutions: 0,
@@ -62,50 +67,30 @@ async function SubjectHeader({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const meta = await getSubjectMeta(id)
 
+  // Build back URL with school, branch, and cached semester
+  // Cache will be read client-side, so we pass semesterId as a hint
+  const backUrl = meta.school && meta.branch && meta.semesterId
+    ? `/dashboard?school=${meta.school}&branch=${meta.branch}`
+    : '/dashboard'
+
   return (
     <div className="border-b border-border bg-background">
       <div className="mx-auto max-w-7xl px-4 py-5 sm:px-8">
 
         <nav className="mb-3 flex items-center gap-1.5 text-xs text-muted-foreground">
           <Link
-            href="/dashboard"
+            href={backUrl}
             className="flex items-center gap-1 transition-colors duration-75 hover:text-foreground"
           >
             <ArrowLeft className="size-3" />
-            Dashboard
+            All subjects
           </Link>
           <ChevronRight className="size-3" />
           <span className="font-medium text-foreground">{meta.name}</span>
         </nav>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          {/* <div>
-            <div className="mb-1 flex items-center gap-2">
-              <span className="font-mono text-xs font-medium text-muted-foreground">
-                {meta.code}
-              </span>
-              <span className="rounded border border-border bg-muted px-1.5 py-px text-[10px] font-medium text-muted-foreground">
-                Sem {meta.semester}
-              </span>
-            </div>
-            <h1 className="text-xl font-bold tracking-tight text-foreground">
-              {meta.name}
-            </h1>
-          </div> */}
-
-          {/* <div className="flex flex-wrap gap-x-6 gap-y-1">
-            {[
-              { icon: FileText, value: meta.totalPapers,                    label: 'papers'    },
-              { icon: BookOpen, value: meta.totalQuestions,                  label: 'questions' },
-              { icon: Sparkles, value: meta.totalSolutions,                  label: 'solutions' },
-            ].map(({ icon: Icon, value, label }) => (
-              <div key={label} className="flex items-center gap-1.5 text-muted-foreground">
-                <Icon className="size-3.5 text-primary" />
-                <span className="text-sm font-semibold text-foreground">{value}</span>
-                <span className="text-xs">{label}</span>
-              </div>
-            ))}
-          </div> */}
+          {/* Stats removed per existing commented code */}
         </div>
       </div>
     </div>
@@ -137,16 +122,6 @@ export default function SubjectLayout({ params, children }: SubjectLayoutProps) 
       <Suspense fallback={<SubjectHeaderSkeleton />}>
         <SubjectHeader params={params} />
       </Suspense>
-
-      {/* ── Tab bar — sticky below navbar ────────────────────────────────── */}
-      {/* TODO Enable the Tab Bar when other tab's functionality is ready */}
-      {/* Note: Since params is now a Promise and we aren't awaiting it in the layout, */}
-      {/* you'll need to wrap SubjectTabs in a component that awaits params, or use React.use() */}
-      {/* <div className="sticky top-14 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
-        <div className="mx-auto max-w-7xl px-4 sm:px-8">
-          <SubjectTabs id={id} />
-        </div>
-      </div> */}
 
       {/* ── Page content ─────────────────────────────────────────────────── */}
       {children}

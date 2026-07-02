@@ -61,7 +61,7 @@ export function Hero() {
 
         {/* Brand name */}
         <h1 className="mb-5 text-[30px] font-bold tracking-tight text-white sm:text-[34px]">
-          KIIT&nbsp;<span className="text-emerald-400">Katalog</span>
+          KIIT<span className="text-emerald-400">Katalog</span>
         </h1>
 
         {/* Tagline */}
@@ -74,7 +74,7 @@ export function Hero() {
         {/* CTA buttons */}
         <div className="flex items-center justify-center gap-4">
           <Link
-            href="/dashboard"
+            href="/swap"
             className="flex items-center gap-2 rounded-md border border-white/20 bg-[#0a0f0a] px-6 py-2.5 text-[13px] font-medium text-white transition-colors duration-75 hover:bg-white/5"
           >
             Section Swap

@@ -41,7 +41,7 @@ export default function AdminPapersPage() {
         setLoading(true)
         setError(null)
         try {
-            const response = await fetch('/api/admin/papers')
+            const response = await fetch('/api/admin/papers/manage')
             const result = (await response.json()) as ApiResponse<PaperItem[]>
             if (!response.ok || !result.success) {
                 setError(result.error || 'Unable to load papers')
@@ -97,17 +97,17 @@ export default function AdminPapersPage() {
     )
 
     const uniqueYears = useMemo(
-        () => Array.from(new Set(papers.map((paper) => paper.year))).sort((a, b) => b - a),
+        () => Array.from(new Set(papers.map((paper) => paper.year).filter((year): year is number => year != null))).sort((a, b) => b - a),
         [papers]
     )
 
     const uniqueExamTypes = useMemo(
-        () => Array.from(new Set(papers.map((paper) => paper.exam_type))).sort(),
+        () => Array.from(new Set(papers.map((paper) => paper.exam_type).filter((type): type is string => type != null))).sort(),
         [papers]
     )
 
     const uniqueParseStatuses = useMemo(
-        () => Array.from(new Set(papers.map((paper) => paper.parse_status))).sort(),
+        () => Array.from(new Set(papers.map((paper) => paper.parse_status).filter((status): status is string => status != null))).sort(),
         [papers]
     )
 
