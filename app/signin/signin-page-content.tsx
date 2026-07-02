@@ -170,7 +170,7 @@ export function SignInPageContent({ callbackUrl }: SignInPageContentProps) {
               <div className="mb-8">
                 <h2 className="text-xl font-bold tracking-tight text-foreground">Sign in</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Use your KIIT Google account to continue.
+                  Your KIIT Mail ID is required to use Swap Finder.
                 </p>
               </div>
 
