@@ -27,6 +27,16 @@ export interface ApiSubject {
   description?: string
 }
 
+export interface ApiSemesterSubjectSummary {
+  subjectId: string
+  adminName: string
+  name: string
+  paperCount: number
+  minYear: number | null
+  maxYear: number | null
+  examTypes: ExamType[]
+}
+
 export interface ApiPaper {
   _id: string
   subject_id: string | ApiSubject
