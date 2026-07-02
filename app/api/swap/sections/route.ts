@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { connection } from 'next/server';
 import dbConnect from '@/lib/mongodb';
+import { verifyUserAuth } from '@/lib/auth';
 import { SwapSectionConfig } from '@/models';
 
 // ============================================================
@@ -9,6 +11,11 @@ import { SwapSectionConfig } from '@/models';
 // Returns empty array if admin hasn't configured yet
 // ============================================================
 export async function GET(request: NextRequest) {
+  const { error } = await verifyUserAuth();
+  if (error) return error;
+
+  await connection();
+
   try {
     const { searchParams } = new URL(request.url);
     const branch = searchParams.get('branch');

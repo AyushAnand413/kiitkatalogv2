@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import { Paper, Subject } from '@/models';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
     try {
+        const { error } = await verifyAdminAuth(request);
+        if (error) return error;
+
         await dbConnect()
 
         const papers = await Paper.find()
@@ -22,11 +26,8 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
     try {
-        // Verify admin authentication
-        // const { session, error } = await verifyAdminAuth(request);
-        // if (error) {
-        //   return error;
-        // }
+        const { error } = await verifyAdminAuth(request);
+        if (error) return error;
 
         // Connect to database
         await dbConnect();

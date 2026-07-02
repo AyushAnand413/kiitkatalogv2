@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import { SwapSectionConfig } from '@/models';
 import { UpsertConfigPayload } from '@/lib/types/swap';
@@ -7,8 +8,11 @@ import { UpsertConfigPayload } from '@/lib/types/swap';
 // GET /api/admin/swap-config
 // List all branch+semester configs
 // ============================================================
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const { error } = await verifyAdminAuth(request);
+    if (error) return error;
+
     await dbConnect();
 
     const configs = await SwapSectionConfig.find({})
@@ -35,6 +39,9 @@ export async function GET() {
 // ============================================================
 export async function POST(request: NextRequest) {
   try {
+    const { error } = await verifyAdminAuth(request);
+    if (error) return error;
+
     const body: UpsertConfigPayload = await request.json();
     const { branch, semester, sectionCount, sections } = body;
 

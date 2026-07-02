@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import { Note } from '@/models';
 
@@ -7,6 +8,9 @@ export async function PATCH(
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
+        const { error } = await verifyAdminAuth(request);
+        if (error) return error;
+
         await dbConnect();
         const { id } = await params;
         const body = await request.json();
@@ -36,6 +40,9 @@ export async function DELETE(
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
+        const { error } = await verifyAdminAuth(request);
+        if (error) return error;
+
         await dbConnect();
         const { id } = await params;
 

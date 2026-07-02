@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { connection } from 'next/server';
 import dbConnect from '@/lib/mongodb';
+import { verifyUserAuth } from '@/lib/auth';
 import { SectionSwap } from '@/models';
 
 // ============================================================
@@ -7,21 +9,25 @@ import { SectionSwap } from '@/models';
 // Returns the active swap request for the given email
 // ============================================================
 export async function GET(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const email = searchParams.get('email');
+  const { session, error } = await verifyUserAuth();
+  if (error) return error;
 
-    if (!email) {
+  await connection();
+
+  try {
+    const studentEmail = session.user.email?.toLowerCase().trim();
+
+    if (!studentEmail) {
       return NextResponse.json(
-        { success: false, message: 'Email query param required' },
-        { status: 400 }
+        { success: false, message: 'Unauthorized' },
+        { status: 401 }
       );
     }
 
     await dbConnect();
 
     const swapRequest = await SectionSwap.findOne({
-      email: email.toLowerCase().trim(),
+      email: studentEmail,
       isActive: true,
     });
 

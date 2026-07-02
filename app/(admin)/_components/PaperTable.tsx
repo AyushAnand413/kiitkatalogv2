@@ -11,9 +11,12 @@ export interface PaperSubject {
 export interface PaperItem {
   _id: string
   display_name: string
+  subject_name_on_paper: string
+  subject_code_on_paper: string
   year: number
   exam_type: string
   parse_status: string
+  parse_error: string
   is_active: boolean
   createdAt: string
   subject_id: PaperSubject | null
