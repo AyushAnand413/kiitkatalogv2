@@ -7,8 +7,8 @@ export default function LandingPage() {
   return (
     <>
       <Hero />
-      <PillarsWheel />
-      <ComingSoon />
+      {/* <PillarsWheel /> */}
+      {/* <ComingSoon /> */}
       <LandingFooter />
     </>
   );
