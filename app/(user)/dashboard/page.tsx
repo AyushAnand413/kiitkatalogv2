@@ -2,8 +2,7 @@
 
 import { Suspense, useEffect, useState, useMemo } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
-import { BookOpen, X } from 'lucide-react'
-import { StatsBar } from '@/components/dashboard/stats-bar'
+import { BookOpen, ArrowLeft } from 'lucide-react'
 import { SemesterTabs } from '@/components/dashboard/semester-tabs'
 import { SubjectCard } from '@/components/dashboard/subject-card'
 import { SchoolSelector } from '@/components/dashboard/school-selector'
@@ -17,9 +16,15 @@ import {
 } from '@/lib/schools'
 import type { ISubjectCard } from '@/lib/types/subjects'
 import { fetchSemesters, fetchSubjectsForSemester } from '@/lib/api-client'
+import {
+  getNavCache,
+  updateNavCache,
+  clearBranchCache,
+  clearSchoolCache,
+} from '@/lib/navigation-cache'
 
 // ── DashboardPage ─────────────────────────────────────────────────────────────
-// Navigation flow (matches diagram):
+// Navigation flow:
 //
 //   1. On load → load all semesters (GET /api/semesters)
 //   2. Frontend constructs navigation tree:  school → branch → semester tabs
@@ -28,8 +33,9 @@ import { fetchSemesters, fetchSubjectsForSemester } from '@/lib/api-client'
 //   5. Screen 3 — semester tabs  (active semesters for selected school+branch)
 //   6. Selecting a tab → load subjects  (getSubjectsForSemester / GET /api/semesters/:id/subjects)
 //
-// URL params store school + branch so the URL is shareable and back works.
-// Semester tab selection is kept as local state (ephemeral per visit).
+// URL params store school + branch so the URL is shareable.
+// Semester selection is cached in localStorage and restored on return.
+// Back buttons strip cache layers: subject → semester → branch → school.
 
 // ── Inner content — uses useSearchParams (needs Suspense wrapper) ─────────────
 
@@ -42,6 +48,22 @@ function DashboardContent() {
   const [semesters, setSemesters] = useState<ISemesterDoc[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  // ── Restore cached navigation state on mount ──────────────────────────────
+  useEffect(() => {
+    // Only restore cache if URL params are empty (user came via /dashboard link)
+    if (school || branch) return
+
+    const cache = getNavCache()
+    if (cache.school) {
+      const params = new URLSearchParams()
+      params.set('school', cache.school)
+      if (cache.branch) {
+        params.set('branch', cache.branch)
+      }
+      router.replace(`/dashboard?${params.toString()}`)
+    }
+  }, []) // Run once on mount
 
   useEffect(() => {
     let alive = true
@@ -116,7 +138,10 @@ function DashboardContent() {
     return (
       <SchoolSelector
         schools={schoolList}
-        onSelect={(s) => router.push(`/dashboard?school=${s}`)}
+        onSelect={(s) => {
+          updateNavCache({ school: s })
+          router.push(`/dashboard?school=${s}`)
+        }}
       />
     )
   }
@@ -127,8 +152,14 @@ function DashboardContent() {
       <BranchSelector
         school={schoolMeta}
         branches={branchList}
-        onSelect={(b) => router.push(`/dashboard?school=${school}&branch=${b}`)}
-        onBack={() => router.push('/dashboard')}
+        onSelect={(b) => {
+          updateNavCache({ school, branch: b })
+          router.push(`/dashboard?school=${school}&branch=${b}`)
+        }}
+        onBack={() => {
+          clearSchoolCache()
+          router.push('/dashboard')
+        }}
       />
     )
   }
@@ -142,7 +173,10 @@ function DashboardContent() {
       branchDisplayName={branchMeta.displayName}
       branchCode={branchMeta.branch}
       semesters={semesters}
-      onClear={() => router.push('/dashboard')}
+      onBack={() => {
+        clearBranchCache()
+        router.push(`/dashboard?school=${school}`)
+      }}
     />
   )
 }
@@ -156,14 +190,14 @@ interface SubjectBrowserProps {
   branchDisplayName: string
   branchCode:        string
   semesters:         ISemesterDoc[]
-  onClear:           () => void
+  onBack:            () => void
 }
 
 function SubjectBrowser({
   school, branch,
   schoolShortName, branchDisplayName, branchCode,
   semesters: allSemesters,
-  onClear,
+  onBack,
 }: SubjectBrowserProps) {
   // Semesters for this exact (school, branch) — filtered & sorted by semester_number.
   // Mirrors: GET /api/semesters?school=SCSE&branch=CSE (already done by parent).
@@ -176,14 +210,36 @@ function SubjectBrowser({
 
   // Active semester key is the semester._id (MongoDB ObjectId in production),
   // not the semester_number. This is passed directly to the subjects fetch.
-  const [activeSemId, setActiveSemId] = useState<string>(semesters[0]?._id ?? '')
+  const [activeSemId, setActiveSemId] = useState<string>('')
   const [subjects, setSubjects] = useState<ISubjectCard[]>([])
   const [subjectsLoading, setSubjectsLoading] = useState(false)
   const [subjectsError, setSubjectsError] = useState<string | null>(null)
 
+  // ── Initialize active semester from cache or default to first ──────────────
   useEffect(() => {
-    setActiveSemId(semesters[0]?._id ?? '')
+    const cache = getNavCache()
+    const cachedSemId = cache.semesterId
+    
+    // Check if cached semester exists in current semester list
+    const semesterExists = cachedSemId && semesters.some((s) => s._id === cachedSemId)
+    
+    if (semesterExists) {
+      setActiveSemId(cachedSemId)
+    } else {
+      // Default to first semester and update cache
+      const defaultSemId = semesters[0]?._id ?? ''
+      setActiveSemId(defaultSemId)
+      if (defaultSemId) {
+        updateNavCache({ semesterId: defaultSemId })
+      }
+    }
   }, [semesters])
+
+  // ── Update cache when semester selection changes ───────────────────────────
+  const handleSemesterChange = (semId: string) => {
+    setActiveSemId(semId)
+    updateNavCache({ semesterId: semId })
+  }
 
   const activeSem = semesters.find((s) => s._id === activeSemId)
 
@@ -220,33 +276,31 @@ function SubjectBrowser({
 
       <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-8">
 
-        {/* Breadcrumb + change button */}
-        <div className="mb-6 flex items-start justify-between gap-4">
-          <div>
-            <div className="mb-1 flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                {schoolShortName}
-              </span>
-              <span className="text-muted-foreground/40">›</span>
-              <span className="rounded border border-border bg-muted px-1.5 py-px font-mono text-xs font-semibold text-foreground">
-                {branchCode}
-              </span>
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              {branchDisplayName}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Select a semester and pick a subject to view past year questions.
-            </p>
-          </div>
-
+        {/* Back button + heading */}
+        <div className="mb-6">
           <button
-            onClick={onClear}
-            className="flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors duration-75 hover:bg-muted/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={onBack}
+            className="mb-4 flex items-center gap-1.5 rounded-md text-xs font-medium text-muted-foreground transition-colors duration-75 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <X className="size-3" />
-            Change
+            <ArrowLeft className="size-3.5" />
+            All branches
           </button>
+
+          <div className="mb-1 flex items-center gap-2">
+            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              {schoolShortName}
+            </span>
+            <span className="text-muted-foreground/40">›</span>
+            <span className="rounded border border-border bg-muted px-1.5 py-px font-mono text-xs font-semibold text-foreground">
+              {branchCode}
+            </span>
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            {branchDisplayName}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Select a semester and pick a subject to view past year questions.
+          </p>
         </div>
 
         {/* Semester tab row — only active semesters for this school+branch */}
@@ -255,7 +309,7 @@ function SubjectBrowser({
             <SemesterTabs
               semesters={semesters}
               activeId={activeSemId}
-              onChange={setActiveSemId}
+              onChange={handleSemesterChange}
             />
           </div>
         ) : (

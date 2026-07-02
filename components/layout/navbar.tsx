@@ -185,7 +185,7 @@ export function Navbar({ activePath, user }: NavbarProps) {
         {/* Primary nav */}
         <nav className="hidden items-center gap-0.5 md:flex">
           <NavLink href="/dashboard" label="Browse PYQs" active={activePath === '/dashboard'} />
-            <NavLink href="/swap" label="Swap Finder" active={activePath === '/swap'} />
+          <NavLink href="/swap" label="Swap Finder" active={activePath === '/swap'} />
           {/* Sign in only shown when guest */}
           {!isAuthenticated && (
             <NavLink href="/signin" label="Sign in" active={activePath === '/signin'} />
