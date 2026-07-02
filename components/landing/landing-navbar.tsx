@@ -1,6 +1,6 @@
 "use client";
-
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 
 export function LandingNavbar() {
@@ -13,18 +13,14 @@ export function LandingNavbar() {
           KIIT<span className="text-emerald-400">Katalog</span>
         </span>
       </Link>
-
       {/* Actions */}
       <div className="flex items-center gap-4">
-        {/* Plain text link — matches Figma */}
         <Link
           href="/dashboard"
           className="text-[13px] text-gray-300 transition-colors duration-75 hover:text-white"
         >
           Browse
         </Link>
-
-        {/* Green CTA button */}
         <Link
           href="/signin"
           className="flex items-center gap-1.5 rounded-md bg-emerald-400 px-4 py-1.5 text-[13px] font-semibold text-black transition-colors duration-75 hover:bg-emerald-300"
@@ -37,23 +33,16 @@ export function LandingNavbar() {
   );
 }
 
-// ── KLogo — stylised angular K with green gradient ────────────────────────────
-// Exported so Hero and LandingFooter can reuse it.
-
+// ── KLogo — now backed by the PNG asset, still exported for Hero / LandingFooter ──
 export function KLogo({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path d="M4 2H14L6 12L14 22H4V2Z" fill="url(#klogo-g)" />
-      <defs>
-        <linearGradient
-          id="klogo-g"
-          x1="4" y1="2" x2="14" y2="22"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor="#86efac" />
-          <stop offset="1" stopColor="#10b981" />
-        </linearGradient>
-      </defs>
-    </svg>
+    <Image
+      src="/kiit-logo.png"
+      alt="KIIT Katalog"
+      width={56}
+      height={56}
+      className={className}
+      priority
+    />
   );
 }
