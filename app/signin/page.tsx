@@ -40,7 +40,7 @@ export default async function SignInPage({
     <div className="flex min-h-screen">
 
       {/* ── Left panel — zinc-950 (polarity flip) ───────────────────────── */}
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-foreground px-10 py-10 lg:flex lg:w-[52%]">
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-zinc-950 px-10 py-10 text-zinc-50 lg:flex lg:w-[52%]">
 
         {/* Floating subject chips — decorative background layer */}
         <div
@@ -70,11 +70,11 @@ export default async function SignInPage({
         {/* Main copy */}
         <div className="relative z-10 space-y-8">
           <div>
-            <h1 className="mb-3 text-3xl font-bold tracking-tight text-white lg:text-4xl">
+            <h1 className="mb-3 text-3xl font-bold tracking-tight text-zinc-50 lg:text-4xl">
               Your semester.<br />
               <span className="text-primary">Fully covered.</span>
             </h1>
-            <p className="text-sm leading-relaxed text-white/60">
+            <p className="text-sm leading-relaxed text-zinc-300">
               Everything a KIIT student needs before exams — PYQs, AI solutions,
               community notes, topic analytics, and practice mode.
             </p>
@@ -87,7 +87,7 @@ export default async function SignInPage({
                 <div className="flex size-6 shrink-0 items-center justify-center rounded-md bg-white/10">
                   <Icon className="size-3.5 text-primary" />
                 </div>
-                <span className="text-sm text-white/80">{text}</span>
+                <span className="text-sm text-zinc-200">{text}</span>
               </li>
             ))}
           </ul>
@@ -96,15 +96,15 @@ export default async function SignInPage({
           <div className="grid grid-cols-4 gap-px overflow-hidden rounded-lg border border-white/10">
             {STATS.map((s) => (
               <div key={s.label} className="flex flex-col items-center gap-0.5 bg-white/5 px-3 py-3">
-                <span className="text-lg font-bold text-white">{s.value}</span>
-                <span className="text-[10px] text-white/40">{s.label}</span>
+                <span className="text-lg font-bold text-zinc-50">{s.value}</span>
+                <span className="text-[10px] text-zinc-400">{s.label}</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Footer note */}
-        <p className="relative z-10 text-xs text-white/30">
+        <p className="relative z-10 text-xs text-zinc-400">
           Free for all KIIT students. No subscription required.
         </p>
       </div>
@@ -145,8 +145,7 @@ export default async function SignInPage({
               <span className="font-mono font-medium text-foreground">
                 @kiit.ac.in
               </span>{" "}
-              accounts are permitted. Faculty and admin access is managed
-              separately via a whitelist.
+              accounts are permitted.
             </p>
           </div>
 
@@ -166,8 +165,8 @@ export default async function SignInPage({
           </Link>
 
           <p className="mt-3 text-center text-xs text-muted-foreground">
-            Guest access is read-only. Sign in to upvote, contribute, and use
-            the AI chatbot.
+            Guest access is read-only. Sign in is required to use Section Swap,
+            upvote, contribute, and use the AI chatbot.
           </p>
         </div>
 
