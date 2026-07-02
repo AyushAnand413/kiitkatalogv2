@@ -1,110 +1,112 @@
+"use client"
+
 import Link from "next/link"
-import { GraduationCap, LayoutDashboard, FileText, BookOpen, Users, Upload, Settings, ArrowLeftRight } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { usePathname } from "next/navigation"
+import {
+  ArrowLeftRight,
+  LayoutGrid,
+  FileText,
+  BookOpen,
+  Users,
+  AlignLeft,
+} from "lucide-react"
+import { KLogo } from "@/components/landing/landing-navbar"
+
+// ── Nav items — hrefs must match existing app/(admin)/admin/*/page.tsx files ──
 
 interface INavItem {
-    href: string
-    label: string
-    icon: React.ComponentType<{ className?: string }>
-    built: boolean
+  href: string
+  label: string
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>
+  built: boolean
 }
 
 const NAV: INavItem[] = [
-    { href: "/admin/semesters", label: "Semesters", icon: LayoutDashboard, built: true },
-    { href: "/admin/papers", label: "Papers", icon: FileText, built: true },
-    { href: "/admin/subjects", label: "Subjects", icon: BookOpen, built: true },
-    { href: "/admin/notes", label: "Notes", icon: BookOpen, built: true },
-    { href: "/admin/users", label: "Users", icon: Users, built: false },
-    { href: "/admin/swap", label: "Section Swap", icon: ArrowLeftRight, built: true },
+  { href: "/admin/swap",       label: "Section Swap", icon: ArrowLeftRight, built: true  },
+  { href: "/admin/semesters",  label: "Semester",     icon: LayoutGrid,     built: true  },
+  { href: "/admin/papers",     label: "Papers",       icon: FileText,       built: true  },
+  { href: "/admin/subjects",   label: "Subjects",     icon: AlignLeft,      built: true  },
+  { href: "/admin/notes",      label: "Notes",        icon: BookOpen,       built: true  },
+  { href: "/admin/users",      label: "Users",        icon: Users,          built: false },
 ]
 
 // ── SidebarLink ───────────────────────────────────────────────────────────────
-// Renders a clickable link for built pages and a disabled span for upcoming ones.
 
 function SidebarLink({
-    href,
-    label,
-    icon: Icon,
-    active,
-    built,
+  href,
+  label,
+  icon: Icon,
+  active,
+  built,
 }: INavItem & { active?: boolean }) {
-    if (!built) {
-        return (
-            <div className="flex cursor-not-allowed items-center justify-between rounded-md px-3 py-2">
-                <div className="flex items-center gap-2.5">
-                    <Icon className="size-4 shrink-0 text-muted-foreground/40" />
-                    <span className="text-sm font-medium text-muted-foreground/40">{label}</span>
-                </div>
-                <span className="rounded bg-muted px-1 py-px text-[9px] font-semibold uppercase tracking-wide text-muted-foreground/50">
-                    Soon
-                </span>
-            </div>
-        )
-    }
-
+  if (!built) {
     return (
-        <Link
-            href={href}
-            className={cn(
-                "group flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium",
-                "transition-colors duration-75",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                active
-                    ? "border-l-2 border-l-primary bg-accent text-primary"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            )}
-        >
-            <Icon className={cn(
-                "size-4 shrink-0",
-                active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
-            )} />
-            {label}
-        </Link>
+      <div className="flex cursor-not-allowed items-center justify-between rounded-md px-3 py-2.5">
+        <div className="flex items-center gap-3">
+          <Icon className="h-4 w-4 shrink-0 text-gray-600" />
+          <span className="text-[14px] font-medium text-gray-600">{label}</span>
+        </div>
+        <span className="rounded bg-white/5 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wide text-gray-600">
+          Soon
+        </span>
+      </div>
     )
+  }
+
+  return (
+    <Link
+      href={href}
+      className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-[14px] font-medium transition-colors duration-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 ${
+        active
+          ? "bg-white/10 text-white"
+          : "text-gray-300 hover:bg-white/5 hover:text-white"
+      }`}
+    >
+      <Icon className="h-4 w-4 shrink-0" strokeWidth={2} />
+      {label}
+    </Link>
+  )
 }
 
+// ── AdminSidebar ──────────────────────────────────────────────────────────────
+
 export function AdminSidebar({ activePath }: { activePath?: string }) {
-    return (
-        <aside className="flex h-full w-60 shrink-0 flex-col border-r border-border bg-sidebar">
+  const pathname = usePathname()
+  const currentPath = activePath ?? pathname
 
-            {/* Logo */}
-            <div className="flex h-14 items-center gap-2 border-b border-border px-4">
-                <Link href="/" className="flex items-center gap-2">
-                    <div className="flex size-7 items-center justify-center rounded-md bg-primary">
-                        <GraduationCap className="size-4 text-primary-foreground" />
-                    </div>
-                    <div className="flex flex-col leading-none">
-                        <span className="text-sm font-semibold tracking-tight">
-                            KIIT<span className="text-primary">Katalog</span>
-                        </span>
-                        <span className="text-[10px] font-medium text-muted-foreground">Admin Panel</span>
-                    </div>
-                </Link>
-            </div>
+  return (
+    <aside className="flex h-screen w-[240px] shrink-0 flex-col bg-[#212220]">
+      {/* Logo */}
+      <div className="border-b border-white/10 px-6 py-5">
+        <Link href="/admin" className="flex items-center gap-2">
+          <KLogo className="h-7 w-7" />
+          <div className="leading-tight">
+            <p className="text-[15px] font-bold text-white">
+              KIIT<span className="text-emerald-400">Katalog</span>
+            </p>
+            <p className="text-[12px] text-gray-400">Admin Panel</p>
+          </div>
+        </Link>
+      </div>
 
-            {/* Nav */}
-            <nav className="flex-1 space-y-0.5 p-3">
-                {NAV.map((item) => (
-                    <SidebarLink
-                        key={item.href}
-                        {...item}
-                        active={activePath === item.href}
-                    />
-                ))}
-            </nav>
+      {/* Nav */}
+      <nav className="flex flex-1 flex-col gap-1 px-4 py-4">
+        {NAV.map((item) => (
+          <SidebarLink
+            key={item.href}
+            {...item}
+            active={
+              currentPath === item.href ||
+              currentPath.startsWith(`${item.href}/`)
+            }
+          />
+        ))}
+      </nav>
 
-            {/* User footer */}
-            <div className="border-t border-border p-3">
-                <div className="flex items-center gap-2.5 rounded-md px-3 py-2">
-                    <div className="flex size-6 items-center justify-center rounded-full border-2 border-primary/20 bg-primary/10 text-[10px] font-semibold text-primary">
-                        A
-                    </div>
-                    <div className="flex flex-col leading-none">
-                        <span className="text-xs font-medium text-foreground">Admin</span>
-                        <span className="text-[10px] text-muted-foreground">admin@kiit.ac.in</span>
-                    </div>
-                </div>
-            </div>
-        </aside>
-    )
+      {/* Footer note */}
+      <div className="border-t border-white/10 px-6 py-4">
+        <p className="text-[13px] font-medium text-gray-400">More on the way</p>
+      </div>
+    </aside>
+  )
 }

@@ -7,9 +7,10 @@ import { AdminLayoutShell } from './_components/admin-layout-shell'
 // Server Component — will enforce role check once NextAuth is configured.
 //
 // TODO: Activate when NextAuth is wired:
-//   1. Create lib/auth-options.ts with authOptions
-//   2. Uncomment all three import lines above
-//   3. Uncomment the session check block below
+//   1. Install next-auth: npm install next-auth
+//   2. Create lib/auth-options.ts with authOptions (see INTEGRATION.md §1.1)
+//   3. Uncomment all three import lines above
+//   4. Uncomment the session check block below
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // const session = await getServerSession(authOptions)
@@ -17,5 +18,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   //   redirect('/signin?callbackUrl=/admin/dashboard')
   // }
 
-  return <AdminLayoutShell>{children}</AdminLayoutShell>
+  return (
+    <div className="flex min-h-screen bg-black">
+      <AdminLayoutShell>{children}</AdminLayoutShell>
+    </div>
+  )
 }
