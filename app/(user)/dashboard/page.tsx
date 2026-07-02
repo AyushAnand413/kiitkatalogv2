@@ -264,24 +264,6 @@ function SubjectBrowser({
           </p>
         )}
 
-        {/* Active semester summary */}
-        {activeSem && (
-          <div className="mb-5 flex items-center gap-3">
-            <h2 className="text-base font-semibold text-foreground">
-              Semester {activeSem.semester_number}
-            </h2>
-            {subjects.length > 0 && (
-              <>
-                <span className="rounded border border-border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                  {subjects.length} subjects
-                </span>
-                <span className="rounded border border-border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                  {activeSem.paperCount} papers
-                </span>
-              </>
-            )}
-          </div>
-        )}
 
         {/* Subject grid */}
         {subjectsLoading ? (
