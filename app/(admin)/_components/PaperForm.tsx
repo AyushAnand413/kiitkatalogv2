@@ -1,8 +1,9 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import SubjectSelector from '@/app/(admin)/_components/SubjectSelector'
 
 export interface PaperFormValues {
   display_name: string
@@ -16,12 +17,20 @@ export interface PaperFormValues {
   is_active: boolean
 }
 
+interface SubjectOption {
+  _id: string
+  admin_name: string
+  display_name: string
+  is_active: boolean
+}
+
 interface PaperFormProps {
   initialValues: PaperFormValues
   onSubmit: (values: PaperFormValues) => void
   onCancel: () => void
   submitting: boolean
   error?: string
+  subjects: SubjectOption[]
 }
 
 const inputClass =
@@ -44,11 +53,9 @@ const PARSE_STATUSES = [
   { value: 'needs_review', label: 'Needs review' },
 ]
 
-export default function PaperForm({ initialValues, onSubmit, onCancel, submitting, error }: PaperFormProps) {
+export default function PaperForm({ initialValues, onSubmit, onCancel, submitting, error, subjects }: PaperFormProps) {
   const [values, setValues] = useState<PaperFormValues>(initialValues)
-  const [fieldErrors, setFieldErrors] = useState<{ display_name?: string; subject_id?: string; year?: string }>(
-    {}
-  )
+  const [fieldErrors, setFieldErrors] = useState<{ display_name?: string; subject_id?: string; year?: string }>({})
 
   const handleChange = (field: keyof PaperFormValues, value: string | boolean | number) => {
     setValues((prev) => ({ ...prev, [field]: value }))
@@ -65,7 +72,7 @@ export default function PaperForm({ initialValues, onSubmit, onCancel, submittin
       nextFieldErrors.display_name = 'Display name is required.'
     }
     if (!values.subject_id.trim()) {
-      nextFieldErrors.subject_id = 'Subject ID is required.'
+      nextFieldErrors.subject_id = 'Please select a subject.'
     }
     if (!values.year || Number.isNaN(values.year)) {
       nextFieldErrors.year = 'Valid year is required.'
@@ -105,14 +112,17 @@ export default function PaperForm({ initialValues, onSubmit, onCancel, submittin
 
         <div>
           <label htmlFor="subject_id" className="mb-2 block text-xs font-medium text-foreground">
-            Subject ID
+            Subject
           </label>
-          <Input
+          <SubjectSelector
             id="subject_id"
+            subjects={subjects}
             value={values.subject_id}
-            onChange={(event) => handleChange('subject_id', event.target.value)}
-            className={inputClass}
+            onChange={(value) => handleChange('subject_id', value)}
+            placeholder="Select a subject"
             disabled={submitting}
+            required
+            className={inputClass}
           />
           {fieldErrors.subject_id && <p className="mt-1 text-xs text-destructive">{fieldErrors.subject_id}</p>}
         </div>

@@ -4,18 +4,33 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import SemesterForm from '../../_components/SemesterForm'
 import SemesterTable from '../../_components/SemesterTable'
 
+interface SemesterSubjectValue {
+  _id?: string
+  admin_name?: string
+  display_name?: string
+  is_active?: boolean
+}
+
 interface SemesterItem {
   _id: string
   semester_number: number
   branch: string
   school: string
-  subject_ids: Array<unknown>
+  subject_ids: Array<SemesterSubjectValue | string | null | undefined>
   is_active: boolean
   createdAt: string
 }
 
+interface SubjectOption {
+  _id: string
+  admin_name: string
+  display_name: string
+  is_active?: boolean
+}
+
 export default function AdminSemestersPage() {
   const [semesters, setSemesters] = useState<SemesterItem[]>([])
+  const [subjects, setSubjects] = useState<SubjectOption[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [formOpen, setFormOpen] = useState(false)
@@ -51,9 +66,26 @@ export default function AdminSemestersPage() {
     }
   }, [])
 
+  const loadSubjects = useCallback(async () => {
+    try {
+      const response = await fetch('/api/admin/subjects')
+      const payload = await response.json()
+
+      if (!response.ok || !payload?.success) {
+        setSubjects([])
+        return
+      }
+
+      setSubjects(payload.subjects || [])
+    } catch {
+      setSubjects([])
+    }
+  }, [])
+
   useEffect(() => {
     loadSemesters()
-  }, [loadSemesters])
+    loadSubjects()
+  }, [loadSemesters, loadSubjects])
 
   const activeSemester = useMemo(
     () => selectedSemester,
@@ -147,6 +179,58 @@ export default function AdminSemestersPage() {
       loadSemesters()
     } catch {
       setFormError('Failed to save semester')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleLinkSubject = async (semesterId: string, subjectId: string) => {
+    setSubmitting(true)
+    setFormError(null)
+
+    try {
+      const response = await fetch(`/api/admin/semesters/${semesterId}/subjects`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subject_id: subjectId }),
+      })
+      const payload = await response.json()
+
+      if (!response.ok || !payload?.success) {
+        setFormError(payload?.error || 'Failed to link subject')
+        return
+      }
+
+      const nextSemester = payload.semester as SemesterItem
+      setSelectedSemester(nextSemester)
+      setSemesters((prev) => prev.map((semester) => (semester._id === nextSemester._id ? nextSemester : semester)))
+    } catch {
+      setFormError('Failed to link subject')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleUnlinkSubject = async (semesterId: string, subjectId: string) => {
+    setSubmitting(true)
+    setFormError(null)
+
+    try {
+      const response = await fetch(`/api/admin/semesters/${semesterId}/subjects/${subjectId}`, {
+        method: 'DELETE',
+      })
+      const payload = await response.json()
+
+      if (!response.ok || !payload?.success) {
+        setFormError(payload?.error || 'Failed to unlink subject')
+        return
+      }
+
+      const nextSemester = payload.semester as SemesterItem
+      setSelectedSemester(nextSemester)
+      setSemesters((prev) => prev.map((semester) => (semester._id === nextSemester._id ? nextSemester : semester)))
+    } catch {
+      setFormError('Failed to unlink subject')
     } finally {
       setSubmitting(false)
     }
@@ -322,6 +406,9 @@ export default function AdminSemestersPage() {
         onSubmit={submitSemester}
         isSubmitting={submitting}
         error={formError}
+        subjects={subjects}
+        onLinkSubject={handleLinkSubject}
+        onUnlinkSubject={handleUnlinkSubject}
       />
     </div>
   )
