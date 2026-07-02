@@ -37,7 +37,7 @@ export function LandingNavbar() {
 export function KLogo({ className }: { className?: string }) {
   return (
     <Image
-      src="/kiit-logo.png"
+      src="/Logo.png"
       alt="KIIT Katalog"
       width={56}
       height={56}
