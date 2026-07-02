@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from "react"
 import { FileText, BookOpen, Users, CheckCircle, Clock, XCircle, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import PaperUploadForm from '../../_components/PaperUploadForm'
+import PaperUploadForm from '../../../(admin)/_components/PaperUploadForm'
 import type { IContribution, ContributionStatus, PipelineStatus, IPipelineItem, IAdminStat, } from '@/lib/types/admin'
 
 interface SubjectOption {

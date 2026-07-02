@@ -27,6 +27,9 @@ function getPresignedUrlCacheProfile(totalExpirySeconds: number) {
 
 const nextConfig: NextConfig = {
   /* config options here */
+    experimental: {
+        cacheComponents: true,
+    },
     cacheLife :{
         r2ReadURL: getPresignedUrlCacheProfile(r2_read_url_ttl)
     },
