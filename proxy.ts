@@ -5,7 +5,7 @@ export function proxy(request: NextRequest) {
     request.cookies.get("authjs.session-token") ??
     request.cookies.get("__Secure-authjs.session-token")
 
-  if (request.nextUrl.pathname.startsWith("/admin") && !sessionCookie) {
+  if ((request.nextUrl.pathname.startsWith("/admin") || request.nextUrl.pathname.startsWith("/swap")) && !sessionCookie) {
     const signInUrl = new URL("/signin", request.url)
     signInUrl.searchParams.set("callbackUrl", request.nextUrl.pathname)
     return NextResponse.redirect(signInUrl)
@@ -15,5 +15,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/swap/:path*"],
 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/mongodb';
+import { verifyUserAuth } from '@/lib/auth';
 import { SectionSwap } from '@/models';
 import { RegisterSwapPayload } from '@/lib/types/swap';
 
@@ -7,11 +8,22 @@ import { RegisterSwapPayload } from '@/lib/types/swap';
 // POST /api/swap/register
 // ============================================================
 export async function POST(request: NextRequest) {
+  const { session, error } = await verifyUserAuth();
+  if (error) return error;
+
   try {
     const body: RegisterSwapPayload = await request.json();
-    const { name, email, phone, branch, semester, currentSection, preferredSections } = body;
+    const { name, phone, branch, semester, currentSection, preferredSections } = body;
+    const studentEmail = session.user.email?.toLowerCase().trim();
 
-    if (!name || !email || !branch || !semester || !currentSection || !preferredSections) {
+    if (!studentEmail) {
+      return NextResponse.json(
+        { success: false, message: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
+    if (!name || !branch || !semester || !currentSection || !preferredSections) {
       return NextResponse.json(
         { success: false, message: 'Missing required fields' },
         { status: 400 }
@@ -59,11 +71,11 @@ export async function POST(request: NextRequest) {
     await dbConnect();
 
     const swapRequest = await SectionSwap.findOneAndUpdate(
-      { email: email.toLowerCase().trim() },
+      { email: studentEmail },
       {
         $set: {
           name: name.trim(),
-          email: email.toLowerCase().trim(),
+          email: studentEmail,
           phone: phone?.trim() || '',
           branch: branch.toUpperCase().trim(),
           semester: semester.trim(),
@@ -93,20 +105,24 @@ export async function POST(request: NextRequest) {
 // DELETE /api/swap/register
 // ============================================================
 export async function DELETE(request: NextRequest) {
-  try {
-    const { email } = await request.json();
+  const { session, error } = await verifyUserAuth();
+  if (error) return error;
 
-    if (!email) {
+  try {
+    const { email: _email } = await request.json();
+    const studentEmail = session.user.email?.toLowerCase().trim();
+
+    if (!studentEmail) {
       return NextResponse.json(
-        { success: false, message: 'Email is required' },
-        { status: 400 }
+        { success: false, message: 'Unauthorized' },
+        { status: 401 }
       );
     }
 
     await dbConnect();
 
     const result = await SectionSwap.findOneAndUpdate(
-      { email: email.toLowerCase().trim(), isActive: true },
+      { email: studentEmail, isActive: true },
       { $set: { isActive: false } },
       { new: true }
     );

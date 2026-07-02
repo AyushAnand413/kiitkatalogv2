@@ -39,3 +39,32 @@ export async function verifyAdminAuth(_request?: NextRequest) {
   }
 }
 
+export async function verifyUserAuth() {
+  try {
+    const session = await auth();
+
+    if (!session?.user?.email) {
+      return {
+        session: null,
+        error: NextResponse.json(
+          { error: 'Unauthorized' },
+          { status: 401 }
+        ),
+      };
+    }
+
+    return {
+      session,
+      error: null,
+    };
+  } catch (error) {
+    return {
+      session: null,
+      error: NextResponse.json(
+        { error: 'Authentication error' },
+        { status: 500 }
+      ),
+    };
+  }
+}
+
