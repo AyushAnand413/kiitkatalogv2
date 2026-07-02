@@ -129,6 +129,7 @@ export function Navbar({ activePath, user }: NavbarProps) {
         {/* Primary nav */}
         <nav className="hidden items-center gap-0.5 md:flex">
           <NavLink href="/dashboard" label="Browse PYQs" active={activePath === '/dashboard'} />
+            <NavLink href="/swap" label="Swap Finder" active={activePath === '/swap'} />
           {/* Sign in only shown when guest */}
           {!isAuthenticated && (
             <NavLink href="/signin" label="Sign in" active={activePath === '/signin'} />
@@ -137,14 +138,6 @@ export function Navbar({ activePath, user }: NavbarProps) {
 
         <div className="flex-1" />
 
-        {/* Search — desktop (always visible) */}
-        <button className="hidden h-8 items-center gap-2 rounded-md border border-border bg-muted/50 px-3 text-sm text-muted-foreground transition-colors duration-75 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex">
-          <Search className="size-3.5" />
-          <span>Search subjects...</span>
-          <kbd className="ml-1 rounded border border-border bg-background px-1.5 py-px font-mono text-xs">
-            ⌘K
-          </kbd>
-        </button>
 
         {/* Theme toggle — always visible */}
         <ThemeToggle />
