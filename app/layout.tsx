@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import { ThemeProvider } from "@/components/shared/theme-provider";
+import { Analytics } from "@vercel/analytics/next";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,6 +34,7 @@ export default function RootLayout({
       <Suspense fallback={null}>
         <body className="min-h-full flex flex-col">
           <ThemeProvider>{children}</ThemeProvider>
+          <Analytics />
         </body>
       </Suspense>
     </html>
