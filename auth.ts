@@ -26,7 +26,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     error: "/signin",
   },
   callbacks: {
-    // Gatekeeper — runs on every login attempt
+    // Gatekeeper — runs on every login attempt 1
     async signIn({ user }) {
       const email = user.email?.toLowerCase()
       if (!email) return false

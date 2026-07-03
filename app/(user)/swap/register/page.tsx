@@ -2,7 +2,7 @@ import { redirect } from "next/navigation"
 import { auth } from "@/auth"
 import { SwapRegisterForm } from "./register-form"
 
-// ── Server Component: fetches session, passes email to client form ──────────
+// ── Server Component: fetches session, passes email to client form 1 ──────────
 
 export default async function SwapRegisterPage() {
   const session = await auth()
