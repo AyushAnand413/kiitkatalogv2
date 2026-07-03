@@ -1,311 +1,395 @@
-"use client"
+'use client';
 
-import { useState, useEffect, useMemo } from "react"
-import { FileText, BookOpen, Users, CheckCircle, Clock, XCircle, Sparkles } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
-import PaperUploadForm from '../../../(admin)/_components/PaperUploadForm'
-import type { IContribution, ContributionStatus, PipelineStatus, IPipelineItem, IAdminStat, } from '@/lib/types/admin'
+import { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { RegisterSwapPayload, SWAP_BRANCHES, SEMESTERS, SwapBranch } from '@/lib/types/swap';
 
-interface SubjectOption {
-    _id: string
-    admin_name: string
-    display_name: string
-    is_active: boolean
-}
+const MAX_PREFERRED = 4;
 
-// ── Sub-components ───────────────────────────────────────────────────────────
+export default function SwapRegisterPage() {
+  const router = useRouter();
 
-const STAT_ICONS = [FileText, BookOpen, Clock, Users]
+  const [form, setForm] = useState<RegisterSwapPayload>({
+    name: '',
+    email: '',
+    phone: '',
+    branch: '' as SwapBranch,
+    semester: '',
+    currentSection: '',
+    preferredSections: [],
+  });
 
-function StatCard({ label, value, delta, positive, index }: {
-    label: string; value: string; delta: string; positive: boolean; index: number
-}) {
-    const Icon = STAT_ICONS[index] ?? FileText
-    return (
-        <div className="rounded-lg border border-border bg-card p-4">
-            <div className="mb-3 flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground">{label}</span>
-                <div className="flex size-7 items-center justify-center rounded-md bg-muted">
-                    <Icon className="size-3.5 text-muted-foreground" />
-                </div>
-            </div>
-            <p className="mb-1 text-2xl font-bold tracking-tight text-foreground">{value}</p>
-            <p className={cn("text-xs font-medium", positive ? "text-primary" : "text-amber-600 dark:text-amber-500")}>
-                {delta}
-            </p>
-        </div>
-    )
-}
+  const [sections, setSections] = useState<string[]>([]);
+  const [sectionsConfigured, setSectionsConfigured] = useState(true);
+  const [loadingSections, setLoadingSections] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [fetchingExisting, setFetchingExisting] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState(false);
+  const [hasExisting, setHasExisting] = useState(false);
 
-// ── Status config — keys match DB ContributionStatus values ──────────────────
-
-const STATUS_CONFIG: Record<ContributionStatus, {
-    label: string
-    icon: typeof CheckCircle
-    className: string
-    stripClass: string
-}> = {
-    pending: { label: 'Pending', icon: Clock, className: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900', stripClass: 'border-l-amber-400' },
-    approved: { label: 'Approved', icon: CheckCircle, className: 'bg-accent text-accent-foreground border-accent-border', stripClass: 'border-l-primary' },
-    rejected: { label: 'Rejected', icon: XCircle, className: 'bg-red-50 text-red-600 border-red-200 dark:bg-red-950/40 dark:text-red-400 dark:border-red-900', stripClass: 'border-l-destructive' },
-}
-
-// ── Content type badge — keys match DB ContentType values ────────────────────
-
-const CONTENT_TYPE_STYLE: Record<IContribution['content_type'], string> = {
-    pyq: 'bg-red-50 text-red-600 border-red-100 dark:bg-red-950/30 dark:text-red-400',
-    note: 'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-950/30 dark:text-blue-400',
-    ppt: 'bg-orange-50 text-orange-600 border-orange-100 dark:bg-orange-950/30 dark:text-orange-400',
-}
-
-const CONTENT_TYPE_LABEL: Record<IContribution['content_type'], string> = {
-    pyq: 'PYQ',
-    note: 'Note',
-    ppt: 'PPT',
-}
-
-function ContributionCard({
-    contribution,
-    onApprove,
-    onReject,
-}: {
-    contribution: IContribution
-    onApprove: (id: string) => void
-    onReject: (id: string) => void
-}) {
-    const config = STATUS_CONFIG[contribution.status]
-    const StatusIcon = config.icon
-
-    return (
-        <div className={cn("rounded-lg border border-border bg-card border-l-4 p-4", config.stripClass)}>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0 flex-1">
-                    <div className="mb-2 flex flex-wrap items-center gap-2">
-                        <span className={cn("rounded border px-1.5 py-px text-[10px] font-medium", CONTENT_TYPE_STYLE[contribution.content_type])}>
-                            {CONTENT_TYPE_LABEL[contribution.content_type]}
-                        </span>
-                        {contribution.suggested_exam_type && (
-                            <span className="rounded border border-border bg-muted px-1.5 py-px text-[10px] font-medium text-muted-foreground uppercase">
-                                {contribution.suggested_exam_type === 'midsem' ? 'MID' :
-                                    contribution.suggested_exam_type === 'endsem' ? 'END' :
-                                        contribution.suggested_exam_type === 'supplementary' ? 'SUPPLE' :
-                                            contribution.suggested_exam_type.toUpperCase()}
-                            </span>
-                        )}
-                        {contribution.suggested_year && (
-                            <span className="rounded border border-border bg-muted px-1.5 py-px text-[10px] font-medium text-muted-foreground">
-                                {contribution.suggested_year}
-                            </span>
-                        )}
-                        <span className={cn("flex items-center gap-1 rounded border px-1.5 py-px text-[10px] font-medium", config.className)}>
-                            <StatusIcon className="size-2.5" />
-                            {config.label}
-                        </span>
-                    </div>
-                    <p className="mb-1 truncate font-mono text-xs font-medium text-foreground">
-                        {contribution.file_name}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-                        <span className="font-medium text-foreground">{contribution.suggested_subject_name}</span>
-                        <span>Sem {contribution.suggested_semester_number} · {contribution.suggested_branch}</span>
-                        <span>{contribution.submitted_by.name} · {contribution.submitted_by.email}</span>
-                        <span>{contribution.uploaded_at}</span>
-                    </div>
-                    {contribution.rejection_reason && (
-                        <p className="mt-1.5 text-[11px] text-destructive">
-                            Reason: {contribution.rejection_reason}
-                        </p>
-                    )}
-                </div>
-
-                {contribution.status === 'pending' && (
-                    <div className="flex shrink-0 items-center gap-2">
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => onReject(contribution._id)}
-                            className="border-destructive/30 text-destructive hover:border-destructive hover:bg-destructive/5"
-                        >
-                            Reject
-                        </Button>
-                        <Button size="sm" onClick={() => onApprove(contribution._id)}>
-                            Approve
-                        </Button>
-                    </div>
-                )}
-            </div>
-        </div>
-    )
-}
-
-// ── Pipeline status badge ────────────────────────────────────────────────────
-
-function PipelineBadge({ status }: { status: PipelineStatus }) {
-    const styles: Record<PipelineStatus, string> = {
-        COMPLETED: 'border-accent-border bg-accent text-accent-foreground',
-        PROCESSING: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-400',
-        FAILED: 'border-red-200 bg-red-50 text-red-600 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400',
-        PENDING: 'border-border bg-muted text-muted-foreground',
+  // Pre-fill email from localStorage on mount
+  useEffect(() => {
+    const savedEmail = localStorage.getItem('swap_email');
+    if (savedEmail) {
+      setForm(prev => ({ ...prev, email: savedEmail }));
+      fetchExistingRequest(savedEmail);
     }
-    const labels: Record<PipelineStatus, string> = {
-        COMPLETED: 'Completed', PROCESSING: 'Processing…', FAILED: 'Failed', PENDING: 'Pending',
+  }, []);
+
+  const fetchSections = useCallback(async (branch: string, semester: string) => {
+    if (!branch || !semester) return;
+    setLoadingSections(true);
+    setSections([]);
+    setForm(prev => ({ ...prev, currentSection: '', preferredSections: [] }));
+    try {
+      const res = await fetch(
+        `/api/swap/sections?branch=${encodeURIComponent(branch)}&semester=${encodeURIComponent(semester)}`
+      );
+      const data = await res.json();
+      if (data.success) {
+        setSections(data.data.sections);
+        setSectionsConfigured(data.data.configured);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoadingSections(false);
     }
+  }, []);
+
+  async function fetchExistingRequest(email: string) {
+    setFetchingExisting(true);
+    try {
+      const res = await fetch(`/api/swap/my-request?email=${encodeURIComponent(email)}`);
+      const data = await res.json();
+      if (data.success && data.data) {
+        const req = data.data;
+        setHasExisting(true);
+        setForm({
+          name: req.name,
+          email: req.email,
+          phone: req.phone || '',
+          branch: req.branch,
+          semester: req.semester,
+          currentSection: req.currentSection,
+          preferredSections: req.preferredSections || [],
+        });
+        fetchSections(req.branch, req.semester);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setFetchingExisting(false);
+    }
+  }
+
+  function handleBranchChange(branch: SwapBranch) {
+    setForm(prev => ({ ...prev, branch, currentSection: '', preferredSections: [] }));
+    if (form.semester) fetchSections(branch, form.semester);
+  }
+
+  function handleSemesterChange(semester: string) {
+    setForm(prev => ({ ...prev, semester, currentSection: '', preferredSections: [] }));
+    if (form.branch) fetchSections(form.branch, semester);
+  }
+
+  // Toggle a preferred section on/off
+  function togglePreferredSection(section: string) {
+    setForm(prev => {
+      const current = prev.preferredSections;
+      if (current.includes(section)) {
+        // Remove it
+        return { ...prev, preferredSections: current.filter(s => s !== section) };
+      }
+      if (current.length >= MAX_PREFERRED) return prev; // max reached, ignore
+      return { ...prev, preferredSections: [...current, section] };
+    });
+  }
+
+  async function handleSubmit() {
+    setError('');
+
+    if (!form.name || !form.email || !form.branch || !form.semester || !form.currentSection) {
+      setError('Please fill in all required fields.');
+      return;
+    }
+
+    if (form.preferredSections.length === 0) {
+      setError('Select at least one preferred section.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch('/api/swap/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+
+      if (!data.success) {
+        setError(data.message || 'Something went wrong.');
+        return;
+      }
+
+      localStorage.setItem('swap_email', form.email.toLowerCase().trim());
+      setSuccess(true);
+      setTimeout(() => router.push('/swap/matches'), 1500);
+    } catch {
+      setError('Network error. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleWithdraw() {
+    if (!confirm('Are you sure you want to withdraw your swap request?')) return;
+    setLoading(true);
+    try {
+      const res = await fetch('/api/swap/register', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: form.email }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        localStorage.removeItem('swap_email');
+        router.push('/swap');
+      } else {
+        setError(data.message || 'Failed to withdraw request.');
+      }
+    } catch {
+      setError('Network error. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (fetchingExisting) {
     return (
-        <span className={cn("rounded border px-1.5 py-px text-[10px] font-medium", styles[status])}>
-            {labels[status]}
-        </span>
-    )
-}
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-muted-foreground text-sm">Loading...</p>
+      </div>
+    );
+  }
 
-// ── Page ─────────────────────────────────────────────────────────────────────
+  // Sections available for preferred (exclude current)
+  const preferredOptions = sections.filter(s => s !== form.currentSection);
 
-type FilterTab = 'ALL' | ContributionStatus
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="max-w-xl mx-auto px-4 py-12">
 
-export default function AdminDashboardPage() {
-    const [contributions, setContributions] = useState<IContribution[]>([])
-    const [pipeline, setPipeline] = useState<IPipelineItem[]>([])
-    const [stats, setStats] = useState<IAdminStat[]>([])
-    const [subjects, setSubjects] = useState<SubjectOption[]>([])
-    const [activeTab, setActiveTab] = useState<FilterTab>('pending')
+        <Link href="/swap" className="text-sm text-muted-foreground hover:text-foreground transition-colors mb-6 inline-flex items-center gap-1">
+          ← Back to Section Swap
+        </Link>
 
-    useEffect(() => {
-        fetch('/api/admin/stats')
-            .then(r => r.json()).then(j => { if (j.success) setStats(j.data) })
+        <h1 className="text-2xl font-semibold text-foreground mt-4 mb-1">
+          {hasExisting ? 'Update your swap request' : 'Register swap request'}
+        </h1>
+        <p className="text-sm text-muted-foreground mb-8">
+          {hasExisting
+            ? 'Your existing request will be updated with the new details.'
+            : 'Fill in your details and the sections you want to swap to.'}
+        </p>
 
-        fetch('/api/admin/contributions')
-            .then(r => r.json()).then(j => { if (j.success) setContributions(j.data) })
+        <div className="space-y-5">
 
-        fetch('/api/admin/papers')
-            .then(r => r.json()).then(j => { if (j.success) setPipeline(j.data) })
+          {/* Name */}
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-1.5">
+              Full name <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              value={form.name}
+              onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
+              placeholder="Your full name"
+              className="w-full px-3 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+            />
+          </div>
 
-        fetch('/api/admin/subjects')
-            .then(r => r.json())
-            .then(j => { if (j.success) setSubjects(j.subjects ?? []) })
-            .catch(() => setSubjects([]))
-    }, [])
+          {/* Email */}
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-1.5">
+              KIIT email <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="email"
+              value={form.email}
+              onChange={e => setForm(p => ({ ...p, email: e.target.value }))}
+              onBlur={e => { if (e.target.value) fetchExistingRequest(e.target.value); }}
+              placeholder="yourname@kiit.ac.in"
+              className="w-full px-3 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+            />
+            <p className="text-xs text-muted-foreground mt-1">Used to identify your request — no login required.</p>
+          </div>
 
-    const handleApprove = (id: string) =>
-        setContributions((prev) => prev.map((c) => c._id === id ? { ...c, status: 'approved' as const } : c))
+          {/* Phone */}
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-1.5">
+              Phone number <span className="text-muted-foreground font-normal">(optional)</span>
+            </label>
+            <input
+              type="tel"
+              value={form.phone}
+              onChange={e => setForm(p => ({ ...p, phone: e.target.value }))}
+              placeholder="10-digit mobile number"
+              className="w-full px-3 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+            />
+          </div>
 
-    const handleReject = (id: string) =>
-        setContributions((prev) => prev.map((c) => c._id === id ? { ...c, status: 'rejected' as const } : c))
-
-    const filtered = activeTab === 'ALL' ? contributions : contributions.filter((c) => c.status === activeTab)
-    const pendingCount = contributions.filter((c) => c.status === 'pending').length
-    const activeSubjects = useMemo(() => subjects.filter((subject) => subject.is_active), [subjects])
-
-    return (
-        <div className="min-h-full bg-background">
-
-            {/* ── Top bar ─────────────────────────────────────────────────────── */}
-            <div className="border-b border-border bg-background px-6 py-4">
-                <h1 className="text-lg font-bold tracking-tight text-foreground">Overview</h1>
-                <p className="text-xs text-muted-foreground">Admin panel</p>
+          {/* Branch + Semester */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-1.5">
+                Branch <span className="text-red-500">*</span>
+              </label>
+              <select
+                value={form.branch}
+                onChange={e => handleBranchChange(e.target.value as SwapBranch)}
+                className="w-full px-3 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+              >
+                <option value="">Select branch</option>
+                {SWAP_BRANCHES.map(b => <option key={b} value={b}>{b}</option>)}
+              </select>
             </div>
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-1.5">
+                Semester <span className="text-red-500">*</span>
+              </label>
+              <select
+                value={form.semester}
+                onChange={e => handleSemesterChange(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+              >
+                <option value="">Select semester</option>
+                {SEMESTERS.map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
+          </div>
 
-            <div className="space-y-8 px-6 py-6">
-
-                {/* ── Stats grid ──────────────────────────────────────────────── */}
-                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                    {stats.map((s, i) => <StatCard key={s.label} {...s} index={i} />)}
+          {/* Sections */}
+          {form.branch && form.semester && (
+            <>
+              {loadingSections ? (
+                <p className="text-sm text-muted-foreground">Loading sections...</p>
+              ) : !sectionsConfigured || sections.length === 0 ? (
+                <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg px-4 py-3">
+                  <p className="text-sm text-amber-700 dark:text-amber-400">
+                    Sections for <strong>{form.branch} {form.semester}</strong> haven't been configured yet.
+                  </p>
                 </div>
+              ) : (
+                <>
+                  {/* Current section */}
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-1.5">
+                      Current section <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={form.currentSection}
+                      onChange={e => setForm(p => ({
+                        ...p,
+                        currentSection: e.target.value,
+                        preferredSections: p.preferredSections.filter(s => s !== e.target.value),
+                      }))}
+                      className="w-full px-3 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    >
+                      <option value="">Select your current section</option>
+                      {sections.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                  </div>
 
-                {/* ── Upload paper (wired to R2) ───────────────────────────────── */}
-                <div>
-                    <h2 className="mb-4 text-sm font-semibold text-foreground">Upload exam paper</h2>
-                    <div className="rounded-lg border border-border bg-card p-5">
-                        <PaperUploadForm subjects={activeSubjects} />
-                    </div>
-                </div>
+                  {/* Preferred sections — chip selector */}
+                  {form.currentSection && (
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="block text-sm font-medium text-foreground">
+                          Preferred sections <span className="text-red-500">*</span>
+                        </label>
+                        <span className={`text-xs font-medium ${form.preferredSections.length >= MAX_PREFERRED ? 'text-amber-500' : 'text-muted-foreground'}`}>
+                          {form.preferredSections.length}/{MAX_PREFERRED} selected
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground mb-3">
+                        Select up to 4. Order of selection = your preference rank.
+                      </p>
 
-                {/* ── Contribution queue ──────────────────────────────────────── */}
-                <div>
-                    <div className="mb-4 flex items-center justify-between">
-                        <div>
-                            <h2 className="text-sm font-semibold text-foreground">Contribution queue</h2>
-                            <p className="text-xs text-muted-foreground">{pendingCount} pending review</p>
+                      {/* Selected chips with rank */}
+                      {form.preferredSections.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mb-3">
+                          {form.preferredSections.map((s, i) => (
+                            <button
+                              key={s}
+                              onClick={() => togglePreferredSection(s)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/80 transition-colors"
+                            >
+                              <span className="opacity-60">#{i + 1}</span>
+                              {s}
+                              <span className="opacity-60">×</span>
+                            </button>
+                          ))}
                         </div>
-                    </div>
+                      )}
 
-                    <div className="mb-4 flex items-center gap-1.5">
-                        {(['pending', 'approved', 'rejected', 'ALL'] as FilterTab[]).map((tab) => {
-                            const count = tab === 'ALL'
-                                ? contributions.length
-                                : contributions.filter((c) => c.status === tab).length
-                            const label = tab === 'ALL' ? 'All' : tab.charAt(0).toUpperCase() + tab.slice(1)
-                            return (
-                                <button
-                                    key={tab}
-                                    onClick={() => setActiveTab(tab)}
-                                    className={cn(
-                                        "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-75",
-                                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                                        activeTab === tab
-                                            ? "bg-foreground text-background"
-                                            : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-                                    )}
-                                >
-                                    {label}
-                                    <span className={cn(
-                                        "rounded px-1 py-px text-[10px] font-semibold",
-                                        activeTab === tab ? "bg-white/20 text-background" : "bg-background text-muted-foreground"
-                                    )}>
-                                        {count}
-                                    </span>
-                                </button>
-                            )
-                        })}
+                      {/* Available section chips */}
+                      <div className="flex flex-wrap gap-2">
+                        {preferredOptions
+                          .filter(s => !form.preferredSections.includes(s))
+                          .map(s => (
+                            <button
+                              key={s}
+                              onClick={() => togglePreferredSection(s)}
+                              disabled={form.preferredSections.length >= MAX_PREFERRED}
+                              className="px-3 py-1.5 rounded-lg border border-border text-foreground text-xs font-medium hover:bg-accent hover:border-primary/40 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                            >
+                              {s}
+                            </button>
+                          ))}
+                      </div>
                     </div>
+                  )}
+                </>
+              )}
+            </>
+          )}
 
-                    <div className="space-y-2.5">
-                        {filtered.map((c) => (
-                            <ContributionCard key={c._id} contribution={c} onApprove={handleApprove} onReject={handleReject} />
-                        ))}
-                        {filtered.length === 0 && (
-                            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border py-12 text-center">
-                                <CheckCircle className="mb-2 size-6 text-muted-foreground/40" />
-                                <p className="text-sm font-medium text-muted-foreground">No contributions here</p>
-                            </div>
-                        )}
-                    </div>
-                </div>
+          {error && (
+            <p className="text-sm text-red-500 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 rounded-lg px-4 py-3">
+              {error}
+            </p>
+          )}
 
-                {/* ── Recent AI pipeline activity ─────────────────────────────── */}
-                <div>
-                    <h2 className="mb-4 text-sm font-semibold text-foreground">Recent pipeline activity</h2>
-                    <div className="overflow-hidden rounded-lg border border-border bg-card">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="border-b border-border bg-muted/40">
-                                    {['File', 'Subject', 'Questions', 'Processed', 'Status'].map((h) => (
-                                        <th key={h} className="px-4 py-2.5 text-left font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                                            {h}
-                                        </th>
-                                    ))}
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-border">
-                                {pipeline.map((item) => (
-                                    <tr key={item.paperId} className="transition-colors duration-75 hover:bg-muted/20">
-                                        <td className="px-4 py-3 font-mono text-xs text-foreground">{item.displayName}</td>
-                                        <td className="px-4 py-3 text-xs text-muted-foreground">{item.subject}</td>
-                                        <td className="px-4 py-3">
-                                            <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                                                <Sparkles className="size-3 text-primary" />
-                                                {item.questions > 0 ? `${item.questions} extracted` : '—'}
-                                            </span>
-                                        </td>
-                                        <td className="px-4 py-3 text-xs text-muted-foreground">{item.processedAt}</td>
-                                        <td className="px-4 py-3"><PipelineBadge status={item.status} /></td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+          {success && (
+            <p className="text-sm text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-900 rounded-lg px-4 py-3">
+              Request registered! Redirecting to your matches...
+            </p>
+          )}
 
-            </div>
+          <button
+            onClick={handleSubmit}
+            disabled={loading || success || sections.length === 0}
+            className="w-full py-3 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {loading ? 'Saving...' : hasExisting ? 'Update request' : 'Register request'}
+          </button>
+
+          {hasExisting && !success && (
+            <button
+              onClick={handleWithdraw}
+              disabled={loading}
+              className="w-full py-3 rounded-lg border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 text-sm font-medium hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors disabled:opacity-50"
+            >
+              Withdraw my swap request
+            </button>
+          )}
+
         </div>
-    )
+      </div>
+    </div>
+  );
 }
