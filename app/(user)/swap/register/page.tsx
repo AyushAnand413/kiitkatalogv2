@@ -225,7 +225,7 @@ export default function SwapRegisterPage() {
               placeholder="yourname@kiit.ac.in"
               className="w-full px-3 py-2.5 rounded-lg border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
             />
-            <p className="text-xs text-muted-foreground mt-1">Used to identify your request — no login required.</p>
+            <p className="text-xs text-muted-foreground mt-1">Used to identify your request,</p>
           </div>
 
           {/* Phone */}
