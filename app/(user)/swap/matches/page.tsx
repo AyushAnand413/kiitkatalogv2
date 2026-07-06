@@ -157,20 +157,14 @@ function PersonBlock({
 
       {/* Contact — only for non-self */}
       {!isCurrentUser && (
-        <div className="flex items-center gap-3 pt-2 border-t border-zinc-100 dark:border-zinc-800">
-          <a
-            href={`mailto:${person.email}?subject=Section Swap Coordination&body=Hi ${person.name},%0A%0AI'm part of the same swap cycle as you on KIITKatalog. Can we coordinate?%0A%0AThanks!`}
-            className="text-[11px] font-medium text-primary hover:underline transition-colors duration-75"
-          >
-            Email →
-          </a>
+        <div className="flex flex-col gap-1 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+          <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400 select-all">
+            {person.email}
+          </span>
           {person.phone && (
-            <a
-              href={`tel:${person.phone}`}
-              className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors duration-75"
-            >
-              Call
-            </a>
+            <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-500 select-all">
+              {person.phone}
+            </span>
           )}
         </div>
       )}
@@ -270,6 +264,8 @@ function SwapCycleSection({
   cycle: ISwapCycle;
   currentUserEmail: string;
 }) {
+  const [expanded, setExpanded] = useState(true);
+
   const userEmail = currentUserEmail.toLowerCase().trim();
   const userStep = cycle.steps.find((s) => s.email.toLowerCase() === userEmail);
   const swapActions = computeSwapSequence(cycle);
@@ -286,78 +282,102 @@ function SwapCycleSection({
 
   return (
     <section className="mb-10">
-      {/* Section title */}
-      <div className="flex items-center gap-3 mb-5 flex-wrap">
-        <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
-          Your swap cycle
-        </h2>
-        <div className="flex items-center gap-1.5">
-          {[
-            { label: cycle.branch },
-            { label: cycle.semester },
-          ].map(({ label }) => (
-            <span
-              key={label}
-              className="px-2 py-0.5 rounded-sm bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-600 dark:text-zinc-400"
-            >
-              {label}
+      {/* Section title — clickable header to collapse/expand */}
+      <button
+        onClick={() => setExpanded((v) => !v)}
+        className="w-full flex items-center justify-between gap-3 mb-5 group text-left"
+        aria-expanded={expanded}
+      >
+        <div className="flex items-center gap-3 flex-wrap">
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+            Your swap cycle
+          </h2>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {[
+              { label: cycle.branch },
+              { label: cycle.semester },
+            ].map(({ label }) => (
+              <span
+                key={label}
+                className="px-2 py-0.5 rounded-sm bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-600 dark:text-zinc-400"
+              >
+                {label}
+              </span>
+            ))}
+            <span className="px-2 py-0.5 rounded-sm bg-primary/10 border border-primary/20 text-xs font-semibold text-primary">
+              {cycle.length} people
             </span>
-          ))}
-          <span className="px-2 py-0.5 rounded-sm bg-primary/10 border border-primary/20 text-xs font-semibold text-primary">
-            {cycle.length} people
-          </span>
+            {/* Experimental warning badge */}
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-[10px] font-semibold uppercase tracking-wide text-red-600 dark:text-red-400">
+              ⚠ Experimental
+            </span>
+          </div>
         </div>
-      </div>
+        <span
+          className="text-zinc-400 dark:text-zinc-500 text-xs font-medium select-none flex-shrink-0 transition-transform duration-100"
+          style={{ transform: expanded ? 'rotate(0deg)' : 'rotate(-90deg)' }}
+        >
+          ▾
+        </span>
+      </button>
 
-      {/* Your goal */}
-      {userStep && (
-        <div className="mb-4 rounded-md border border-l-2 border-l-primary border-zinc-200 dark:border-zinc-700 bg-[#eaf4ed] dark:bg-green-950/20 px-4 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-primary mb-1">
-            Your goal
+      {/* Collapsible body */}
+      {expanded && (
+        <>
+
+        {/* Important note */}
+          <div className="mb-4 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 px-4 py-3">
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400 mb-1.5">
+              Important
+            </p>
+            <ul className="space-y-1">
+              {[
+                <> The Swap Cycle Represents a set of people who, if perform the swaps in the order <span className="font-medium text-zinc-800 dark:text-zinc-200">exactly as specified below</span> then they will all get <span className="font-medium text-zinc-800 dark:text-zinc-200">one of their preferred sections.</span> </>,
+                <>Complete swaps <span className="font-medium text-zinc-800 dark:text-zinc-200">in numbered order</span> — each depends on the previous.</>,
+                <>You may temporarily sit in an intermediate section between your swaps. This is expected.</>,
+              ].map((item, i) => (
+                <li key={i} className="text-xs text-zinc-600 dark:text-zinc-400 flex gap-2">
+                  <span className="text-zinc-300 dark:text-zinc-600 flex-shrink-0 mt-px">—</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Your goal */}
+          {userStep && (
+            <div className="mb-4 rounded-md border border-l-2 border-l-primary border-zinc-200 dark:border-zinc-700 bg-[#eaf4ed] dark:bg-green-950/20 px-4 py-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-primary mb-1">
+                Your goal
+              </p>
+              <p className="text-sm text-zinc-800 dark:text-zinc-200">
+                You end up in{' '}
+                <span className="font-bold text-primary">{userStep.toSection}</span>
+                {' '}(from{' '}
+                <span className="font-semibold">{userStep.fromSection}</span>
+                ). You participate in swap{mySwapNumbers ? ` ${mySwapNumbers}` : ''}.
+              </p>
+            </div>
+          )}
+
+          
+
+          {/* Swap sequence */}
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 mb-3">
+            Swap sequence — {totalActions} step{totalActions !== 1 ? 's' : ''}
           </p>
-          <p className="text-sm text-zinc-800 dark:text-zinc-200">
-            You end up in{' '}
-            <span className="font-bold text-primary">{userStep.toSection}</span>
-            {' '}(from{' '}
-            <span className="font-semibold">{userStep.fromSection}</span>
-            ). You participate in swap{mySwapNumbers ? ` ${mySwapNumbers}` : ''}.
-          </p>
-        </div>
+          <div className="flex flex-col gap-2.5">
+            {swapActions.map((action) => (
+              <SwapActionCard
+                key={action.actionIndex}
+                action={action}
+                totalActions={totalActions}
+                currentUserEmail={currentUserEmail}
+              />
+            ))}
+          </div>
+        </>
       )}
-
-      {/* Important note */}
-      <div className="mb-4 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 px-4 py-3">
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400 mb-1.5">
-          Important
-        </p>
-        <ul className="space-y-1">
-          {[
-            <>Complete swaps <span className="font-medium text-zinc-800 dark:text-zinc-200">in numbered order</span> — each depends on the previous.</>,
-            <>You may temporarily sit in an intermediate section between your swaps. This is expected.</>,
-            <>Contact your partner in each swap in advance and coordinate with the registrar together.</>,
-          ].map((item, i) => (
-            <li key={i} className="text-xs text-zinc-600 dark:text-zinc-400 flex gap-2">
-              <span className="text-zinc-300 dark:text-zinc-600 flex-shrink-0 mt-px">—</span>
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* Swap sequence */}
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 mb-3">
-        Swap sequence — {totalActions} step{totalActions !== 1 ? 's' : ''}
-      </p>
-      <div className="flex flex-col gap-2.5">
-        {swapActions.map((action) => (
-          <SwapActionCard
-            key={action.actionIndex}
-            action={action}
-            totalActions={totalActions}
-            currentUserEmail={currentUserEmail}
-          />
-        ))}
-      </div>
     </section>
   );
 }
