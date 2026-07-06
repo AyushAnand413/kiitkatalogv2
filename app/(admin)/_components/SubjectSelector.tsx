@@ -62,7 +62,7 @@ export default function SubjectSelector({
       <option value="">{placeholder}</option>
       {sortedSubjects.map((subject) => (
         <option key={subject._id} value={subject._id}>
-          {`${subject.display_name} (${subject.admin_name})`}
+          {`${subject.admin_name} (${subject.display_name})`}
         </option>
       ))}
     </select>
