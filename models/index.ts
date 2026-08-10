@@ -9,3 +9,4 @@ export { Contribution } from './contribution.model';
 export { Admin } from './admin.model';
 export { SectionSwap } from './SectionSwap';
 export { SwapSectionConfig } from './SwapSectionConfig';
+export { NotesSet } from './notes-set.model';

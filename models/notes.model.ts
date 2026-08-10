@@ -17,7 +17,6 @@ export interface INote extends Document {
 
   subject_id: Types.ObjectId;
   semester_id: Types.ObjectId;
-  collection_id: Types.ObjectId | null;
 
   content_type:
     | 'teacher-material'
@@ -74,11 +73,6 @@ const NoteSchema = new Schema<INote>(
       type: Types.ObjectId,
       ref: 'Semester',
       required: true,
-    },
-
-    collection_id: {
-      type: Types.ObjectId,
-      default: null,
     },
 
     content_type: {
@@ -198,12 +192,6 @@ NoteSchema.index({
   content_type: 1,
   file_type: 1,
 });
-
-// Batch grouping lookup
-NoteSchema.index({
-  collection_id: 1 
-});
-
 
 // ============================================================
 // MODEL EXPORT

@@ -47,7 +47,7 @@ function formatSubjectLabel(subject: SemesterSubjectValue | string | null | unde
     const adminName = subject.admin_name?.trim()
 
     if (displayName || adminName) {
-      return displayName && adminName ? `${displayName} (${adminName})` : displayName || adminName || 'Unknown subject'
+      return adminName && displayName ? `${adminName} (${displayName})` : displayName || adminName || 'Unknown subject'
     }
 
     const fallbackId = (subject as { _id?: unknown })._id

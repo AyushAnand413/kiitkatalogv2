@@ -53,7 +53,9 @@ export function PaperTable({ papers, onEdit, onDeactivate, deactivatingId }: Pap
             >
               <td className="border-b border-border px-4 py-3 font-medium text-foreground">{paper.display_name}</td>
               <td className="border-b border-border px-4 py-3 text-foreground">
-                {paper.subject_id ? paper.subject_id.display_name : 'Unknown'}
+                {paper.subject_id
+                    ? `${paper.subject_id.admin_name} (${paper.subject_id.display_name})`
+                    : 'Unknown'}
               </td>
               <td className="border-b border-border px-4 py-3 text-foreground">{paper.year}</td>
               <td className="border-b border-border px-4 py-3 text-foreground">{paper.exam_type}</td>

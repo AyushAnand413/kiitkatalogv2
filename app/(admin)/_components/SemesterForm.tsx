@@ -238,7 +238,7 @@ export default function SemesterForm({
                       const subjectId = (subject as SemesterSubjectValue)._id?.trim()
                       const displayName = (subject as SemesterSubjectValue).display_name?.trim()
                       const adminName = (subject as SemesterSubjectValue).admin_name?.trim()
-                      const label = displayName && adminName ? `${displayName} (${adminName})` : displayName || adminName || 'Unknown subject'
+                      const label = displayName && adminName ? `${adminName} (${displayName})` : displayName || adminName || 'Unknown subject'
 
                       return (
                         <div key={subjectId ?? label} className="flex items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground">
