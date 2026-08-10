@@ -31,7 +31,6 @@ export async function GET(
 
     const set = await NotesSet.findById(id)
       .populate('subject_id', 'admin_name display_name')
-      .populate('semester_id', 'semester_number branch school')
       .populate({
         path: 'notes',
         select:

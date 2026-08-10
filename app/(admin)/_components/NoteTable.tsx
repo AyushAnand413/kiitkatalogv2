@@ -8,9 +8,6 @@ export interface NotesSetItem {
     subject_id: string
     subject_admin_name: string
     subject_display_name: string
-    semester_id: string
-    semester_number?: number
-    branch?: string
     display_name: string
     note_count: number
     updatedAt: string

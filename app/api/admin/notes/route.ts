@@ -214,7 +214,6 @@ export async function POST(request: NextRequest) {
     // Create new NotesSet
     const notesSet = await NotesSet.create({
       subject_id: new Types.ObjectId(subjectId),
-      semester_id: new Types.ObjectId(resolvedSemesterId),
       notes: createdIds,
       display_name: display_name!.trim(),
       created_by: userId,

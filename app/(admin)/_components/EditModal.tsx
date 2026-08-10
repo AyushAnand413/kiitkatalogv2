@@ -24,7 +24,6 @@ interface NoteDetail {
 interface NotesSetDetail {
     _id: string
     subject_id: { _id: string; admin_name: string; display_name: string }
-    semester_id: { _id: string; semester_number: number; branch: string; school: string }
     notes: NoteDetail[]
     display_name: string
 }

@@ -17,7 +17,6 @@ export interface INotesSet extends Document {
   _id: Types.ObjectId;
 
   subject_id: Types.ObjectId;
-  semester_id: Types.ObjectId;
 
   notes: Types.ObjectId[];
 
@@ -40,12 +39,6 @@ const NotesSetSchema = new Schema<INotesSet>(
     subject_id: {
       type: Types.ObjectId,
       ref: 'Subject',
-      required: true,
-    },
-
-    semester_id: {
-      type: Types.ObjectId,
-      ref: 'Semester',
       required: true,
     },
 
@@ -103,7 +96,6 @@ export const NotesSet =
 {
   "_id": ObjectId("66a1b2c3d4e5f6a7b8c9d001"),
   "subject_id": ObjectId("665a1b2c3d4e5f6a7b8c9d01"),
-  "semester_id": ObjectId("665a1b2c3d4e5f6a7b8c9d0e"),
   "notes": [
     ObjectId("66a1b2c3d4e5f6a7b8c9d101"),
     ObjectId("66a1b2c3d4e5f6a7b8c9d102"),
