@@ -126,6 +126,7 @@ export default function NoteViewerPage({
           <div className="flex min-w-0 items-center gap-2.5">
             <Link
               href={`/subject/${id}/notes`}
+              prefetch={false}
               className={cn(
                 'flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5',
                 'text-xs font-medium text-muted-foreground',

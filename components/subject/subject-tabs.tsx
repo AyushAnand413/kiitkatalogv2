@@ -60,6 +60,7 @@ export function SubjectTabs({ id }: SubjectTabsProps) {
                         ) : (
                             <Link
                                 href={tab.href}
+                                prefetch={false}
                                 className={cn(
                                     'flex items-center px-4 py-3 text-sm font-medium transition-colors duration-75',
                                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',

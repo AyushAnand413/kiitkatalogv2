@@ -50,3 +50,5 @@ cleaned-file-names
 #ides
 .vscode
 .kiro
+
+tests

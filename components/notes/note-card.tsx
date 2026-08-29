@@ -63,6 +63,7 @@ export function NoteCard({ note, subjectId }: NoteCardProps) {
       <div className="flex justify-end">
         <Link
           href={`/subject/${subjectId}/notes/${note.id}`}
+          prefetch={false}
           className={cn(
             'flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5',
             'text-xs font-medium text-foreground shadow-sm',

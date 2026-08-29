@@ -52,6 +52,7 @@ export function PaperCard({ paper, subjectId }: PaperCardProps) {
         {isDone && paper.questionCount > 0 && (
           <Link
             href={`/subject/${subjectId}`}
+            prefetch={false} //prevent pre-loading of dest page 
             className={cn(
               'flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5',
               'text-xs font-medium text-muted-foreground',
@@ -68,6 +69,7 @@ export function PaperCard({ paper, subjectId }: PaperCardProps) {
         {/* View Paper — primary */}
         <Link
           href={`/subject/${subjectId}/papers/${paper.id}`}
+          prefetch={false}
           className={cn(
             'flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5',
             'text-xs font-medium text-primary-foreground',

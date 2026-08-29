@@ -56,6 +56,7 @@ function SidebarLink({
   return (
     <Link
       href={href}
+      prefetch={false}
       className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-[14px] font-medium transition-colors duration-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 ${
         active
           ? "bg-white/10 text-white"

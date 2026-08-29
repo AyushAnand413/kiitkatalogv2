@@ -16,6 +16,7 @@ export function SubjectCard({ subject }: SubjectCardProps) {
   return (
     <Link
       href={`/subject/${subject.id}/papers`} 
+      prefetch={false}
       className={cn(
         'group relative flex flex-col gap-3 rounded-lg border border-border bg-card p-4',
         'transition-colors duration-75',
