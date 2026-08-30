@@ -27,6 +27,10 @@ export async function GET(
     return NextResponse.json({
       success: true,
       data: papers,
+    }, {
+      headers: {
+        'Cache-Control': 'public, max-age=2592000, stale-while-revalidate=86400',
+      }
     });
 
   } catch (error) {

@@ -1,21 +1,10 @@
-'use client'
-
-import { use, useEffect, useState } from 'react'
 import { BarChart2 } from 'lucide-react'
 import { ExamBadge } from '@/components/shared/exam-badge'
 import { cn } from '@/lib/utils'
 import { computeAnalytics } from '@/lib/analytics'
 import { EXAM_TYPES, EXAM_TYPE_LABELS, type ExamType } from '@/lib/utils'
-import type { IQuestion } from '@/lib/types/questions'
-import { fetchSubjectQuestions } from '@/lib/api-client'
-
-// ── AnalyticsPage ─────────────────────────────────────────────────────────────
-// Overview layout — answers the three questions students actually have:
-//   1. What should I focus on?   → Top 5 topics
-//   2. What type of questions?   → Exam split + marks breakdown
-//   3. How reliable is this?     → Coverage note
-//
-// Client Component because it fetches subject paper/question data from API routes.
+import { getSubjectQuestionsWithPaperMeta } from '@/lib/data/papers'
+import { toQuestionRecord } from '@/lib/data/transforms'
 
 // ── Exam type colours ─────────────────────────────────────────────────────────
 
@@ -39,57 +28,17 @@ const EXAM_LABEL_COLOR: Record<ExamType, string> = {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
-export default function AnalyticsPage({
+export default async function AnalyticsPage({
   params,
 }: {
   params: Promise<{ id: string }>
 }) {
-  const { id } = use(params)
-  const [questions, setQuestions] = useState<IQuestion[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { id } = await params
 
-  useEffect(() => {
-    let alive = true
-    setIsLoading(true)
+  const rawQuestions = await getSubjectQuestionsWithPaperMeta(id)
+  const questions = rawQuestions.map((q: any) => toQuestionRecord(q, q.paper))
 
-    fetchSubjectQuestions(id)
-      .then((data) => {
-        if (!alive) return
-        setQuestions(data)
-        setError(null)
-      })
-      .catch((error: any) => {
-        if (!alive) return
-        setQuestions([])
-        setError(error.message ?? 'Failed to load analytics')
-      })
-      .finally(() => {
-        if (alive) setIsLoading(false)
-      })
-
-    return () => { alive = false }
-  }, [id])
-
-  const stats     = computeAnalytics(questions)
-
-  if (isLoading) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center py-20 text-center">
-        <BarChart2 className="mb-3 size-8 text-muted-foreground/40" />
-        <p className="text-sm font-medium text-muted-foreground">Loading analytics...</p>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center py-20 text-center">
-        <BarChart2 className="mb-3 size-8 text-muted-foreground/40" />
-        <p className="text-sm font-medium text-muted-foreground">{error}</p>
-      </div>
-    )
-  }
+  const stats = computeAnalytics(questions)
 
   // ── Empty state ───────────────────────────────────────────────────────────
   if (questions.length === 0) {
