@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import { Semester } from '@/models';
@@ -69,6 +70,8 @@ export async function POST(request: NextRequest) {
       school: school.trim().toUpperCase(),
       subject_ids: subject_ids || [],
     });
+
+    revalidateTag('semesters');
 
     return NextResponse.json(
       { success: true, message: 'Semester created', semester },

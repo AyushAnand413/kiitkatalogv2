@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import { Note, NotesSet } from '@/models';
@@ -99,6 +100,16 @@ export async function PATCH(
           await recomputeContentTypes(note.notes_set_id);
         }
 
+        revalidateTag(`note-${id}`);
+        revalidateTag(`notes-set-${note.notes_set_id}`);
+        
+        // Fetch NotesSet to get subject_id if needed
+        const notesSet = await NotesSet.findById(note.notes_set_id).select('subject_id').lean();
+        const subjectId = (notesSet as any)?.subject_id?.toString();
+        if (subjectId) {
+          revalidateTag(`subject-notes-${subjectId}`);
+        }
+
         return NextResponse.json({ success: true, data: note });
     } catch (error) {
         return NextResponse.json(
@@ -142,6 +153,17 @@ export async function DELETE(
 
         // Recompute parent set's content_types — this note no longer contributes
         await recomputeContentTypes(note.notes_set_id);
+
+        revalidateTag(`note-${id}`);
+        revalidateTag(`notes-set-${note.notes_set_id}`);
+        
+        // Fetch NotesSet to get subject_id
+        const notesSet = await NotesSet.findById(note.notes_set_id).select('subject_id').lean();
+        const subjectIdStr = (notesSet as any)?.subject_id?.toString();
+        if (subjectIdStr) {
+          revalidateTag(`subject-notes-${subjectIdStr}`);
+          revalidateTag(`subject-notes-sets-${subjectIdStr}`);
+        }
 
         return NextResponse.json({
           success: true,

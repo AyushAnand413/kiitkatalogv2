@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import { Semester } from '@/models';
@@ -55,6 +56,9 @@ export async function DELETE(
       { $pull: { subject_ids: subjectId } },
       { new: true }
     ).populate('subject_ids', 'admin_name display_name');
+
+    revalidateTag(`semester-${semesterId}`);
+    revalidateTag('semesters');
 
     return NextResponse.json({
       success: true,

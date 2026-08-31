@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import { Paper, Subject } from '@/models';
@@ -104,6 +105,9 @@ export async function POST(request: NextRequest) {
         });
 
         await paper.save();
+
+        revalidateTag(`subject-papers-${subjectId}`);
+        revalidateTag(`subject-${subjectId}`);
 
         // TODO: Trigger async OCR/AI processing job here
         // This would typically queue the job in a background task runner

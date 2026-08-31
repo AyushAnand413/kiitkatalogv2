@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { verifyAdminAuth } from '@/lib/auth'
 import dbConnect from '@/lib/mongodb'
 import { Paper, Subject } from '@/models'
@@ -67,6 +68,7 @@ export async function PATCH(
     const updatePayload: Record<string, unknown> = {}
 
     await dbConnect()
+    let originalSubjectId: string | undefined
     if (subject_id !== undefined) {
       if (!isValidObjectId(subject_id)) {
         return invalidIdResponse('subject_id')
@@ -74,6 +76,10 @@ export async function PATCH(
       const subject = await Subject.findById(subject_id).lean()
       if (!subject) {
         return notFoundResponse('Subject')
+      }
+      const existingPaper = await Paper.findById(paperId).select('subject_id').lean()
+      if (existingPaper) {
+        originalSubjectId = existingPaper.subject_id.toString()
       }
       updatePayload.subject_id = subject_id
     }
@@ -117,6 +123,18 @@ export async function PATCH(
       return notFoundResponse('Paper')
     }
 
+    const currentSubjectId = (paper.subject_id as any)?._id?.toString() || (paper.subject_id as any)?.toString()
+    
+    revalidateTag(`paper-${paperId}`)
+    if (currentSubjectId) {
+      revalidateTag(`subject-papers-${currentSubjectId}`)
+      revalidateTag(`subject-${currentSubjectId}`)
+    }
+    if (originalSubjectId && originalSubjectId !== currentSubjectId) {
+      revalidateTag(`subject-papers-${originalSubjectId}`)
+      revalidateTag(`subject-${originalSubjectId}`)
+    }
+
     return NextResponse.json({ success: true, message: 'Paper updated', paper })
   } catch (error: any) {
     return serverErrorResponse('update paper', error)
@@ -147,6 +165,15 @@ export async function DELETE(
 
     if (!paper) {
       return notFoundResponse('Paper')
+    }
+
+    revalidateTag(`paper-${paperId}`)
+    const subjectIdStr = (paper.subject_id as any)?._id?.toString() || (paper.subject_id as any)?.toString()
+    if (subjectIdStr) {
+      revalidateTag(`subject-papers-${subjectIdStr}`)
+      revalidateTag(`subject-questions-${subjectIdStr}`)
+      revalidateTag(`subject-questions-meta-${subjectIdStr}`)
+      revalidateTag(`subject-${subjectIdStr}`)
     }
 
     return NextResponse.json({ success: true, message: 'Paper deactivated', paper })
