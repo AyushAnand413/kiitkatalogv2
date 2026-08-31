@@ -25,6 +25,8 @@ export async function getPapersForSubject(subjectId: string) {
     ...p,
     _id: p._id.toString(),
     subject_id: p.subject_id.toString(),
+    uploaded_by: p.uploaded_by ? p.uploaded_by.toString() : undefined,
+    contribution_id: p.contribution_id ? p.contribution_id.toString() : null,
   }));
 }
 
@@ -52,6 +54,8 @@ export async function getPaperWithQuestions(paperId: string) {
       ...paperDoc,
       _id: paperDoc._id.toString(),
       subject_id: paperDoc.subject_id.toString(),
+      uploaded_by: paperDoc.uploaded_by ? paperDoc.uploaded_by.toString() : undefined,
+      contribution_id: paperDoc.contribution_id ? paperDoc.contribution_id.toString() : null,
     },
     questions: questionDocs.map((q: any) => ({
       ...q,
@@ -124,6 +128,8 @@ export async function getSubjectQuestionsWithPaperMeta(subjectId: string) {
         ...paper,
         _id: paper._id.toString(),
         subject_id: paper.subject_id.toString(),
+        uploaded_by: paper.uploaded_by ? paper.uploaded_by.toString() : undefined,
+        contribution_id: paper.contribution_id ? paper.contribution_id.toString() : null,
       }
     };
   });

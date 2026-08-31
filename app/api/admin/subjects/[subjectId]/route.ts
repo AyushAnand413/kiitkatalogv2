@@ -83,7 +83,7 @@ export async function PATCH(
       return notFoundResponse('Subject')
     }
 
-    revalidateTag(`subject-${subjectId}`)
+    revalidateTag(`subject-${subjectId}`, 'max')
 
     return NextResponse.json({ success: true, message: 'Subject updated', subject })
   } catch (error: any) {
@@ -118,8 +118,8 @@ export async function DELETE(
       return notFoundResponse('Subject')
     }
 
-    revalidateTag(`subject-${subjectId}`)
-    revalidateTag('semesters')
+    revalidateTag(`subject-${subjectId}`, 'max')
+    revalidateTag('semesters', 'max')
 
     return NextResponse.json({ success: true, message: 'Subject deactivated', subject })
   } catch (error: any) {

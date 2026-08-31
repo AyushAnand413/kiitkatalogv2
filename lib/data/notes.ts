@@ -23,6 +23,7 @@ export async function getNotesSetsForSubject(subjectId: string) {
     _id: s._id.toString(),
     subject_id: s.subject_id.toString(),
     notes: s.notes ? s.notes.map((id: any) => id.toString()) : [],
+    created_by: s.created_by ? s.created_by.toString() : undefined,
   }));
 }
 

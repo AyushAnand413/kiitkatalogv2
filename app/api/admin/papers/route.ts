@@ -106,8 +106,8 @@ export async function POST(request: NextRequest) {
 
         await paper.save();
 
-        revalidateTag(`subject-papers-${subjectId}`);
-        revalidateTag(`subject-${subjectId}`);
+        revalidateTag(`subject-papers-${subjectId}`, 'max');
+        revalidateTag(`subject-${subjectId}`, 'max');
 
         // TODO: Trigger async OCR/AI processing job here
         // This would typically queue the job in a background task runner

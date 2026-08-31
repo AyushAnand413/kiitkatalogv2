@@ -190,8 +190,8 @@ export async function POST(request: NextRequest) {
       created_by: uploadedBy,
     });
 
-    revalidateTag(`subject-notes-sets-${subject_id}`);
-    revalidateTag(`subject-notes-${subject_id}`);
+    revalidateTag(`subject-notes-sets-${subject_id}`, 'max');
+    revalidateTag(`subject-notes-${subject_id}`, 'max');
 
     return NextResponse.json(
       {

@@ -57,8 +57,8 @@ export async function DELETE(
       { new: true }
     ).populate('subject_ids', 'admin_name display_name');
 
-    revalidateTag(`semester-${semesterId}`);
-    revalidateTag('semesters');
+    revalidateTag(`semester-${semesterId}`, 'max');
+    revalidateTag('semesters', 'max');
 
     return NextResponse.json({
       success: true,

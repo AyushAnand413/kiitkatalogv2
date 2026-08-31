@@ -208,16 +208,16 @@ export async function PATCH(
     const fullSet = await NotesSet.findById(id).select('subject_id').lean();
     const subjectId = (fullSet as any)?.subject_id?.toString();
 
-    revalidateTag(`notes-set-${id}`);
+    revalidateTag(`notes-set-${id}`, 'max');
     if (subjectId) {
-      revalidateTag(`subject-notes-sets-${subjectId}`);
-      revalidateTag(`subject-notes-${subjectId}`);
+      revalidateTag(`subject-notes-sets-${subjectId}`, 'max');
+      revalidateTag(`subject-notes-${subjectId}`, 'max');
     }
 
     if (results.length > 0) {
       for (const r of results) {
         if (r.success) {
-          revalidateTag(`note-${r.note_id}`);
+          revalidateTag(`note-${r.note_id}`, 'max');
         }
       }
     }
@@ -265,10 +265,10 @@ export async function DELETE(
     await NotesSet.findByIdAndDelete(id);
 
     const subjectId = (set as any).subject_id?.toString();
-    revalidateTag(`notes-set-${id}`);
+    revalidateTag(`notes-set-${id}`, 'max');
     if (subjectId) {
-      revalidateTag(`subject-notes-sets-${subjectId}`);
-      revalidateTag(`subject-notes-${subjectId}`);
+      revalidateTag(`subject-notes-sets-${subjectId}`, 'max');
+      revalidateTag(`subject-notes-${subjectId}`, 'max');
     }
 
     return NextResponse.json({

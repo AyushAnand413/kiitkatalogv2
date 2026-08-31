@@ -100,14 +100,14 @@ export async function PATCH(
           await recomputeContentTypes(note.notes_set_id);
         }
 
-        revalidateTag(`note-${id}`);
-        revalidateTag(`notes-set-${note.notes_set_id}`);
+        revalidateTag(`note-${id}`, 'max');
+        revalidateTag(`notes-set-${note.notes_set_id}`, 'max');
         
         // Fetch NotesSet to get subject_id if needed
         const notesSet = await NotesSet.findById(note.notes_set_id).select('subject_id').lean();
         const subjectId = (notesSet as any)?.subject_id?.toString();
         if (subjectId) {
-          revalidateTag(`subject-notes-${subjectId}`);
+          revalidateTag(`subject-notes-${subjectId}`, 'max');
         }
 
         return NextResponse.json({ success: true, data: note });
@@ -154,15 +154,15 @@ export async function DELETE(
         // Recompute parent set's content_types — this note no longer contributes
         await recomputeContentTypes(note.notes_set_id);
 
-        revalidateTag(`note-${id}`);
-        revalidateTag(`notes-set-${note.notes_set_id}`);
+        revalidateTag(`note-${id}`, 'max');
+        revalidateTag(`notes-set-${note.notes_set_id}`, 'max');
         
         // Fetch NotesSet to get subject_id
         const notesSet = await NotesSet.findById(note.notes_set_id).select('subject_id').lean();
         const subjectIdStr = (notesSet as any)?.subject_id?.toString();
         if (subjectIdStr) {
-          revalidateTag(`subject-notes-${subjectIdStr}`);
-          revalidateTag(`subject-notes-sets-${subjectIdStr}`);
+          revalidateTag(`subject-notes-${subjectIdStr}`, 'max');
+          revalidateTag(`subject-notes-sets-${subjectIdStr}`, 'max');
         }
 
         return NextResponse.json({

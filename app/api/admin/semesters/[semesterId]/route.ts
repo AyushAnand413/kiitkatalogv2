@@ -132,8 +132,8 @@ export async function PATCH(
       .populate('subject_ids', 'admin_name display_name is_active')
       .lean();
 
-    revalidateTag('semesters');
-    revalidateTag(`semester-${semesterId}`);
+    revalidateTag('semesters', 'max');
+    revalidateTag(`semester-${semesterId}`, 'max');
 
     return NextResponse.json({ success: true, semester: updatedSemester });
   } catch (error: any) {
@@ -169,8 +169,8 @@ export async function DELETE(
       .populate('subject_ids', 'admin_name display_name is_active')
       .lean();
 
-    revalidateTag('semesters');
-    revalidateTag(`semester-${semesterId}`);
+    revalidateTag('semesters', 'max');
+    revalidateTag(`semester-${semesterId}`, 'max');
 
     return NextResponse.json({
       success: true,

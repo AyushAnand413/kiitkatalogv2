@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
       subject_ids: subject_ids || [],
     });
 
-    revalidateTag('semesters');
+    revalidateTag('semesters', 'max');
 
     return NextResponse.json(
       { success: true, message: 'Semester created', semester },

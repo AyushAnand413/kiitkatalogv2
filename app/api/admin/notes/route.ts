@@ -163,10 +163,10 @@ export async function POST(request: NextRequest) {
     });
 
     const subjectIdStr = (notesSet as any).subject_id?.toString();
-    revalidateTag(`notes-set-${notes_set_id}`);
+    revalidateTag(`notes-set-${notes_set_id}`, 'max');
     if (subjectIdStr) {
-      revalidateTag(`subject-notes-${subjectIdStr}`);
-      revalidateTag(`subject-notes-sets-${subjectIdStr}`);
+      revalidateTag(`subject-notes-${subjectIdStr}`, 'max');
+      revalidateTag(`subject-notes-sets-${subjectIdStr}`, 'max');
     }
 
     return NextResponse.json(

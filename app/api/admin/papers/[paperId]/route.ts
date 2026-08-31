@@ -125,14 +125,14 @@ export async function PATCH(
 
     const currentSubjectId = (paper.subject_id as any)?._id?.toString() || (paper.subject_id as any)?.toString()
     
-    revalidateTag(`paper-${paperId}`)
+    revalidateTag(`paper-${paperId}`, 'max')
     if (currentSubjectId) {
-      revalidateTag(`subject-papers-${currentSubjectId}`)
-      revalidateTag(`subject-${currentSubjectId}`)
+      revalidateTag(`subject-papers-${currentSubjectId}`, 'max')
+      revalidateTag(`subject-${currentSubjectId}`, 'max')
     }
     if (originalSubjectId && originalSubjectId !== currentSubjectId) {
-      revalidateTag(`subject-papers-${originalSubjectId}`)
-      revalidateTag(`subject-${originalSubjectId}`)
+      revalidateTag(`subject-papers-${originalSubjectId}`, 'max')
+      revalidateTag(`subject-${originalSubjectId}`, 'max')
     }
 
     return NextResponse.json({ success: true, message: 'Paper updated', paper })
@@ -167,13 +167,13 @@ export async function DELETE(
       return notFoundResponse('Paper')
     }
 
-    revalidateTag(`paper-${paperId}`)
+    revalidateTag(`paper-${paperId}`, 'max')
     const subjectIdStr = (paper.subject_id as any)?._id?.toString() || (paper.subject_id as any)?.toString()
     if (subjectIdStr) {
-      revalidateTag(`subject-papers-${subjectIdStr}`)
-      revalidateTag(`subject-questions-${subjectIdStr}`)
-      revalidateTag(`subject-questions-meta-${subjectIdStr}`)
-      revalidateTag(`subject-${subjectIdStr}`)
+      revalidateTag(`subject-papers-${subjectIdStr}`, 'max')
+      revalidateTag(`subject-questions-${subjectIdStr}`, 'max')
+      revalidateTag(`subject-questions-meta-${subjectIdStr}`, 'max')
+      revalidateTag(`subject-${subjectIdStr}`, 'max')
     }
 
     return NextResponse.json({ success: true, message: 'Paper deactivated', paper })
