@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import { Semester } from '@/models';
@@ -131,6 +132,9 @@ export async function PATCH(
       .populate('subject_ids', 'admin_name display_name is_active')
       .lean();
 
+    revalidateTag('semesters', 'max');
+    revalidateTag(`semester-${semesterId}`, 'max');
+
     return NextResponse.json({ success: true, semester: updatedSemester });
   } catch (error: any) {
     return serverErrorResponse('update semester', error);
@@ -164,6 +168,9 @@ export async function DELETE(
     )
       .populate('subject_ids', 'admin_name display_name is_active')
       .lean();
+
+    revalidateTag('semesters', 'max');
+    revalidateTag(`semester-${semesterId}`, 'max');
 
     return NextResponse.json({
       success: true,

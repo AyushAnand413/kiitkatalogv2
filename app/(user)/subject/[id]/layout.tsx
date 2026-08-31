@@ -1,8 +1,7 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, ChevronRight } from 'lucide-react'
-import dbConnect from '@/lib/mongodb'
-import { Subject, Semester, Paper, Question } from '@/models'
+import { getSubjectMeta } from '@/lib/data/subjects'
 import { SubjectTabs } from '@/components/subject/subject-tabs'
 
 // Shared header + tab bar for all subject sub-pages (PYQs, Notes, etc.).
@@ -11,57 +10,6 @@ import { SubjectTabs } from '@/components/subject/subject-tabs'
 interface SubjectLayoutProps {
   params: Promise<{ id: string }>
   children: React.ReactNode
-}
-
-async function getSubjectMeta(id: string) {
-  try {
-    await dbConnect()
-
-    const subject = await Subject.findById(id).lean()
-    const semester = await Semester.findOne({ subject_ids: id }).lean()
-    const papers = await Paper.find({ subject_id: id }).lean()
-
-    let questionCount = 0
-    let solutionCount = 0
-    let years: number[] = []
-
-    if (papers.length > 0) {
-      years = papers.map((p) => p.year)
-      
-      const paperIds = papers.map((p) => p._id)
-      const questions = await Question.find({ paper_id: { $in: paperIds } }).lean()
-      
-      questionCount = questions.length
-      solutionCount = questions.filter((q) => q.solution_id).length
-    }
-
-    return {
-      code: subject?.admin_name ?? id,
-      name: subject?.display_name ?? 'Subject',
-      semesterId: semester?._id?.toString() ?? '',
-      semester: semester?.semester_number ?? 0,
-      school: semester?.school ?? '',
-      branch: semester?.branch ?? '',
-      totalPapers: papers.length,
-      totalQuestions: questionCount,
-      totalSolutions: solutionCount,
-      years: years.length > 0 ? `${Math.min(...years)}–${Math.max(...years)}` : '—',
-    }
-  } catch (error: any) {
-    console.error("Failed to fetch metadata:", error)
-    return {
-      code: id,
-      name: 'Subject',
-      semesterId: '',
-      semester: 0,
-      school: '',
-      branch: '',
-      totalPapers: 0,
-      totalQuestions: 0,
-      totalSolutions: 0,
-      years: '—',
-    }
-  }
 }
 
 async function SubjectHeader({ params }: { params: Promise<{ id: string }> }) {

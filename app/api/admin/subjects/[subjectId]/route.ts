@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { verifyAdminAuth } from '@/lib/auth'
 import dbConnect from '@/lib/mongodb'
 import { Subject } from '@/models'
@@ -82,6 +83,8 @@ export async function PATCH(
       return notFoundResponse('Subject')
     }
 
+    revalidateTag(`subject-${subjectId}`, 'max')
+
     return NextResponse.json({ success: true, message: 'Subject updated', subject })
   } catch (error: any) {
     if (error?.code === 11000) {
@@ -114,6 +117,9 @@ export async function DELETE(
     if (!subject) {
       return notFoundResponse('Subject')
     }
+
+    revalidateTag(`subject-${subjectId}`, 'max')
+    revalidateTag('semesters', 'max')
 
     return NextResponse.json({ success: true, message: 'Subject deactivated', subject })
   } catch (error: any) {

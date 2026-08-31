@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import { NotesSet, Note } from '@/models';
@@ -204,6 +205,23 @@ export async function PATCH(
       return NextResponse.json({ success: true, message: 'No changes applied' });
     }
 
+    const fullSet = await NotesSet.findById(id).select('subject_id').lean();
+    const subjectId = (fullSet as any)?.subject_id?.toString();
+
+    revalidateTag(`notes-set-${id}`, 'max');
+    if (subjectId) {
+      revalidateTag(`subject-notes-sets-${subjectId}`, 'max');
+      revalidateTag(`subject-notes-${subjectId}`, 'max');
+    }
+
+    if (results.length > 0) {
+      for (const r of results) {
+        if (r.success) {
+          revalidateTag(`note-${r.note_id}`, 'max');
+        }
+      }
+    }
+
     return NextResponse.json({
       success: true,
       message: messages.join('; '),
@@ -235,7 +253,7 @@ export async function DELETE(
 
     await dbConnect();
 
-    const set = await NotesSet.findById(id).select('notes display_name').lean();
+    const set = await NotesSet.findById(id).select('notes display_name subject_id').lean();
     if (!set) {
       return notFoundResponse('NotesSet');
     }
@@ -245,6 +263,13 @@ export async function DELETE(
 
     // Delete the set itself
     await NotesSet.findByIdAndDelete(id);
+
+    const subjectId = (set as any).subject_id?.toString();
+    revalidateTag(`notes-set-${id}`, 'max');
+    if (subjectId) {
+      revalidateTag(`subject-notes-sets-${subjectId}`, 'max');
+      revalidateTag(`subject-notes-${subjectId}`, 'max');
+    }
 
     return NextResponse.json({
       success: true,

@@ -37,7 +37,7 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
   const [rightOpen,   setRightOpen]   = useState(false)
   const [expandedQId, setExpandedQId] = useState<string | null>(null)
 
-  const [pdfUrl, setPdfUrl] = useState<string>('#'); // Defaults to the placeholder
+  const [pdfUrl] = useState<string>(paper.fileUrl || '#');
   const [numPages, setNumPages] = useState<number>();
   const [scale, setScale] = useState<number>(1.0);
   const [pdfDocument, setPdfDocument] = useState<any>(null);
@@ -65,25 +65,8 @@ export function PaperViewer({ paper, subjectId, questions, solutions }: PaperVie
     }
   };
 
-  useEffect(() => {
-    async function fetchPresignedUrl() {
-      // Assuming r2StorageKey exists on the paper object. 
-      // (Make sure to add it to your IPaperRecord type if you haven't yet!)
-      if (!paper.r2StorageKey) return; 
-
-      try {
-        const response = await fetch(`/api/r2-read-url?r2StorageKey=${encodeURIComponent(paper.r2StorageKey)}`);
-        if (!response.ok) throw new Error('Failed to fetch presigned URL');
-        
-        const url = await response.json();
-        setPdfUrl(url);
-      } catch (error) {
-        console.error('Error fetching R2 URL:', error);
-      }
-    }
-
-    fetchPresignedUrl();
-  }, [paper.r2StorageKey]);
+  // Removed the useEffect that fetches from /api/r2-read-url
+  // as the presigned URL is now provided via paper.fileUrl from the Server Component.
 
   // ── Analytics derived from this paper's questions ─────────────────────────
   const topicCounts: Record<string, number> = {}

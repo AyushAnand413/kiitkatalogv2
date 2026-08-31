@@ -28,7 +28,11 @@ export async function GET(
       return notFoundResponse('Paper');
     }
 
-    return NextResponse.json({ success: true, data: paper });
+    return NextResponse.json({ success: true, data: paper }, {
+      headers: {
+        'Cache-Control': 'public, max-age=2592000, stale-while-revalidate=86400',
+      }
+    });
   } catch (error: any) {
     return serverErrorResponse('fetch paper', error);
   }

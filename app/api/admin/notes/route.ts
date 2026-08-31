@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import { Note, NotesSet } from '@/models';
@@ -120,7 +121,7 @@ export async function POST(request: NextRequest) {
     }
 
     // ── Verify the NotesSet exists ────────────────────────────────────────────
-    const notesSet = await NotesSet.findById(notes_set_id).select('_id display_name').lean();
+    const notesSet = await NotesSet.findById(notes_set_id).select('_id display_name subject_id').lean();
     if (!notesSet) {
       return notFoundResponse('NotesSet');
     }
@@ -160,6 +161,13 @@ export async function POST(request: NextRequest) {
     await NotesSet.findByIdAndUpdate(notes_set_id, {
       $addToSet: { content_types: { $each: newContentTypes } },
     });
+
+    const subjectIdStr = (notesSet as any).subject_id?.toString();
+    revalidateTag(`notes-set-${notes_set_id}`, 'max');
+    if (subjectIdStr) {
+      revalidateTag(`subject-notes-${subjectIdStr}`, 'max');
+      revalidateTag(`subject-notes-sets-${subjectIdStr}`, 'max');
+    }
 
     return NextResponse.json(
       {

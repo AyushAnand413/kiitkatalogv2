@@ -1,84 +1,67 @@
-'use client'
-
-import { use, useEffect, useState } from 'react'
 import { FileText } from 'lucide-react'
-import dynamic from 'next/dynamic'
-import type { IPaperRecord } from '@/lib/types/papers'
+import { isValidObjectId } from '@/lib/api-utils'
+import { generateR2ReadUrl } from '@/lib/r2'
+import type { ISolution } from '@/lib/types/questions'
+import { PaperViewerClient } from './paper-viewer-client'
+import { getPaperWithQuestions } from '@/lib/data/papers'
+import { toPaperRecord, toQuestionRecord } from '@/lib/data/transforms'
 
-const PaperViewer = dynamic(
-  () => import('@/components/subject/paper-viewer').then((mod) => mod.PaperViewer),
-  { ssr: false }
-)
-import type { IQuestion, ISolution } from '@/lib/types/questions'
-import { fetchPaper } from '@/lib/api-client'
-
-// ── PaperViewerPage ───────────────────────────────────────────────────────────
-// Full-page 3-panel viewer for a single question paper.
-// Header + tab bar come from SubjectLayout; this page fills the remaining space.
-// Replace mock helpers with real API calls when backend is wired.
-
-export default function PaperViewerPage({
+export default async function PaperViewerPage({
   params,
 }: {
   params: Promise<{ id: string; paperId: string }>
 }) {
-  const { id, paperId } = use(params)
-  const [paper, setPaper] = useState<IPaperRecord | null>(null)
-  const [questions, setQuestions] = useState<IQuestion[]>([])
-  const [solutions, setSolutions] = useState<Record<string, ISolution>>({})
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { id, paperId } = await params
 
-  useEffect(() => {
-    let alive = true
-    setIsLoading(true)
-
-    fetchPaper(paperId)
-      .then((data) => {
-        if (!alive) return
-        setPaper(data.paper)
-        setQuestions(data.questions)
-        setSolutions(data.solutions)
-        setError(null)
-      })
-      .catch((error: any) => {
-        if (!alive) return
-        setPaper(null)
-        setQuestions([])
-        setSolutions({})
-        setError(error.message ?? 'Failed to load paper')
-      })
-      .finally(() => {
-        if (alive) setIsLoading(false)
-      })
-
-    return () => { alive = false }
-  }, [paperId])
-
-  if (isLoading) {
+  if (!isValidObjectId(paperId)) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center py-20 text-center">
         <FileText className="mb-3 size-8 text-muted-foreground/40" />
-        <p className="text-sm font-medium text-muted-foreground">Loading paper...</p>
+        <p className="text-sm font-medium text-muted-foreground">Invalid paper ID</p>
       </div>
     )
   }
 
-  if (!paper || error) {
+  try {
+    const { paper: paperDoc, questions: questionDocs } = await getPaperWithQuestions(paperId)
+
+    if (!paperDoc) {
+      return (
+        <div className="flex flex-1 flex-col items-center justify-center py-20 text-center">
+          <FileText className="mb-3 size-8 text-muted-foreground/40" />
+          <p className="text-sm font-medium text-muted-foreground">Paper not found</p>
+        </div>
+      )
+    }
+
+    const paper = toPaperRecord(paperDoc)
+    const questions = questionDocs.map((q: any) => toQuestionRecord(q, paperDoc))
+    const solutions: Record<string, ISolution> = {}
+
+    // Generate R2 URL on the server
+    if (paper.r2StorageKey) {
+      paper.fileUrl = await generateR2ReadUrl(paper.r2StorageKey)
+    }
+
+    // Update question count
+    paper.questionCount = questions.length
+
+    return (
+      <PaperViewerClient
+        paper={paper}
+        subjectId={id}
+        questions={questions}
+        solutions={solutions}
+      />
+    )
+  } catch (error: any) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center py-20 text-center">
         <FileText className="mb-3 size-8 text-muted-foreground/40" />
-        <p className="text-sm font-medium text-muted-foreground">{error ?? 'Paper not found'}</p>
+        <p className="text-sm font-medium text-muted-foreground">
+          {error.message ?? 'Failed to load paper'}
+        </p>
       </div>
     )
   }
-
-  return (
-    <PaperViewer
-      paper={paper}
-      subjectId={id}
-      questions={questions}
-      solutions={solutions}
-    />
-  )
 }

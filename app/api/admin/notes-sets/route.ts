@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { verifyAdminAuth } from '@/lib/auth';
 import dbConnect from '@/lib/mongodb';
 import { NotesSet, Note, Subject } from '@/models';
@@ -188,6 +189,9 @@ export async function POST(request: NextRequest) {
       content_types: contentTypes,
       created_by: uploadedBy,
     });
+
+    revalidateTag(`subject-notes-sets-${subject_id}`, 'max');
+    revalidateTag(`subject-notes-${subject_id}`, 'max');
 
     return NextResponse.json(
       {
