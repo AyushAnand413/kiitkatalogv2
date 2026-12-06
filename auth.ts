@@ -33,7 +33,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
       await dbConnect()
 
-      // Backdoor: personal admin emails bypass the KIIT-only rule
+      // Admin allowlist: emails in ADMIN_EMAILS bypass the KIIT-only rule
       if (ADMIN_EMAILS.includes(email)) {
         await Admin.findOneAndUpdate(
           { email },
