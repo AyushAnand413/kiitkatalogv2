@@ -5,6 +5,8 @@ import { r2Client } from '@/lib/r2';
 import { verifyAdminAuth } from '@/lib/auth';
 import { randomUUID } from 'crypto';
 
+const ALLOWED_FOLDERS = ['papers', 'notes'] as const;
+
 export async function POST(request: NextRequest) {
   try {
     const { error } = await verifyAdminAuth(request);
@@ -13,6 +15,11 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => ({}));
     const keyname_prefix = body.keyname_prefix;
     const folder = body.folder ?? 'papers'; // 'notes' or 'papers'
+
+    if (!ALLOWED_FOLDERS.includes(folder)) {
+      return NextResponse.json({ error: 'Invalid folder' }, { status: 400 });
+    }
+
     const prefixStr = keyname_prefix ? `${keyname_prefix}` : '';
 
     // Generate a unique file name using UUID and timestamp
