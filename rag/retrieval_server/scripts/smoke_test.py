@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -34,7 +35,8 @@ def main() -> None:
 
     main_module.retrieve_chunks = fake_retrieve_chunks
     main_module.subject_exists = lambda code: code == "CS2001"
-    client = TestClient(app)
+    main_module.get_settings = lambda: SimpleNamespace(retrieval_api_key="test-secret")
+    client = TestClient(app, headers={"X-Retrieval-API-Key": "test-secret"})
 
     health_response = client.get("/health")
     assert health_response.status_code == 200

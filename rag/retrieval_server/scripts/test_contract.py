@@ -9,9 +9,40 @@ from app.services import database
 
 @pytest.fixture
 def client(monkeypatch):
+    monkeypatch.setattr(
+        "app.main.get_settings", lambda: SimpleNamespace(retrieval_api_key="test-secret")
+    )
     monkeypatch.setattr("app.main.retrieve_chunks", lambda **kwargs: [])
     monkeypatch.setattr("app.main.subject_exists", lambda code: True)
-    return TestClient(app)
+    return TestClient(app, headers={"X-Retrieval-API-Key": "test-secret"})
+
+
+def test_retrieve_requires_api_key(client):
+    response = TestClient(app).post(
+        "/api/v1/retrieve",
+        json={"query": "What is UDP?", "subject_code": "OOPJ"},
+    )
+    assert response.status_code == 401
+
+
+def test_retrieve_rejects_wrong_api_key(client):
+    response = client.post(
+        "/api/v1/retrieve",
+        headers={"X-Retrieval-API-Key": "wrong-secret"},
+        json={"query": "What is UDP?", "subject_code": "OOPJ"},
+    )
+    assert response.status_code == 401
+
+
+def test_retrieve_fails_closed_without_configured_key(client, monkeypatch):
+    monkeypatch.setattr(
+        "app.main.get_settings", lambda: SimpleNamespace(retrieval_api_key="")
+    )
+    response = client.post(
+        "/api/v1/retrieve",
+        json={"query": "What is UDP?", "subject_code": "OOPJ"},
+    )
+    assert response.status_code == 503
 
 
 def test_retrieve_requires_subject(client):

@@ -9,6 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 class Settings(BaseSettings):
+    retrieval_api_key: str = Field("", alias="RETRIEVAL_API_KEY")
     mongodb_uri: str = Field(..., alias="MONGODB_URI")
     mongodb_db_name: str | None = Field(None, alias="MONGODB_DB_NAME")
     mongodb_collection_name: str = Field("chunks", alias="MONGODB_COLLECTION_NAME")
